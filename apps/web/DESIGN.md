@@ -335,7 +335,7 @@ After each step: run type check, lint and tests, then explain what to look at on
 Done: 1. Dark theme, fonts, colours, navbar and footer. 2. Hoodie seed data. 3. Database and API
 for the storefront (3D parts removed in step 4).
 
-4. **Cleanup:** remove everything 3D (section 9) in a new migration, with the tests updated.
+4. ✅ **Cleanup:** remove everything 3D (section 9) in a new migration, with the tests updated.
 5. **Database, API and Admin:** "Show on homepage", photo "View", `GET /home-rails`, tests.
 6. Cart drawer.
 7. Homepage: hero and category rails with hangers (no turn yet).

@@ -54,7 +54,6 @@ export async function getPublicProduct(slug: string): Promise<ProductDetail> {
     colors: p.colors.filter((c) => used.has(c.id)).map(toColor),
     images: p.images.map(toImage),
     variants: variants.map(toVariant),
-    modelUrl: p.modelUrl,
   };
 }
 
@@ -65,11 +64,9 @@ export async function listAdminProducts({
   limit,
   q,
   status,
-  missingModel,
 }: AdminProductQuery) {
   const where: Prisma.ProductWhereInput = {
     status,
-    ...(missingModel ? { modelUrl: null } : {}),
     ...(q
       ? {
           OR: [
@@ -98,7 +95,6 @@ export async function listAdminProducts({
     variantCount: p.variants.length,
     totalStock: p.variants.reduce((sum, v) => sum + v.stock, 0),
     lowStock: p.variants.some((v) => v.isActive && v.stock <= v.lowStockThreshold),
-    hasModel: p.modelUrl !== null,
   }));
   return { data, meta: pageMeta(page, limit, total) };
 }

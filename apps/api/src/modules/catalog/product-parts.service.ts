@@ -225,10 +225,3 @@ export async function deleteImage(actor: Actor, id: string) {
   destroyUpload(publicId);
   return product;
 }
-
-/** Adds, replaces or removes (null) the product's 3D model link. */
-export const setModel = (actor: Actor, productId: string, url: string | null) =>
-  changeProduct(productId, async (tx) => {
-    await tx.product.update({ where: { id: productId }, data: { modelUrl: url } });
-    await audit(actor, 'product.model.set', productId, { modelUrl: url }, tx);
-  });

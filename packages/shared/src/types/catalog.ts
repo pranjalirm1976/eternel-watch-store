@@ -36,8 +36,6 @@ export interface ProductCard {
   colorName: string | null;
   /** The second photo, used as the side view on the rack. */
   sideImageUrl: string | null;
-  /** 3D model (.glb), if one has been added. */
-  modelUrl: string | null;
   pricePaise: number | null;
   compareAtPricePaise: number | null;
   inStock: boolean;
@@ -83,7 +81,6 @@ export interface ProductDetail {
   colors: ProductColor[];
   images: ProductImage[];
   variants: Variant[];
-  modelUrl: string | null;
 }
 
 export interface AdminVariant extends Variant {
@@ -102,7 +99,6 @@ export interface AdminProductRow {
   variantCount: number;
   totalStock: number;
   lowStock: boolean;
-  hasModel: boolean;
 }
 
 export interface AdminProduct {
@@ -116,7 +112,6 @@ export interface AdminProduct {
   isFeatured: boolean;
   gstRate: number;
   hsnCode: string | null;
-  modelUrl: string | null;
   colors: ProductColor[];
   images: ProductImage[];
   variants: AdminVariant[];

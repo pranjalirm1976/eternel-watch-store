@@ -9,7 +9,6 @@ import {
   idSchema,
   imageSchema,
   imageUpdateSchema,
-  modelSchema,
   productSchema,
   stockAdjustSchema,
   variantCreateSchema,
@@ -17,7 +16,7 @@ import {
   type AdminProductQuery,
 } from '@shop/shared';
 import { actorOf } from '../../lib/audit';
-import { modelUploadSignature, uploadSignature } from '../../lib/cloudinary';
+import { uploadSignature } from '../../lib/cloudinary';
 import { validate } from '../../middleware/validate';
 import * as categories from '../catalog/category.service';
 import * as collections from '../catalog/collection.service';
@@ -189,17 +188,6 @@ export function createAdminCatalogRouter() {
     '/images/:id',
     validate({ params: one }),
     reply((req, res) => parts.deleteImage(actorOf(req), idOf(res))),
-  );
-
-  // 3D models
-  router.post(
-    '/uploads/model-signature',
-    reply(() => modelUploadSignature()),
-  );
-  router.patch(
-    '/products/:id/model',
-    validate({ params: one, body: modelSchema }),
-    reply((req, res) => parts.setModel(actorOf(req), idOf(res), req.body.url)),
   );
 
   return router;

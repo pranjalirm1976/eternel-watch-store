@@ -36,15 +36,15 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 | `npm run db:migrate`     | After editing `schema.prisma`: create + apply a migration |
 | `npm run db:studio`      | Browse the database in your browser                       |
 | `npm run db:down`        | Stop the Docker database (data is kept)                   |
-| `npm run db:clear-dummy` | Remove the dummy hoodies, photos and 3D models            |
+| `npm run db:clear-dummy` | Remove the dummy hoodies and their photos                 |
 
 ## Dummy products
 
 In development, `npm run db:seed` adds 10 **dummy** hoodies so the shop can be tested before
-real products exist, with any dummy photos and 3D models found in `apps/web/public/dummy` and
-`apps/web/public/models/dummy-*.glb`. Sources, licences and credits: [docs/DUMMY_ASSETS.md](docs/DUMMY_ASSETS.md).
-When real products are ready, run `npm run db:clear-dummy`: it deletes the dummy hoodies
-(archiving any already in an order), deletes their files, and sets `SEED_HOODIES=false`.
+real products exist, with any dummy photos found in `apps/web/public/dummy`. Sources and
+credits: [docs/DUMMY_ASSETS.md](docs/DUMMY_ASSETS.md). When real products are ready, run
+`npm run db:clear-dummy`: it deletes the dummy hoodies (archiving any already in an order),
+deletes their photos, and sets `SEED_HOODIES=false`.
 
 ## Accounts and security
 

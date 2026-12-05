@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import type { AdminProduct } from '@shop/shared';
 import { ColorsSection } from '@/components/admin/ColorsSection';
 import { ImagesSection } from '@/components/admin/ImagesSection';
-import { ModelSection } from '@/components/admin/ModelSection';
 import { ProductForm } from '@/components/admin/ProductForm';
 import { AdminPage, section, useLoad } from '@/components/admin/use-load';
 import { VariantsSection } from '@/components/admin/VariantsSection';
@@ -44,7 +43,6 @@ export default function EditProductPage() {
           <ColorsSection product={data} onChange={setData} />
           <VariantsSection product={data} onChange={setData} />
           <ImagesSection product={data} onChange={setData} />
-          <ModelSection product={data} onChange={setData} />
           <div className={section}>
             <Button variant="secondary" onClick={remove}>
               Delete product

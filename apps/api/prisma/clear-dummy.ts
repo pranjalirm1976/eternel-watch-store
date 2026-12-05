@@ -1,5 +1,5 @@
 /**
- * Removes the dummy hoodies, photos and models once real products arrive:
+ * Removes the dummy hoodies and photos once real products arrive:
  *   npm run db:clear-dummy
  * Then stops `npm run db:seed` from adding them again (SEED_HOODIES=false in apps/api/.env).
  */
@@ -15,14 +15,14 @@ if (process.env.NODE_ENV === 'production' && !process.argv.includes('--yes')) {
   process.exit(1);
 }
 
-const { deleted, archived, files } = await clearDummy(prisma);
+const { deleted, archived, removedPhotos } = await clearDummy(prisma);
 logger.info(
   `Deleted ${deleted.length} dummy products${deleted.length ? `: ${deleted.join(', ')}` : ''}`,
 );
 if (archived.length) {
   logger.info(`Archived (hidden) because they are in orders: ${archived.join(', ')}`);
 }
-logger.info(`Removed ${files.length} dummy files from apps/web/public`);
+if (removedPhotos) logger.info('Removed the dummy photos from apps/web/public/dummy');
 
 const envFile = resolve(import.meta.dirname, '../.env');
 if (existsSync(envFile) && !/^SEED_HOODIES=/m.test(readFileSync(envFile, 'utf8'))) {

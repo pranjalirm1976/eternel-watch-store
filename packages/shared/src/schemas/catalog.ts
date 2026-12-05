@@ -155,14 +155,6 @@ export const imageUpdateSchema = z.object({
   position: z.number().int().min(0).max(1000),
 });
 
-/** The address (before any ?query or #part) ends in .glb. */
-const isGlb = (url: string) => /^[^?#]*\.glb(?:[?#].*)?$/i.test(url);
-
-/** A product's 3D model: an https link to a .glb file, or null to remove it. */
-export const modelSchema = z.object({
-  url: httpsUrl.refine(isGlb, 'The link must end in .glb').nullable(),
-});
-
 export const productListQuerySchema = paginationQuerySchema.extend({
   category: slugSchema.optional(),
   collection: slugSchema.optional(),
@@ -181,8 +173,6 @@ export const productListQuerySchema = paginationQuerySchema.extend({
 export const adminProductQuerySchema = paginationQuerySchema.extend({
   q: z.string().trim().max(80).optional(),
   status: z.enum(PRODUCT_STATUSES).optional(),
-  /** Only products that still need a 3D model. */
-  missingModel: z.enum(['true']).optional(),
 });
 
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -194,6 +184,5 @@ export type VariantUpdateInput = z.infer<typeof variantUpdateSchema>;
 export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;
 export type ImageInput = z.infer<typeof imageSchema>;
 export type ImageUpdateInput = z.infer<typeof imageUpdateSchema>;
-export type ModelInput = z.infer<typeof modelSchema>;
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 export type AdminProductQuery = z.infer<typeof adminProductQuerySchema>;

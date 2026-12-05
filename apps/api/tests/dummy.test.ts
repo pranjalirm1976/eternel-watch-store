@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { attachDummyAssets, clearDummy } from '../prisma/dummy';
+import { attachDummyPhotos, clearDummy } from '../prisma/dummy';
 import { seedHoodies } from '../prisma/hoodies';
 import { prisma } from '../src/lib/prisma';
 import { createBrowser, loggedIn, resetDatabase } from './helpers';
@@ -18,11 +18,10 @@ beforeEach(async () => {
   await resetDatabase();
   await seedHoodies(prisma);
   dir = mkdtempSync(join(tmpdir(), 'dummy-'));
-  put('models/dummy-procedural-track-hoodie.glb');
-  put('models/real-model.glb');
   put('dummy/track-hoodie/front.jpg');
   put('dummy/track-hoodie/back.png');
   put('dummy/track-hoodie/side.jpg');
+  put('real-logo.png');
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 afterAll(async () => {
@@ -35,39 +34,38 @@ const track = () =>
     include: { images: { orderBy: { position: 'asc' } } },
   });
 
-describe('dummy assets', () => {
-  it('attaches the photos and model that exist, once, and shows them in the shop', async () => {
-    expect(await attachDummyAssets(prisma, dir)).toEqual({ photos: 3, models: 1 });
+describe('dummy photos', () => {
+  it('attaches the photos that exist, front then side, once, and shows them in the shop', async () => {
+    expect(await attachDummyPhotos(prisma, dir)).toBe(3);
     const product = await track();
-    expect(product.modelUrl).toBe('/models/dummy-procedural-track-hoodie.glb');
     expect(product.images.map((i) => i.url)).toEqual([
       '/dummy/track-hoodie/front.jpg',
       '/dummy/track-hoodie/side.jpg',
       '/dummy/track-hoodie/back.png',
     ]);
     expect(product.images.every((i) => i.colorId && i.alt?.includes('dummy photo'))).toBe(true);
-    expect(await attachDummyAssets(prisma, dir)).toEqual({ photos: 0, models: 0 });
+    expect(await attachDummyPhotos(prisma, dir)).toBe(0);
 
     const visitor = await createBrowser();
-    const shown = (await visitor.get('/products/track-hoodie')).body.data;
-    expect(shown.modelUrl).toBe('/models/dummy-procedural-track-hoodie.glb');
-    // Hoodies whose model file is missing keep showing photos only.
-    expect((await visitor.get('/products/flame-hoodie')).body.data.modelUrl).toBeNull();
+    const list = await visitor.get('/products?category=hoodies&limit=10').expect(200);
+    const card = list.body.data.find((p: { slug: string }) => p.slug === 'track-hoodie');
+    expect(card).toMatchObject({
+      imageUrl: '/dummy/track-hoodie/front.jpg',
+      sideImageUrl: '/dummy/track-hoodie/side.jpg',
+    });
   });
 
-  it('never replaces a photo or model added through Admin', async () => {
+  it('never replaces a photo added through Admin', async () => {
     const { id } = await track();
-    const real = 'https://res.cloudinary.com/demo/raw/upload/v1/real.glb';
-    await prisma.product.update({ where: { id }, data: { modelUrl: real } });
     await prisma.productImage.create({
       data: { productId: id, publicId: '', url: 'https://example.com/real.jpg', position: 5 },
     });
-    expect(await attachDummyAssets(prisma, dir)).toEqual({ photos: 0, models: 0 });
-    expect((await track()).modelUrl).toBe(real);
+    expect(await attachDummyPhotos(prisma, dir)).toBe(0);
+    expect((await track()).images).toHaveLength(3);
   });
 
-  it('clears dummy products and files, archiving any that are in an order', async () => {
-    await attachDummyAssets(prisma, dir);
+  it('clears dummy products and photos, archiving any that are in an order', async () => {
+    await attachDummyPhotos(prisma, dir);
     const browser = await loggedIn('asha@example.com');
     const addressId = (
       await browser.post('/me/addresses', {
@@ -99,7 +97,6 @@ describe('dummy assets', () => {
     expect(await prisma.order.count()).toBe(1);
 
     expect(existsSync(join(dir, 'dummy'))).toBe(false);
-    expect(existsSync(join(dir, 'models/dummy-procedural-track-hoodie.glb'))).toBe(false);
-    expect(existsSync(join(dir, 'models/real-model.glb'))).toBe(true);
+    expect(existsSync(join(dir, 'real-logo.png'))).toBe(true);
   });
 });

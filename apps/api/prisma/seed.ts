@@ -8,7 +8,7 @@ import { emailSchema, newPasswordSchema } from '@shop/shared';
 import { logger } from '../src/lib/logger';
 import { hashPassword } from '../src/lib/password';
 import { prisma } from '../src/lib/prisma';
-import { attachDummyAssets } from './dummy';
+import { attachDummyPhotos } from './dummy';
 import { seedHoodies } from './hoodies';
 
 const input = z
@@ -25,15 +25,14 @@ await prisma.user.upsert({
 });
 logger.info(`Admin ready: ${input.ADMIN_EMAIL}`);
 
-// DUMMY sample hoodies, with the dummy photos and 3D models in apps/web/public when present
+// DUMMY sample hoodies, with the dummy photos in apps/web/public/dummy when present
 // (docs/DUMMY_ASSETS.md). On the live site only when asked for, so real customers never see
 // them by accident; `npm run db:clear-dummy` removes them and sets SEED_HOODIES=false.
 const seedFlag = process.env.SEED_HOODIES;
 if (seedFlag === 'true' || (process.env.NODE_ENV !== 'production' && seedFlag !== 'false')) {
   const created = await seedHoodies(prisma);
   logger.info(created ? `Hoodies created: ${created}` : 'Hoodies already there');
-  const { photos, models } = await attachDummyAssets(prisma);
-  logger.info(`Dummy photos attached: ${photos}, dummy 3D models attached: ${models}`);
+  logger.info(`Dummy photos attached: ${await attachDummyPhotos(prisma)}`);
 } else {
   logger.info('Dummy hoodies skipped (SEED_HOODIES=true adds them)');
 }
