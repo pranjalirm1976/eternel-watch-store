@@ -1,0 +1,41 @@
+{
+  "name": "ecommerce-platform",
+  "private": true,
+  "description": "Storefront + admin (Next.js) and REST API (Express) sharing one PostgreSQL database",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @shop/api",
+    "dev:web": "npm run dev -w @shop/web",
+    "build": "npm run build -w @shop/api && npm run build -w @shop/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w @shop/api",
+    "db:generate": "npm run db:generate -w @shop/api",
+    "db:studio": "npm run db:studio -w @shop/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  }
+}

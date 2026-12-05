@@ -1,0 +1,46 @@
+// These lists mirror the enums in apps/api/prisma/schema.prisma.
+// The web app can't import Prisma, so it uses these instead.
+
+export const ROLES = ['CUSTOMER', 'ADMIN'] as const;
+export type Role = (typeof ROLES)[number];
+
+export const PAYMENT_METHODS = ['RAZORPAY', 'COD'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+/** Where the order is in its life. */
+export const ORDER_STATUSES = [
+  'PENDING_PAYMENT', // Razorpay order created, waiting for payment (stock reserved)
+  'CONFIRMED', //       paid online, or COD order accepted
+  'PROCESSING', //      being packed
+  'SHIPPED',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'CANCELLED',
+  'PAYMENT_FAILED',
+  'EXPIRED', //         never paid; reserved stock released
+  'RETURN_REQUESTED',
+  'RETURNED',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/** Where the money is. Kept separate from OrderStatus because COD is paid AFTER delivery. */
+export const PAYMENT_STATUSES = [
+  'PENDING',
+  'PAID',
+  'FAILED',
+  'REFUNDED',
+  'PARTIALLY_REFUNDED',
+] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+/** Business rules in one place. */
+export const LIMITS = {
+  maxCartQuantityPerItem: 10,
+  returnWindowDays: 7,
+  unpaidOrderTtlMinutes: 30,
+  defaultPageSize: 20,
+  maxPageSize: 100,
+} as const;
+
+/** GST slabs (percent) an admin can pick for a product. GST is added at checkout. */
+export const GST_RATES = [0, 5, 12, 18, 28, 40] as const;

@@ -1,0 +1,30 @@
+# Render "Blueprint": describes the API service as code.
+# Render dashboard → New → Blueprint → pick this repo. Secrets marked `sync: false`
+# are typed into the dashboard once; they never live in Git.
+services:
+  - type: web
+    name: shop-api
+    runtime: node
+    region: singapore # closest Render region to India
+    plan: starter # paid tier: free instances sleep, which delays payment webhooks
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build -w @shop/api
+    preDeployCommand: npm run db:deploy -w @shop/api # apply new migrations before traffic switches
+    startCommand: npm start -w @shop/api
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: TRUST_PROXY
+        value: '1'
+      - key: DATABASE_URL # Supabase transaction pooler (port 6543)
+        sync: false
+      - key: DIRECT_URL # Supabase session pooler (port 5432), for migrations
+        sync: false
+      - key: CORS_ORIGINS # e.g. https://www.yourstore.com
+        sync: false
