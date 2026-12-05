@@ -24,3 +24,32 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Hanging rail: always on white "paper", even in dark mode, so dark clothes stay visible. */
+.rail-paper {
+  --background: #fdfdfd;
+  --foreground: #111111;
+  background: var(--background);
+  color: var(--foreground);
+  color-scheme: light;
+}
+
+/* The opened piece swings gently from its string. */
+.rail-sway {
+  transform-origin: 50% -140px;
+  animation: rail-sway 5s ease-in-out 0.65s infinite;
+}
+
+@keyframes rail-sway {
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-motion,
+  .rail-motion * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -99,6 +99,7 @@ export const toAdminProduct = (p: FullProduct): AdminProduct => ({
 });
 
 export const cardRelations = {
+  colors: { orderBy: [{ position: 'asc' }, { id: 'asc' }] },
   images: { orderBy: imageOrder, take: 1 },
   variants: { where: { isActive: true }, orderBy: { pricePaise: 'asc' } },
 } satisfies Prisma.ProductInclude;
@@ -119,6 +120,7 @@ export function toCard(
     slug: p.slug,
     brand: p.brand,
     imageUrl: p.images[0]?.url ?? null,
+    colorHex: (p.colors.find((c) => c.id === best?.colorId) ?? p.colors[0])?.hexCode ?? null,
     pricePaise: best?.pricePaise ?? null,
     compareAtPricePaise: best?.compareAtPricePaise ?? null,
     inStock: matched ? matched.stock > 0 : p.variants.some((v) => v.stock > 0),

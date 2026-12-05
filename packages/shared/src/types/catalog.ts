@@ -31,6 +31,8 @@ export interface ProductCard {
   slug: string;
   brand: string | null;
   imageUrl: string | null;
+  /** Hex code of the shown variant's colour, if the product has colours. */
+  colorHex: string | null;
   pricePaise: number | null;
   compareAtPricePaise: number | null;
   inStock: boolean;

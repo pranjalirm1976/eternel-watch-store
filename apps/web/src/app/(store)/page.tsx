@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
+import { HangingRail } from '@/components/rail/HangingRail';
 import { getCategories, getCollections, getProducts } from '@/lib/catalog';
 
 // (store) is a "route group": the folder name is NOT part of the URL, so this is "/".
@@ -11,12 +12,19 @@ async function Shop() {
   const [categories, collections, featured, latest] = await Promise.all([
     getCategories(),
     getCollections(),
-    getProducts({ featured: 'true', limit: '4' }),
-    getProducts({ limit: '8' }),
+    getProducts({ featured: 'true', limit: '10' }),
+    getProducts({ limit: '10' }),
   ]);
+  // The rail shows featured pieces first, topped up with the newest ones.
+  const rail = [...new Map([...featured.data, ...latest.data].map((p) => [p.id, p])).values()];
   return (
     <>
-      <nav className="flex flex-wrap gap-2" aria-label="Browse">
+      {rail.length > 0 ? (
+        <HangingRail products={rail.slice(0, 10)} />
+      ) : (
+        <h1 className="px-6 pt-10 text-center text-3xl font-semibold">Storefront</h1>
+      )}
+      <nav className="mx-auto flex w-full max-w-4xl flex-wrap gap-2 px-6" aria-label="Browse">
         {categories
           .filter((c) => !c.parentId)
           .map((c) => (
@@ -30,13 +38,7 @@ async function Shop() {
           </Link>
         ))}
       </nav>
-      {featured.data.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">Featured</h2>
-          <ProductGrid products={featured.data} />
-        </section>
-      )}
-      <section className="flex flex-col gap-3">
+      <section className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-6">
         <h2 className="text-xl font-semibold">New arrivals</h2>
         <ProductGrid products={latest.data} />
         <Link href="/products" className="text-sm underline underline-offset-4">
@@ -49,9 +51,8 @@ async function Shop() {
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Storefront</h1>
-      <Suspense fallback={<p>Loading products…</p>}>
+    <main className="flex w-full flex-1 flex-col gap-8 pb-10">
+      <Suspense fallback={<p className="px-6">Loading products…</p>}>
         <Shop />
       </Suspense>
     </main>
