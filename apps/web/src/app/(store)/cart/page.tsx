@@ -3,14 +3,12 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { applyCouponSchema, formatPaise, LIMITS, type CartLine } from '@shop/shared';
-import { useAuth } from '@/components/auth/AuthProvider';
 import { useCart } from '@/components/cart/CartProvider';
 import { ProductImg } from '@/components/catalog/ProductImg';
 import { Alert, Button, Field } from '@/components/ui/form';
 import { formValues, useSubmit } from '@/lib/use-submit';
 
 export default function CartPage() {
-  const { user } = useAuth();
   const { cart, problem, setQuantity, remove } = useCart();
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState(false);
@@ -55,14 +53,6 @@ export default function CartPage() {
             <Row label="GST" value={formatPaise(cart.taxPaise)} />
             <Row label="Total (before shipping)" value={formatPaise(cart.totalPaise)} strong />
           </dl>
-          {user === null && (
-            <p className="text-sm">
-              <Link href="/login?next=/cart" className="underline">
-                Log in
-              </Link>{' '}
-              to keep this cart. You will need an account to check out.
-            </p>
-          )}
           <Link
             href="/checkout"
             className="rounded-md bg-foreground px-4 py-2 text-center text-sm font-medium text-background"
