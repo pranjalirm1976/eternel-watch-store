@@ -31,6 +31,8 @@ function useDismiss(open: boolean, close: () => void) {
   return ref;
 }
 
+const COMING_SOON = ['About', 'Contact'];
+
 const isActive = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname.startsWith(href);
 
@@ -65,6 +67,9 @@ function Navbar() {
   const accountRef = useDismiss(menu === 'account', close);
   const count = cart?.itemCount ?? 0;
   const checkout = pathname.startsWith('/checkout');
+  // The homepage navbar sits inside the showroom hero, as in the mockup.
+  const home = pathname === '/';
+  const overHero = home && !scrolled && menu === null && !searching;
 
   // Opening another page closes any open menu.
   if (pathname !== lastPath) {
@@ -105,9 +110,9 @@ function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-ink-black/85 backdrop-blur-md transition-colors ${
-        scrolled ? 'border-b border-line' : 'border-b border-transparent'
-      }`}
+      className={`sticky top-0 z-40 transition-colors ${
+        overHero ? 'bg-transparent' : 'bg-ink-black/85 backdrop-blur-md'
+      } ${scrolled ? 'border-b border-line' : 'border-b border-transparent'}`}
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-5 md:px-14">
         {!checkout && (
@@ -124,7 +129,11 @@ function Navbar() {
 
         <Link
           href="/"
-          className="mr-auto text-[15px] font-normal tracking-[0.32em] text-champagne uppercase md:mr-0"
+          className={`mr-auto text-[15px] uppercase md:mr-0 ${
+            home
+              ? 'font-light tracking-[0.42em] text-warm-white'
+              : 'font-normal tracking-[0.32em] text-champagne'
+          }`}
         >
           {STORE_NAME}
         </Link>
@@ -136,11 +145,23 @@ function Navbar() {
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(pathname, l.href) ? 'page' : undefined}
-                className="text-mute transition-colors hover:text-warm-white aria-[current=page]:text-champagne"
+                className={
+                  home
+                    ? 'text-warm-white/80 transition-colors hover:text-warm-white aria-[current=page]:font-semibold aria-[current=page]:text-warm-white'
+                    : 'text-mute transition-colors hover:text-warm-white aria-[current=page]:text-champagne'
+                }
               >
                 {l.label}
               </Link>
             ))}
+            {/* In the mockup; not links until their pages have text. */}
+            {home &&
+              COMING_SOON.map((label) => (
+                <span key={label} title="Coming soon" className="cursor-default text-warm-white/80">
+                  {label}
+                  <span className="sr-only"> (coming soon)</span>
+                </span>
+              ))}
           </nav>
         )}
 

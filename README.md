@@ -40,9 +40,11 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 
 ## Dummy products
 
-In development, `npm run db:seed` adds 10 **dummy** hoodies so the shop can be tested before
-real products exist, with any dummy photos found in `apps/web/public/dummy`. Sources and
-credits: [docs/DUMMY_ASSETS.md](docs/DUMMY_ASSETS.md). When real products are ready, run
+In development, `npm run db:seed` adds **dummy** hoodies, jeans, shirts and jackets (the 4
+homepage slides) so the shop can be tested before real products exist, with the dummy photos and
+labelled placeholder drawings in `apps/web/public/dummy`. Sources and credits:
+[docs/DUMMY_ASSETS.md](docs/DUMMY_ASSETS.md). Admin → Categories → "Show on homepage" picks the
+homepage slides; their sort order sets the order. When real products are ready, run
 `npm run db:clear-dummy`: it deletes the dummy hoodies (archiving any already in an order),
 deletes their photos, and sets `SEED_HOODIES=false`.
 

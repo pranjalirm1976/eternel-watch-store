@@ -1,9 +1,9 @@
 # Storefront restyle: Genze Fashion
 
-Status: **revised on 2026-12-06, waiting for approval.** The 3D plan (React Three Fiber, Drei, `.glb`
-models) is dropped. The homepage is now a set of hanging rails, one per category, and garments turn
-90° on their hangers using real front and side photos. Sections 1, 3, 4 and the navbar, shop, cart,
-checkout, confirmation and footer screens are unchanged from the version approved on 2026-12-05.
+Status: **homepage revised on 2026-12-06** to copy the top-left screen of the owner's mockup: a
+lit room with one gold-edged clothing rack, and hero slides per category. The 3D plan is dropped;
+garments turn 90° on their hangers using real front and side photos. The shop, cart, checkout,
+confirmation and footer screens are unchanged from the version approved on 2026-12-05.
 
 Brand: **Genze Fashion**. Tagline: **"Off the rack, never ordinary."**
 Look: dark luxury streetwear with gold accents, serif headings, thin borders and lots of space. The
@@ -36,34 +36,34 @@ Approved earlier and still in force:
    Phase 7.
 3. **Theme:** the dark Genze theme. No GSAP.
 
-New in this revision (**to approve**):
+Set by the owner on 2026-12-06:
 
 4. **No 3D.** No React Three Fiber, Drei, three.js or `.glb` files. Animations use Framer Motion or
    plain CSS only.
-5. **Homepage = rails by category.** Admin picks the categories and their order (section 9).
-6. **The 90° hanger turn** uses only real photos: front and side. With no side photo, the garment
-   only sways. A flipped or mirrored photo is never shown as another view.
-7. **Which photo is which view.** Suggested: each photo gets an optional **View** label in Admin
-   (Front, Side, Back, Detail). Until a photo is labelled, the order decides: 1st front, 2nd side,
-   3rd back, 4th detail. _Alternative without a database change:_ order only, so you must upload in
-   that order.
-8. **A short hero stays** above the rails: the headline, one line and the gold "Shop the Collection"
-   button. The "01 / 10" counter and the "Scroll down" icon go.
-9. **Script font** for rail titles: **Pinyon Script** (Google Fonts, free, loaded by `next/font`).
-   Alternatives: Great Vibes, Italianno.
+5. **Homepage = the mockup's top-left screen, 1:1**, with "GENZE FASHION" for the brand. The rack
+   shows one category at a time; the "01 / 04" arrows switch between the categories ticked "Show on
+   homepage" in Admin, in their sort order.
+6. **The 90° hanger turn** uses only real photos. Garments hang **side-on**; hover turns one to face
+   you. With no side photo, the garment hangs facing you and only sways. A flipped or mirrored photo
+   is never shown as another view.
+7. **Which photo is which view:** the photo order. 1st = front, 2nd = side. (A "View" label per
+   photo in Admin can come later if the order proves error-prone.)
+
+Still open: the rails-by-category list and its script font (Pinyon Script) are parked; the homepage
+below the hero keeps the category links and "New arrivals" for now.
 
 ## 3. Mockup items changed to keep the shop honest
 
-| In the mockup                          | In Genze Fashion                                       | Why                                                                         |
-| -------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------- |
-| "About" and "Contact" in the menu      | Hidden until you send the text for those pages         | They would be empty pages                                                   |
-| "Easy Returns" on the product page     | Left out                                               | No returns text yet (approved earlier)                                      |
-| "Free Shipping" on the product page    | "Free shipping over ₹999", read from the API           | Shipping is free only above the threshold                                   |
-| "Estimated delivery 3–5 business days" | "Delivery updates by email"                            | The delivery time is not confirmed yet                                      |
-| Price filters in dollars               | ₹ ranges: under ₹2,500, ₹2,500 to ₹3,500, above ₹3,500 | Rupees                                                                      |
-| Filter checkboxes                      | Look like checkboxes, but pick one value per group     | The current product search takes one category, one size and one price range |
-| Cart drawer: Subtotal only             | Subtotal, GST and total, all from the API              | The cart total already includes GST                                         |
-| "Your order #OVR…"                     | The real order number from the API                     |                                                                             |
+| In the mockup                          | In Genze Fashion                                                                                         | Why                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| "About" and "Contact" in the menu      | Shown on the homepage as in the mockup, marked "coming soon" and not clickable until you send their text | Links to empty pages would break                                            |
+| "Easy Returns" on the product page     | Left out                                                                                                 | No returns text yet (approved earlier)                                      |
+| "Free Shipping" on the product page    | "Free shipping over ₹999", read from the API                                                             | Shipping is free only above the threshold                                   |
+| "Estimated delivery 3–5 business days" | "Delivery updates by email"                                                                              | The delivery time is not confirmed yet                                      |
+| Price filters in dollars               | ₹ ranges: under ₹2,500, ₹2,500 to ₹3,500, above ₹3,500                                                   | Rupees                                                                      |
+| Filter checkboxes                      | Look like checkboxes, but pick one value per group                                                       | The current product search takes one category, one size and one price range |
+| Cart drawer: Subtotal only             | Subtotal, GST and total, all from the API                                                                | The cart total already includes GST                                         |
+| "Your order #OVR…"                     | The real order number from the API                                                                       |                                                                             |
 
 ## 4. Design tokens
 
@@ -135,40 +135,51 @@ Calm and physical. Nothing bounces, glows or flashes.
 - **On phones:** menu icon, wordmark, bag.
 - **Checkout:** wordmark and bag only, as in the mockup.
 
-### Homepage
-
-1. **Short hero:** serif headline "Off the rack, / never ordinary." with a gold full stop, the line
-   "Streetwear for the bold." and the gold "Shop the Collection →" button.
-2. **One rail per category**, stacked down the page, in the order set in Admin:
+### Homepage (the mockup's top-left screen)
 
 ```
-  Hoodies                                         (script font, champagne)       View all →
-  ‹  ════════════════════════════════════════════════════════════════════  ›   (steel bar)
-        ʔ           ʔ           ʔ           ʔ           ʔ
-      ╱‾‾╲        ╱‾‾╲        ╱‾‾╲        ╱‾‾╲        ╱‾‾╲                    (hooks + hangers)
-     │photo│     │photo│     │photo│     │photo│     │photo│
-     │     │     │     │     │     │     │     │     │     │
-      ‾‾‾‾‾       ‾‾‾‾‾       ‾‾‾‾‾       ‾‾‾‾‾       ‾‾‾‾‾
-     ░░░░░░░     ░░░░░░░     ░░░░░░░     ░░░░░░░     ░░░░░░░                  (soft shadows)
-     Flame        Star        Wave       …
-     ₹2,999      ₹2,799      ₹2,499
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│ G E N Z E  F A S H I O N        Home  Shop  About  Contact          ⌕  ♡  (◯)  👜   │
+│                                         ░                 ════════════╗  (gold edge) │
+│                                         ░ light strip   ʔʔʔʔʔʔʔʔʔʔ ʔ  ║  ╮           │
+│   Premium                               ░          ▌▌▌▌▌▌▌▌▌▌ ███████ ║   │ arch     │
+│   Streetwear.          (serif, champagne)          ▌▌▌▌▌▌▌▌▌▌ ███████ ║   │     ▯    │
+│   Redefined for the bold.                          ▌▌▌▌▌▌▌▌▌▌ ███████ ║   │  Scroll  │
+│   [ Shop the Collection → ]  (gold)                ▌▌▌▌▌▌▌▌▌▌ ███████ ║   │   Down   │
+│                                         ░          back: small, dark   front: big   │
+│ ─────── glossy floor ─────────────── ═══════ gold base line ════════  reflection ── │
+│   01 / 04   (← →)                                                                    │
+└──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **The bar:** a thin horizontal steel tube (about 6px), drawn with a CSS gradient for a brushed
-  metal look, with two small end caps. It runs the full width of the rail.
-- **Hangers:** a simple wire hook hooked over the bar and a slim shoulder bar, drawn in SVG, the same
-  for every garment.
-- **Garments:** the product's front photo, cut to the same size (about 220 × 280px on desktop),
-  hanging evenly spaced. A soft, blurred shadow sits on the "floor" under each.
-- **Below each garment:** the name and the ₹ price (from the API), small and muted.
-- **Browsing:** the rail scrolls sideways with the mouse wheel, a trackpad or a finger swipe, and can be
-  dragged with the mouse. Arrow buttons at each end move one garment. Arrows hide at the ends.
-- **"View all →"** opens the shop filtered to that category.
-- **Hover (tap on phones):** the 90° hanger turn (section 8). Click (second tap on phones) opens the
-  product page.
-- **Which categories show:** only active categories with "Show on homepage" ticked and at least one
-  active product. Up to 20 newest products per rail. With none set up, the homepage shows the hero
-  and a "Shop the Collection" link.
+- **Frame:** the hero fills the first screen inside a thin, rounded (14px) border, with the navbar
+  inside it, as in the mockup.
+- **Room** (CSS gradients, no pictures): near-black `#080808` to `#121212`; warm light falling from
+  the top left; a faint vertical light strip behind the rack; a darker wall panel on the right; a
+  soft vignette.
+- **Floor:** dark and glossy from about 80% down, with a warm gold glow line under the rack base and
+  a faded, blurred, upside-down copy of the rack as its reflection.
+- **Rack** (SVG): black metal frame on the right half, drawn in perspective: the back upright is
+  short and to the left, the front upright tall and to the right, joined by the top rail and a floor
+  base. A gold neon edge light (`#C9A568`, a sharp line plus a blurred copy) traces the frame and
+  base, and a gold arch glows behind the front garment.
+- **Garments:** up to 9 products of the current category, each a separate transparent photo from the
+  API on a light wooden hanger (SVG), packed close along the rail. The front one is biggest; each one
+  further back is smaller and darker (scale 1 → 0.5, brightness 1 → 0.45).
+- **Text (left):** "Premium" / "Streetwear." in Cormorant Garamond 500, `clamp(48px, 6.6vw, 96px)`,
+  line-height 1, champagne. "Redefined for the bold." in Geist, 18px, warm white. Gold "Shop the
+  Collection →" button, 4px corners, dark text, to `/products`.
+- **Bottom left:** "01 / 04" and ← → arrows in a dark pill. **Right edge:** mouse outline with "Scroll
+  Down", which scrolls to the next section (category links and New arrivals).
+- **Navbar on the homepage:** transparent over the room; Home in bold warm white (active), then Shop,
+  About, Contact; search, wishlist, account and bag icons in thin lines. (The account icon is not in
+  the mockup but is the only way to log in, so it stays.)
+- **On load:** the rack light fades in (600ms), the garments slide in along the rail one by one
+  (80ms apart) and settle with a small swing, then the text fades up.
+- **Idle:** each garment sways very slightly (±0.6°, 5–7s, out of step with its neighbours).
+- **Slides:** ← → (and swiping the rack on phones) change the category. The garments slide out
+  along the rail and the new ones slide in. The counter shows the slide number and total.
+- **Data:** `GET /home` gives the slides. With none set up, the rack shows the newest products.
 
 ### Product page
 
@@ -242,11 +253,10 @@ All paths are under `apps/web/src/`.
 | Brand config                               | `config/store.ts`                                             |
 | Icons (small inline SVGs, no new package)  | `components/store/icons.tsx`                                  |
 | Navbar, footer                             | `components/store/Header.tsx`, `Footer.tsx`                   |
-| Home hero                                  | `components/store/Hero.tsx`                                   |
-| One category rail (bar, scrolling, arrows) | `components/store/rail/CategoryRail.tsx`                      |
-| Garment on its hanger, with the turn       | `components/store/rail/HangingGarment.tsx`                    |
-| Hook and hanger drawing                    | `components/store/rail/Hanger.tsx`                            |
-| Turn timing (shared by rail, shop, page)   | `components/store/rail/turn.ts`                               |
+| Home hero (text, counter, slides)          | `components/store/home/Hero.tsx`                              |
+| Room, floor, rack and its glow             | `components/store/home/Showroom.tsx`                          |
+| Garment on its hanger, with the turn       | `components/store/home/HangingGarment.tsx`                    |
+| Turn timing (shared by home, shop, page)   | `components/store/home/turn.ts`                               |
 | Product gallery (thumbnails, view buttons) | `components/store/product/Gallery.tsx`                        |
 | Product page parts                         | `components/store/product/ProductPage.tsx`, `ProductInfo.tsx` |
 | Shop filters                               | `components/store/shop/FilterSidebar.tsx`                     |
@@ -264,29 +274,29 @@ The goal: it should look like a real garment turning on a rail, not a card flip.
 
 ```
    hook (never moves)          ʔ                  ʔ                  ʔ
-   hanger bar               ╱‾‾‾‾╲               ‖                 ╱‾╲
-   garment                 │ FRONT│     →      ▐▌ (edge-on)  →    │SIDE│
-                            ‾‾‾‾‾‾               ‖                  ‾‾‾
-                           0°                 90° swap           settles at 0°
+   hanger bar                  ‖                ╱‾╲               ╱‾‾‾‾╲
+   garment                    │SIDE│   →      ▐▌ (edge-on)  →    │ FRONT│
+                               ‾‾‾              ‖                  ‾‾‾‾‾‾
+                           0° (at rest)      90° swap           settles at 0°
 ```
 
+- **At rest the garment hangs side-on** (its side photo). Hover turns it to face you.
 - **Layers:** the hook is a separate layer that never turns. The hanger bar and the photo turn
-  together around a vertical axis through the hook (`transform-origin: 50% 0`, `perspective:
-900px` on the parent).
-- **Two halves:**
-  1. The front photo turns from 0° to 90° (edge-on), easing in like a weight starting to move
-     (about 300ms).
-  2. At edge-on it is swapped for the side photo, which turns from −90° to 0° (about 300ms).
-  3. **Settle:** it overshoots by 2.5° and swings back to 0°, like a hanging weight coming to
-     rest (about 250ms, one swing only, no bounce).
-- **Light:** the garment darkens slightly as it turns edge-on (brightness 1 → 0.85 → 1), as a real
-  garment does when it turns away from the light. No glow.
-- **The shadow** under the garment narrows a little at edge-on and widens again.
-- **Mouse out** (or a second hover elsewhere) turns it back to the front the same way. If the mouse
-  leaves mid-turn, it reverses smoothly from where it is.
-- **No side photo:** a gentle sway (±1.5° around the hook, twice), then still. Never a mirrored
-  photo.
-- **Reduced motion:** a 200ms crossfade from front to side, no turning or swaying.
+  together around a vertical axis through the hook (`transform-origin` at the hook, `perspective`
+  on the parent).
+- **About 600ms in total:**
+  1. The side photo turns from 0° to 90° (edge-on), easing in like a weight starting to move
+     (about 220ms).
+  2. At edge-on it is swapped for the front photo, which turns from −90° to 0°.
+  3. **Settle:** it overshoots by 3° and swings back once to 0° (about 380ms for 2 and 3). No
+     bounce.
+- **Light:** the garment darkens slightly as it turns edge-on (brightness 1 → 0.82 → 1). No glow.
+- **Neighbours** move a few pixels apart while one is turned to face you.
+- **Mouse out** turns it back to side-on the same way. If the mouse leaves mid-turn, it reverses
+  smoothly from where it is.
+- **No side photo:** it hangs facing you, and hover gives a gentle sway (±1.5° around the hook),
+  then still. Never a mirrored photo.
+- **Reduced motion:** a 200ms crossfade between side and front; no turning, sliding or swaying.
 - **Phones:** first tap turns it, second tap opens the product page. Tapping elsewhere turns it back.
 - **Built with** Framer Motion (`animate` with keyframes for the overshoot). Photos are preloaded on
   first hover, so the swap never shows a blank frame.
@@ -299,29 +309,30 @@ The goal: it should look like a real garment turning on a rail, not a card flip.
 | **Remove** `Product.modelUrl` (new migration), its admin section, model upload signature, "Only products missing a 3D model" filter, `hasModel`, and their tests | 3D is dropped                        |
 | **Remove** the dummy `.glb` files, `apps/web/scripts/make-dummy-hoodie.mjs`, `three` and `@types/three`; the dummy script keeps handling photos only             | 3D is dropped                        |
 | Prisma: `Category.showOnHome Boolean @default(false)` (migration). Admin → Categories gets a "Show on homepage" tick box next to the existing "Sort order"       | You choose the rails and their order |
-| Prisma: `ProductImage.view` optional `FRONT / SIDE / BACK / DETAIL` (decision 7). Admin → product photos gets a "View" menu                                      | The turn uses the right photos       |
-| `GET /home-rails` (read-only) → `[{ category: { name, slug }, products: ProductCard[] }]`                                                                        | The homepage in one request          |
-| `ProductCard.sideImageUrl` and `ProductDetail` images with their `view` (read-only)                                                                              | The turn needs both photos           |
+| `GET /home` (read-only) → `[{ category: { name, slug }, products: ProductCard[] }]`, up to 9 newest active products per category                                 | The hero slides in one request       |
+| `ProductCard.sideImageUrl` = the 2nd photo (decision 7)                                                                                                          | The turn needs both photos           |
 | **Kept from step 3:** `GET /store-info`, `CartView.delivery`, `colorName`, `sideImageUrl`                                                                        | Shipping text and cart drawer        |
 
-The seed ticks "Show on homepage" for the Hoodies category.
+The dev seed adds dummy Hoodies, Jeans, Shirts and Jackets, each ticked "Show on homepage"
+(`npm run db:clear-dummy` removes them).
 
 ## 10. Photos you need to supply
 
 Per product: **front** and **side** (needed for the turn), plus **back** and one **detail** shot
 if you have them.
 
-- Shot straight on, garment on a hanger or flat-hung, the hook area at the top centre.
-- The same dark background, the same distance and light for every photo, so garments line up on
-  the rail.
-- Portrait, about 4:5, at least 1200px tall. JPG or WebP.
+- Upload the **front first and the side second**.
+- **Transparent PNG or WebP** (background removed), so garments overlap on the rack like real
+  clothes. Garment only: no hanger, no mannequin, cropped tight with the collar at the top centre.
+- The same distance and light for every photo, so garments line up on the rail.
+- Portrait, about 4:5, at least 1200px tall.
 - Front and side taken without moving the camera: only the garment turns.
 
 ## 11. Mobile (below 768px)
 
 - **Navbar:** menu, wordmark, bag.
-- **Homepage:** hero on top, then the rails. Garments about 150 × 190px; swipe the rail; first tap
-  turns, second tap opens.
+- **Homepage:** text on top, the rack below at full width. Swipe the rack to change category; first
+  tap turns a garment, second tap opens it.
 - **Product page:** the garment on top, view buttons under it, thumbnails in a row, information
   below, and a sticky Add to Bag bar.
 - **Shop:** the filters open from a "Filter" button.
@@ -336,12 +347,11 @@ Done: 1. Dark theme, fonts, colours, navbar and footer. 2. Hoodie seed data. 3. 
 for the storefront (3D parts removed in step 4).
 
 4. ✅ **Cleanup:** remove everything 3D (section 9) in a new migration, with the tests updated.
-5. **Database, API and Admin:** "Show on homepage", photo "View", `GET /home-rails`, tests.
+5. **Homepage** as in the mockup: "Show on homepage", `GET /home`, the showroom hero with slides,
+   the 90° turn, dummy jeans, shirts and jackets, dummy photos.
 6. Cart drawer.
-7. Homepage: hero and category rails with hangers (no turn yet).
-8. The 90° hanger turn, sway and reduced motion.
-9. Product page: gallery with Front / Side / Back and the info column.
-10. Shop grid and filters (with the turn on cards).
-11. Checkout steps and order confirmation.
-12. Account, wishlist and order timeline.
-13. Mobile, reduced motion, speed and accessibility pass, README.
+7. Product page: gallery with Front / Side / Back and the info column.
+8. Shop grid and filters (with the turn on cards).
+9. Checkout steps and order confirmation.
+10. Account, wishlist and order timeline.
+11. Mobile, reduced motion, speed and accessibility pass, README.

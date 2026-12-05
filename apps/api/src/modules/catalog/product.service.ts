@@ -59,12 +59,7 @@ export async function getPublicProduct(slug: string): Promise<ProductDetail> {
 
 // ── Admin ───────────────────────────────────────────────────────────────────
 
-export async function listAdminProducts({
-  page,
-  limit,
-  q,
-  status,
-}: AdminProductQuery) {
+export async function listAdminProducts({ page, limit, q, status }: AdminProductQuery) {
   const where: Prisma.ProductWhereInput = {
     status,
     ...(q

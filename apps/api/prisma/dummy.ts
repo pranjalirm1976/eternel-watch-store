@@ -9,15 +9,17 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { PrismaClient } from '../src/generated/prisma/client';
-import { HOODIES, slugOf } from './hoodies';
+import { DUMMY_CATEGORY_SLUGS, DUMMY_SLUGS } from './dummy-catalog';
 
 export const PUBLIC_DIR = resolve(import.meta.dirname, '../../web/public');
 
-export const DUMMY_SLUGS = HOODIES.map(slugOf);
-
-/** Photo order: the first is the front (cover), the second the side view for the hanger turn. */
+/**
+ * Photo order: the first is the front (cover), the second the side view for the hanger turn.
+ * A product with no side photo gets no second photo, so the turn is never faked.
+ */
 const VIEWS = ['front', 'side', 'back', 'detail'] as const;
-const PHOTO_TYPES = ['.jpg', '.jpeg', '.png', '.webp'];
+/** Real photos first; .svg is the labelled placeholder drawing (dummy-placeholders.ts). */
+const PHOTO_TYPES = ['.jpg', '.jpeg', '.png', '.webp', '.svg'];
 
 const isDummyImage = (url: string) => url.includes('placehold.co') || url.startsWith('/dummy/');
 
@@ -25,10 +27,13 @@ function photosFor(publicDir: string, slug: string) {
   const dir = join(publicDir, 'dummy', slug);
   if (!existsSync(dir)) return [];
   const files = readdirSync(dir);
-  return VIEWS.flatMap((view) => {
-    const file = files.find((f) => PHOTO_TYPES.some((type) => f.toLowerCase() === view + type));
-    return file ? [{ view, url: `/dummy/${slug}/${file}` }] : [];
+  const found = VIEWS.flatMap((view) => {
+    const type = PHOTO_TYPES.find((t) => files.some((f) => f.toLowerCase() === view + t));
+    const file = type && files.find((f) => f.toLowerCase() === view + type);
+    return file ? [{ view, url: `/dummy/${slug}/${file}`, drawing: type === '.svg' }] : [];
   });
+  // Without a side photo, a back or detail photo in second place would be shown as the side.
+  return found[1]?.view === 'side' ? found : found.slice(0, 1);
 }
 
 /**
@@ -56,7 +61,7 @@ export async function attachDummyPhotos(prisma: PrismaClient, publicDir = PUBLIC
           colorId: product.colors[0]?.id ?? null,
           publicId: '',
           url: p.url,
-          alt: `${product.title}, ${p.view} (dummy photo)`,
+          alt: `${product.title}, ${p.view} (${p.drawing ? 'placeholder drawing' : 'dummy photo'})`,
           position,
         })),
       }),
@@ -86,12 +91,14 @@ export async function clearDummy(prisma: PrismaClient, publicDir = PUBLIC_DIR) {
     }
   }
 
-  const category = await prisma.category.findUnique({
-    where: { slug: 'hoodies' },
-    include: { _count: { select: { products: true, children: true } } },
-  });
-  if (category && !category._count.products && !category._count.children) {
-    await prisma.category.delete({ where: { id: category.id } });
+  for (const slug of DUMMY_CATEGORY_SLUGS) {
+    const category = await prisma.category.findUnique({
+      where: { slug },
+      include: { _count: { select: { products: true, children: true } } },
+    });
+    if (category && !category._count.products && !category._count.children) {
+      await prisma.category.delete({ where: { id: category.id } });
+    }
   }
 
   const photoDir = join(publicDir, 'dummy');

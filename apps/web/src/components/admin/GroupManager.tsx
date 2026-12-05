@@ -128,7 +128,9 @@ function GroupForm({
     const body = {
       ...values,
       isActive: values.isActive === 'on',
-      ...(isCategory ? { sortOrder: Number(values.sortOrder) } : {}),
+      ...(isCategory
+        ? { sortOrder: Number(values.sortOrder), showOnHome: values.showOnHome === 'on' }
+        : {}),
     };
     void submit(body, async () => {
       await api(group ? `/admin/${kind}/${group.id}` : `/admin/${kind}`, {
@@ -180,6 +182,11 @@ function GroupForm({
             min={0}
             defaultValue={category?.sortOrder ?? 0}
             errors={fieldErrors.sortOrder}
+          />
+          <Checkbox
+            label="Show on homepage (a hero slide, in sort order; needs at least one product)"
+            name="showOnHome"
+            defaultChecked={category?.showOnHome ?? false}
           />
         </>
       )}

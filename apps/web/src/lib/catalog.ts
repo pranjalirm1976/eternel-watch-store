@@ -3,6 +3,7 @@ import { cache } from 'react';
 import type {
   Category,
   Collection,
+  HomeSlide,
   ProductCard,
   ProductDetail,
   ProductFilters,
@@ -21,6 +22,8 @@ async function orNotFound<T>(request: Promise<T>): Promise<T> {
     throw err;
   }
 }
+
+export const getHomeSlides = async () => (await api<HomeSlide[]>('/home', fresh)).data;
 
 export const getCategories = async () => (await api<Category[]>('/categories', fresh)).data;
 export const getCollections = async () => (await api<Collection[]>('/collections', fresh)).data;

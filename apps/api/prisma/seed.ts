@@ -8,7 +8,9 @@ import { emailSchema, newPasswordSchema } from '@shop/shared';
 import { logger } from '../src/lib/logger';
 import { hashPassword } from '../src/lib/password';
 import { prisma } from '../src/lib/prisma';
-import { attachDummyPhotos } from './dummy';
+import { attachDummyPhotos, PUBLIC_DIR } from './dummy';
+import { writePlaceholderDrawings } from './dummy-placeholders';
+import { DUMMY_CATEGORY_SLUGS, seedExtraRanges } from './dummy-catalog';
 import { seedHoodies } from './hoodies';
 
 const input = z
@@ -32,8 +34,17 @@ const seedFlag = process.env.SEED_HOODIES;
 if (seedFlag === 'true' || (process.env.NODE_ENV !== 'production' && seedFlag !== 'false')) {
   const created = await seedHoodies(prisma);
   logger.info(created ? `Hoodies created: ${created}` : 'Hoodies already there');
+  logger.info(`Dummy jeans, shirts and jackets created: ${await seedExtraRanges(prisma)}`);
+  // Before "Show on homepage" existed nothing was ticked; give the homepage its 4 dummy slides.
+  if (!(await prisma.category.count({ where: { showOnHome: true } }))) {
+    await prisma.category.updateMany({
+      where: { slug: { in: DUMMY_CATEGORY_SLUGS } },
+      data: { showOnHome: true },
+    });
+  }
+  logger.info(`Placeholder drawings written: ${writePlaceholderDrawings(PUBLIC_DIR)}`);
   logger.info(`Dummy photos attached: ${await attachDummyPhotos(prisma)}`);
 } else {
-  logger.info('Dummy hoodies skipped (SEED_HOODIES=true adds them)');
+  logger.info('Dummy products skipped (SEED_HOODIES=true adds them)');
 }
 await prisma.$disconnect();

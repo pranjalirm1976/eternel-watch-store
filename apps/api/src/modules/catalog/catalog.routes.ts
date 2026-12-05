@@ -14,6 +14,7 @@ import { listProductReviews } from '../reviews/review.service';
 import { toCategory } from './catalog.mapper';
 import { visibleCategories } from './category.service';
 import { listActiveCollections } from './collection.service';
+import { homeSlides } from './home.service';
 import { getPublicProduct } from './product.service';
 import { productFilters, searchProducts } from './search.service';
 
@@ -31,6 +32,11 @@ export function createCatalogRouter() {
       codFeePaise: env.COD_FEE_PAISE,
     };
     res.json({ data: info });
+  });
+
+  // The homepage hero slides, chosen in Admin → Categories.
+  router.get('/home', async (_req, res) => {
+    res.json({ data: await homeSlides() });
   });
 
   router.get('/categories', async (_req, res) => {

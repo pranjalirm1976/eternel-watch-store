@@ -13,7 +13,7 @@ const STOCK_PER_SIZE = 30;
 /** GST on clothing: 18% when the price is above ₹2,500, otherwise 5%. To be confirmed by the accountant. */
 export const hoodieGstRate = (pricePaise: number) => (pricePaise > 250_000 ? 18 : 5);
 
-interface Hoodie {
+export interface Hoodie {
   code: string;
   title: string;
   colour: string;
@@ -122,21 +122,57 @@ const placeholder = (h: Hoodie, view: string) =>
   `https://placehold.co/1200x1500/171717/C9A568/png?text=${encodeURIComponent(`${h.title}\n${view}`)}`;
 
 /** A short paragraph, a blank line, then one "- " line per feature. Editable in Admin. */
-const describe = (h: Hoodie) =>
-  [h.summary, '', ...[...h.features, 'Sizes XS to XL'].map((f) => `- ${f}`)].join('\n');
+const describe = (h: Hoodie, sizes: readonly string[]) =>
+  [
+    h.summary,
+    '',
+    ...[...h.features, `Sizes ${sizes[0]} to ${sizes.at(-1)}`].map((f) => `- ${f}`),
+  ].join('\n');
+
+/** A category of seeded products: the hoodies, or one of the dummy ranges in dummy-catalog.ts. */
+export interface Range {
+  name: string;
+  slug: string;
+  /** Homepage hero slide order (Admin can change it). */
+  sortOrder: number;
+  /** SKUs look like `<prefix>-<code>-<size>`. */
+  skuPrefix: string;
+  sizes: readonly string[];
+  items: Hoodie[];
+}
+
+export const HOODIE_RANGE: Range = {
+  name: 'Hoodies',
+  slug: 'hoodies',
+  sortOrder: 1,
+  skuPrefix: 'HD',
+  sizes: SIZES,
+  items: HOODIES,
+};
 
 /** Returns how many hoodies were created (0 when they all exist already). */
-export async function seedHoodies(prisma: PrismaClient): Promise<number> {
+export const seedHoodies = (prisma: PrismaClient) => seedRange(prisma, HOODIE_RANGE);
+
+/**
+ * Creates the category (shown on the homepage) when it is missing, then each product whose
+ * slug is missing. Nothing that exists is changed, so edits in Admin are kept.
+ */
+export async function seedRange(prisma: PrismaClient, range: Range): Promise<number> {
   const category = await prisma.category.upsert({
-    where: { slug: 'hoodies' },
-    create: { name: 'Hoodies', slug: 'hoodies' },
+    where: { slug: range.slug },
+    create: {
+      name: range.name,
+      slug: range.slug,
+      sortOrder: range.sortOrder,
+      showOnHome: true,
+    },
     update: {},
   });
 
-  // The rail shows the newest first, so 01 gets the latest time.
+  // The rack shows the newest first, so the first item gets the latest time.
   const now = Date.now();
   let created = 0;
-  for (const [index, h] of HOODIES.entries()) {
+  for (const [index, h] of range.items.entries()) {
     const slug = slugOf(h);
     if (await prisma.product.findUnique({ where: { slug } })) continue;
 
@@ -145,7 +181,7 @@ export async function seedHoodies(prisma: PrismaClient): Promise<number> {
         data: {
           title: h.title,
           slug,
-          description: describe(h),
+          description: describe(h, range.sizes),
           brand: 'Genze Fashion',
           categoryId: category.id,
           status: 'ACTIVE',
@@ -171,13 +207,13 @@ export async function seedHoodies(prisma: PrismaClient): Promise<number> {
         })),
       });
 
-      for (const size of SIZES) {
+      for (const size of range.sizes) {
         const variant = await tx.productVariant.create({
           data: {
             productId: product.id,
             colorId,
             size,
-            sku: `HD-${h.code}-${size}`,
+            sku: `${range.skuPrefix}-${h.code}-${size}`,
             pricePaise: h.pricePaise,
             stock: STOCK_PER_SIZE,
           },

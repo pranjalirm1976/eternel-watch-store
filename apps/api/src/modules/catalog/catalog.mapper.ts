@@ -35,6 +35,7 @@ export const toCategory = (c: Category): CategoryDto => ({
   isActive: c.isActive,
   parentId: c.parentId,
   sortOrder: c.sortOrder,
+  showOnHome: c.showOnHome,
 });
 
 export const toColor = (c: ProductColor): ColorDto => ({

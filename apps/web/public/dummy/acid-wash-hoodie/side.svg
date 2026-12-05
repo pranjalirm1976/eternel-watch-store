@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" role="img" aria-label="Placeholder drawing: Acid wash hoodie, side">
+<defs><linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#979796"/><stop offset="0.55" stop-color="#7A7A78"/><stop offset="1" stop-color="#4f4f4e"/></linearGradient></defs>
+<g transform="translate(0 -112)">
+<g stroke="rgb(255 255 255 / 0.14)" stroke-width="3" stroke-linejoin="round">
+<path d="M384 150 Q480 128 592 158 L626 1060 Q482 1088 342 1060 Z" fill="url(#l)"/>
+<path d="M560 150 Q700 160 702 306 Q694 432 606 440 Z" fill="url(#l)"/>
+<path d="M418 168 Q472 146 548 172 L566 984 L470 998 L428 992 Z" fill="#4f4f4e" fill-opacity="0.55"/>
+<path d="M342 1028 L626 1028 L626 1062 Q482 1090 342 1062 Z" fill="#4f4f4e" fill-opacity="0.55"/>
+</g>
+<g fill="none" stroke="rgb(255 255 255 / 0.22)" stroke-width="4" stroke-linecap="round"><path d="M430 958 L566 954"/><path d="M598 170 Q672 210 676 300"/></g>
+<g font-family="Arial, sans-serif" fill="rgb(255 255 255 / 0.5)"><text transform="translate(500 560) rotate(-90)" text-anchor="middle" font-size="26" letter-spacing="6">PLACEHOLDER</text></g>
+</g>
+</svg>

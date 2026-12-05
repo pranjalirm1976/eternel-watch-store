@@ -12,6 +12,13 @@ interface Group {
 export interface Category extends Group {
   parentId: string | null;
   sortOrder: number;
+  showOnHome: boolean;
+}
+
+/** One homepage hero slide: a category chosen in Admin and its newest products. */
+export interface HomeSlide {
+  category: { name: string; slug: string };
+  products: ProductCard[];
 }
 
 export interface AdminCategory extends Category {

@@ -109,31 +109,23 @@ body {
   }
 }
 
-/* Hanging rail: always on white "paper", even in dark mode, so dark clothes stay visible. */
-.rail-paper {
-  --background: #fdfdfd;
-  --foreground: #111111;
-  background: var(--background);
-  color: var(--foreground);
-  color-scheme: light;
+/* Homepage rack: each garment sways very slightly from its hook, out of step with the others. */
+.hang-idle {
+  transform-origin: 50% 0;
+  animation: hang-idle var(--sway-time, 6s) ease-in-out var(--sway-delay, 0s) infinite alternate;
 }
 
-/* The opened piece swings gently from its string. */
-.rail-sway {
-  transform-origin: 50% -140px;
-  animation: rail-sway 5s ease-in-out 0.65s infinite;
-}
-
-@keyframes rail-sway {
-  50% {
-    transform: rotate(1.2deg);
+@keyframes hang-idle {
+  from {
+    transform: rotate(-0.6deg);
+  }
+  to {
+    transform: rotate(0.6deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-motion,
-  .rail-motion * {
-    animation: none !important;
-    transition: none !important;
+  .hang-idle {
+    animation: none;
   }
 }
