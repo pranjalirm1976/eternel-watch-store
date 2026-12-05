@@ -48,7 +48,7 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 ## Project status
 
 Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD ✅ · 4 Search, reviews,
-wishlist ✅ · 5 Cart and coupons · 6 Payments and orders · 7 Shipping and returns · 8 Admin
+wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders · 7 Shipping and returns · 8 Admin
 operations and analytics · 9 Hardening and launch.
 
 Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
@@ -68,6 +68,13 @@ products have colour and size variants, API on Render. Each phase starts only af
 - Search looks for every word in the title, brand, description, category name and SKU.
 - A customer's review (one per product) is hidden until approved in Admin → **Reviews**.
   Editing it sends it back for approval. "Verified purchase" appears once orders exist (Phase 6).
+
+## Cart and coupons
+
+- Visitors keep their cart in the browser; it merges into their account when they log in.
+- The server prices every cart from the database. GST is calculated after the discount, with a
+  coupon shared across items in proportion to price (`apps/api/src/lib/pricing.ts`).
+- Create coupons in Admin → **Coupons**. Uses are counted once orders exist (Phase 6).
 
 ## Money, tax and data rules
 

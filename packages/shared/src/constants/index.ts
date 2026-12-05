@@ -36,6 +36,7 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 /** Business rules in one place. */
 export const LIMITS = {
   maxCartQuantityPerItem: 10,
+  maxCartLines: 50,
   returnWindowDays: 7,
   unpaidOrderTtlMinutes: 30,
   defaultPageSize: 20,
@@ -64,3 +65,6 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
 export const PRODUCT_SORTS = ['newest', 'price_asc', 'price_desc', 'rating'] as const;
 export type ProductSort = (typeof PRODUCT_SORTS)[number];
+
+export const COUPON_TYPES = ['PERCENT', 'FIXED'] as const;
+export type CouponType = (typeof COUPON_TYPES)[number];

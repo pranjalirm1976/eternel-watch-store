@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from './middleware/authenticate';
 import { createAdminRouter } from './modules/admin/admin.routes';
 import { createAuthRouter } from './modules/auth/auth.routes';
+import { createGuestCartRouter } from './modules/cart/cart.routes';
 import { createCatalogRouter } from './modules/catalog/catalog.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { createMeRouter } from './modules/users/me.routes';
@@ -18,5 +19,6 @@ export function createApiRouter() {
 
   // Public catalog: /categories, /collections, /products
   router.use(createCatalogRouter());
+  router.use('/cart', createGuestCartRouter());
   return router;
 }

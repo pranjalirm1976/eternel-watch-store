@@ -9,3 +9,5 @@ export * from './types/catalog';
 export * from './utils/slug';
 export * from './schemas/engagement';
 export * from './types/engagement';
+export * from './schemas/cart';
+export * from './types/cart';

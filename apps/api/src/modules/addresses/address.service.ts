@@ -1,6 +1,7 @@
 import type { Address as AddressDto, AddressInput } from '@shop/shared';
 import type { Address, Prisma } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
+import { withUserLock } from '../../lib/user-lock';
 import { AppError } from '../../utils/AppError';
 
 const MAX_ADDRESSES = 20;
@@ -18,14 +19,6 @@ const toDto = (a: Address): AddressDto => ({
   country: a.country,
   isDefault: a.isDefault,
 });
-
-/** Locks the user's row so two simultaneous requests can't create two default addresses. */
-function withUserLock<T>(userId: string, work: (tx: Prisma.TransactionClient) => Promise<T>) {
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT 1 FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE`;
-    return work(tx);
-  });
-}
 
 /** Looks the address up by BOTH id and owner. Someone else's address is simply "not found". */
 async function findOwned(tx: Prisma.TransactionClient, userId: string, id: string) {

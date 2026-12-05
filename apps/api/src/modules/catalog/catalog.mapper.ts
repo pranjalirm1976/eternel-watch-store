@@ -69,7 +69,7 @@ const toAdminVariant = (v: ProductVariant): AdminVariant => ({
   isActive: v.isActive,
 });
 
-const imageOrder = [
+export const imageOrder = [
   { position: 'asc' },
   { id: 'asc' },
 ] satisfies Prisma.ProductImageOrderByWithRelationInput[];

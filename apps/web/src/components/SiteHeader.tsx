@@ -3,9 +3,11 @@
 import Form from 'next/form';
 import Link from 'next/link';
 import { useAuth } from './auth/AuthProvider';
+import { useCart } from './cart/CartProvider';
 
 export function SiteHeader() {
   const { user, logout } = useAuth();
+  const { cart } = useCart();
 
   return (
     <header className="border-b border-black/10 dark:border-white/15">
@@ -24,6 +26,7 @@ export function SiteHeader() {
           />
         </Form>
         <Link href="/products">Products</Link>
+        <Link href="/cart">Cart{cart && cart.itemCount > 0 ? ` (${cart.itemCount})` : ''}</Link>
         {user === null && (
           <>
             <Link href="/login">Log in</Link>

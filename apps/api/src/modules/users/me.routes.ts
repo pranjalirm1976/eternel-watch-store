@@ -9,6 +9,7 @@ import { changePassword } from '../auth/auth.service';
 import { toPublicUser } from './user.mapper';
 import { createMyReviewRouter } from '../reviews/review.routes';
 import { createWishlistRouter } from '../wishlist/wishlist.routes';
+import { createCartRouter } from '../cart/cart.routes';
 
 /** Everything under /me acts on the logged-in user only. The id never comes from the client. */
 export function createMeRouter() {
@@ -44,6 +45,7 @@ export function createMeRouter() {
   router.use('/addresses', createAddressRouter());
   router.use('/reviews', createMyReviewRouter());
   router.use('/wishlist', createWishlistRouter());
+  router.use('/cart', createCartRouter());
 
   return router;
 }

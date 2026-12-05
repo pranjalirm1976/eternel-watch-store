@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ProductDetail } from '@shop/shared';
+import { AddToCart } from '@/components/cart/AddToCart';
 import { Price } from './Price';
 import { ProductImg } from './ProductImg';
 import { Stars } from './Stars';
@@ -12,7 +13,7 @@ const pill = (selected: boolean) =>
     selected ? 'border-foreground font-semibold' : 'border-black/20 dark:border-white/25'
   }`;
 
-/** Photos plus the colour and size pickers. Buying arrives with the cart (Phase 5). */
+/** Photos plus the colour and size pickers. */
 export function ProductView({ product }: { product: ProductDetail }) {
   const first = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(first?.id);
@@ -109,6 +110,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
         <p className={`text-sm ${variant?.inStock ? 'text-green-600' : 'text-red-600'}`}>
           {variant?.inStock ? 'In stock' : 'Sold out'}
         </p>
+        {variant && <AddToCart key={variant.id} variantId={variant.id} inStock={variant.inStock} />}
         <WishlistButton productId={product.id} slug={product.slug} />
         <p className="text-sm whitespace-pre-line">{product.description}</p>
       </div>

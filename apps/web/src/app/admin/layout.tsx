@@ -23,6 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/admin/categories">Categories</Link>
         <Link href="/admin/collections">Collections</Link>
         <Link href="/admin/reviews">Reviews</Link>
+        <Link href="/admin/coupons">Coupons</Link>
       </nav>
       <Suspense fallback={<p className="mx-auto w-full max-w-2xl px-6 py-16">Checking access…</p>}>
         <AdminOnly>{children}</AdminOnly>
