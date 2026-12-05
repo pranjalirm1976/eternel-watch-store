@@ -1,0 +1,208 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import {
+  formatPaise,
+  type Address,
+  type CheckoutQuote,
+  type OrderDetail,
+  type PaymentMethod,
+} from '@shop/shared';
+import { card, section, useLoad } from '@/components/admin/use-load';
+import { useCart } from '@/components/cart/CartProvider';
+import { Amounts } from '@/components/orders/OrderParts';
+import { payForOrder } from '@/components/orders/payment';
+import { Alert, Button } from '@/components/ui/form';
+import { api, ApiError } from '@/lib/api-client';
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const { refresh } = useCart();
+  const addresses = useLoad<Address[]>('/me/addresses');
+  const [chosen, setChosen] = useState('');
+  const [method, setMethod] = useState<PaymentMethod>('COD');
+  const [priced, setPriced] = useState<{ method: PaymentMethod; quote: CheckoutQuote } | null>(
+    null,
+  );
+  const [version, setVersion] = useState(0);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  /** One key per order attempt, so a retry or double click cannot order twice. */
+  const attempt = useRef<string | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    api<CheckoutQuote>('/me/checkout/quote', {
+      method: 'POST',
+      body: { paymentMethod: method },
+    }).then(
+      (res) => current && setPriced({ method, quote: res.data }),
+      (err: Error) => current && setProblem(err.message),
+    );
+    return () => {
+      current = false;
+    };
+  }, [method, version]);
+
+  const quote = priced?.quote;
+  const addressId =
+    addresses.data?.find((a) => a.id === chosen)?.id ??
+    addresses.data?.find((a) => a.isDefault)?.id ??
+    addresses.data?.[0]?.id;
+  const blocked =
+    !quote ||
+    quote.lines.some((l) => l.problem) ||
+    (quote.coupon !== null && !quote.coupon.applied);
+
+  async function placeOrder() {
+    if (!quote || !addressId) return;
+    setProblem('');
+    setBusy(true);
+    attempt.current ??= crypto.randomUUID();
+    try {
+      const { data: order } = await api<OrderDetail>('/me/orders', {
+        method: 'POST',
+        body: {
+          addressId,
+          paymentMethod: method,
+          idempotencyKey: attempt.current,
+          expectedTotalPaise: quote.grandTotalPaise,
+        },
+      });
+      attempt.current = null;
+      // If paying fails or is closed, the order page offers "Pay now" again.
+      if (order.payment) await payForOrder(order).catch(() => {});
+      await refresh().catch(() => {});
+      router.push(`/account/orders/${order.id}`);
+    } catch (err) {
+      // Keep the key only when we don't know whether the server got the request.
+      if (!(err instanceof ApiError && err.status === 0)) attempt.current = null;
+      setProblem((err as Error).message);
+      setVersion((v) => v + 1);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-6 py-10">
+      <h1 className="text-3xl font-semibold tracking-tight">Checkout</h1>
+      {(problem || addresses.problem) && <Alert>{problem || addresses.problem}</Alert>}
+      {!quote && !problem && <p>Loading…</p>}
+      {quote?.pendingOrderId && (
+        <p className={card}>
+          You have an order waiting for payment.{' '}
+          <Link href={`/account/orders/${quote.pendingOrderId}`} className="underline">
+            Pay or cancel it
+          </Link>
+          . Placing a new order cancels it.
+        </p>
+      )}
+      {quote?.lines.length === 0 && (
+        <p>
+          Your cart is empty.{' '}
+          <Link href="/products" className="underline">
+            Browse products
+          </Link>
+        </p>
+      )}
+
+      {quote && quote.lines.length > 0 && (
+        <>
+          <fieldset className="flex flex-col gap-2 text-sm">
+            <legend className="mb-2 font-semibold">Deliver to</legend>
+            {addresses.data?.map((a) => (
+              <label key={a.id} className={`${card} flex gap-3`}>
+                <input
+                  type="radio"
+                  name="address"
+                  checked={a.id === addressId}
+                  onChange={() => setChosen(a.id)}
+                />
+                <span>
+                  <strong>{a.fullName}</strong>, {a.phone}
+                  <br />
+                  {a.line1}, {a.city}, {a.state} {a.pincode}
+                </span>
+              </label>
+            ))}
+            <Link href="/account/addresses" className="underline">
+              {addresses.data?.length === 0 ? 'Add a delivery address first' : 'Manage addresses'}
+            </Link>
+          </fieldset>
+
+          <fieldset className={`${section} text-sm`}>
+            <legend className="font-semibold">Payment</legend>
+            <label className="flex gap-3">
+              <input
+                type="radio"
+                name="method"
+                checked={method === 'COD'}
+                onChange={() => setMethod('COD')}
+              />
+              Cash on Delivery
+            </label>
+            <label className="flex gap-3">
+              <input
+                type="radio"
+                name="method"
+                checked={method === 'RAZORPAY'}
+                disabled={!quote.onlinePaymentAvailable}
+                onChange={() => setMethod('RAZORPAY')}
+              />
+              Pay online (UPI, card, net banking)
+              {!quote.onlinePaymentAvailable && ' — not available yet'}
+            </label>
+          </fieldset>
+
+          <div className={section}>
+            <ul className="text-sm">
+              {quote.lines.map((l) => (
+                <li key={l.variantId} className="flex justify-between gap-3">
+                  <span>
+                    {l.quantity} × {l.title} {l.variantLabel}
+                    {l.problem && <span className="text-red-600"> — {l.problem}</span>}
+                  </span>
+                  <span>{formatPaise(l.lineSubtotalPaise)}</span>
+                </li>
+              ))}
+            </ul>
+            <Amounts
+              rows={[
+                ['Subtotal', quote.subtotalPaise],
+                ...(quote.discountPaise > 0
+                  ? [['Discount', -quote.discountPaise] as [string, number]]
+                  : []),
+                ['GST', quote.taxPaise],
+                ['Shipping', quote.shippingPaise],
+                ...(quote.codFeePaise > 0
+                  ? [['Cash on Delivery fee', quote.codFeePaise] as [string, number]]
+                  : []),
+              ]}
+              total={quote.grandTotalPaise}
+            />
+          </div>
+
+          {blocked && (
+            <Alert>
+              {quote.coupon && !quote.coupon.applied
+                ? quote.coupon.message
+                : 'Some items need a change.'}{' '}
+              <Link href="/cart" className="underline">
+                Go to your cart
+              </Link>
+            </Alert>
+          )}
+          <Button
+            disabled={busy || blocked || !addressId || priced?.method !== method}
+            onClick={() => void placeOrder()}
+          >
+            {busy ? 'Please wait…' : method === 'COD' ? 'Place order' : 'Pay now'}
+          </Button>
+        </>
+      )}
+    </main>
+  );
+}

@@ -48,7 +48,7 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 ## Project status
 
 Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD ✅ · 4 Search, reviews,
-wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders · 7 Shipping and returns · 8 Admin
+wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders ✅ · 7 Shipping and returns · 8 Admin
 operations and analytics · 9 Hardening and launch.
 
 Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
@@ -67,14 +67,31 @@ products have colour and size variants, API on Render. Each phase starts only af
 
 - Search looks for every word in the title, brand, description, category name and SKU.
 - A customer's review (one per product) is hidden until approved in Admin → **Reviews**.
-  Editing it sends it back for approval. "Verified purchase" appears once orders exist (Phase 6).
+  Editing it sends it back for approval. "Verified purchase" is shown for buyers with a delivered order.
 
 ## Cart and coupons
 
 - Visitors keep their cart in the browser; it merges into their account when they log in.
 - The server prices every cart from the database. GST is calculated after the discount, with a
   coupon shared across items in proportion to price (`apps/api/src/lib/pricing.ts`).
-- Create coupons in Admin → **Coupons**. Uses are counted once orders exist (Phase 6).
+- Create coupons in Admin → **Coupons**. Each order counts one use; cancelling gives it back.
+
+## Orders and payments
+
+- Checkout needs a login and a saved address. Charges: ₹49 shipping, free once the goods (after
+  discount, before GST) reach ₹999, plus ₹30 for Cash on Delivery. Change them with
+  `SHIPPING_FEE_PAISE`, `FREE_SHIPPING_ABOVE_PAISE` and `COD_FEE_PAISE`. No extra GST is added
+  on these fees; confirm that with your accountant.
+- Cash on Delivery works with no setup. For online payment put Razorpay **test mode** keys in
+  `apps/api/.env` (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) and restart the API.
+- Webhook (once the API has a public address): in Razorpay add
+  `https://<your-api>/api/v1/webhooks/razorpay` with the events `payment.captured`,
+  `payment.failed`, `order.paid`, `refund.processed` and `refund.failed`, and put the same
+  secret in `RAZORPAY_WEBHOOK_SECRET`.
+- An unpaid online order holds its stock for 30 minutes, then expires. Razorpay is asked first,
+  so an order that was in fact paid is confirmed instead.
+- Cancelling a paid order refunds it. A refund that fails can be retried in Admin → **Orders**.
+- Customers can cancel until packing starts; admins until the order is shipped.
 
 ## Money, tax and data rules
 

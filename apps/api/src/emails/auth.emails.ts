@@ -4,7 +4,7 @@ import type { Mail } from '../lib/mailer';
 // Names are typed by users, so they must be escaped before going into HTML.
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function layout(
+export function layout(
   to: string,
   subject: string,
   name: string,
@@ -20,7 +20,7 @@ function layout(
   };
 }
 
-const pageUrl = (path: string, token?: string) =>
+export const pageUrl = (path: string, token?: string) =>
   `${env.APP_URL}${path}${token ? `?token=${encodeURIComponent(token)}` : ''}`;
 
 export const verificationEmail = (to: string, name: string, token: string) =>

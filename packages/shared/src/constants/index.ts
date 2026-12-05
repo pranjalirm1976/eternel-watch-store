@@ -68,3 +68,13 @@ export type ProductSort = (typeof PRODUCT_SORTS)[number];
 
 export const COUPON_TYPES = ['PERCENT', 'FIXED'] as const;
 export type CouponType = (typeof COUPON_TYPES)[number];
+
+/** The steps an admin can move an order to by hand. */
+export const ADMIN_ORDER_STATUSES = [
+  'PROCESSING',
+  'SHIPPED',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'CANCELLED',
+] as const;
+export type AdminOrderStatus = (typeof ADMIN_ORDER_STATUSES)[number];

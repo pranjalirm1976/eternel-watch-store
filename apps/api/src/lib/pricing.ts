@@ -68,18 +68,38 @@ export function shareDiscount(subtotals: number[], discountPaise: number): numbe
   return shares;
 }
 
+/** The GST on each line, calculated on its price after its share of the discount. */
+export function lineTaxes(lines: PricedLine[], discountPaise: number): number[] {
+  const shares = shareDiscount(
+    lines.map((l) => l.subtotalPaise),
+    discountPaise,
+  );
+  return lines.map((l, i) => gstOnPaise(l.subtotalPaise - (shares[i] ?? 0), l.gstRate));
+}
+
+export interface ChargeRules {
+  shippingFeePaise: number;
+  freeShippingAbovePaise: number;
+  codFeePaise: number;
+}
+
+/** Shipping is free once the goods (after discount, before GST) reach the threshold. */
+export function deliveryCharges(
+  goodsPaise: number,
+  method: 'RAZORPAY' | 'COD',
+  rules: ChargeRules,
+) {
+  return {
+    shippingPaise: goodsPaise >= rules.freeShippingAbovePaise ? 0 : rules.shippingFeePaise,
+    codFeePaise: method === 'COD' ? rules.codFeePaise : 0,
+  };
+}
+
 /** GST is charged on what the customer actually pays, i.e. after the discount. */
 export function priceLines(lines: PricedLine[], discountPaise: number) {
   const subtotalPaise = lines.reduce((sum, l) => sum + l.subtotalPaise, 0);
   const discount = Math.min(discountPaise, subtotalPaise);
-  const shares = shareDiscount(
-    lines.map((l) => l.subtotalPaise),
-    discount,
-  );
-  const taxPaise = lines.reduce(
-    (sum, l, i) => sum + gstOnPaise(l.subtotalPaise - (shares[i] ?? 0), l.gstRate),
-    0,
-  );
+  const taxPaise = lineTaxes(lines, discount).reduce((sum, tax) => sum + tax, 0);
   return {
     subtotalPaise,
     discountPaise: discount,

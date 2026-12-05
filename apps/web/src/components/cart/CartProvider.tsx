@@ -60,6 +60,8 @@ interface CartState {
   remove: (variantId: string) => Promise<void>;
   applyCoupon: (code: string) => Promise<void>;
   removeCoupon: () => Promise<void>;
+  /** Reload after something else changed the saved cart, e.g. placing an order. */
+  refresh: () => Promise<void>;
 }
 
 const CartContext = createContext<CartState | null>(null);
@@ -126,6 +128,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     cart,
     problem,
     add,
+    refresh: async () => {
+      if (userId) await server('', 'GET');
+    },
     setQuantity: (variantId, quantity) =>
       userId
         ? server(`/items/${variantId}`, 'PATCH', { quantity })

@@ -1,0 +1,84 @@
+// The only code that moves an order from one state to another.
+import type { OrderStatus, Prisma } from '../../generated/prisma/client';
+import { prisma } from '../../lib/prisma';
+import { AppError } from '../../utils/AppError';
+
+/** Locks the order row: a payment, a cancellation and the expiry job can't act at once. */
+export function withOrderLock<T>(
+  orderId: string,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "orders" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
+    return work(tx);
+  });
+}
+
+export async function recordStatus(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  fromStatus: OrderStatus | null,
+  toStatus: OrderStatus,
+  actorId?: string,
+  note?: string | null,
+) {
+  await tx.orderStatusHistory.create({
+    data: { orderId, fromStatus, toStatus, actorId, note },
+  });
+}
+
+type Ending = 'CANCELLED' | 'EXPIRED' | 'PAYMENT_FAILED';
+
+/**
+ * Ends an order that won't be fulfilled: puts the stock back and gives the coupon use
+ * back. Call inside the order lock, only for an order that is still open.
+ */
+export async function releaseOrder(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  to: Ending,
+  options: { actorId?: string; reason?: string | null } = {},
+) {
+  const order = await tx.order.findUniqueOrThrow({
+    where: { id: orderId },
+    include: { items: { orderBy: { variantId: 'asc' } }, couponRedemption: true },
+  });
+  if (['CANCELLED', 'EXPIRED', 'PAYMENT_FAILED'].includes(order.status)) {
+    throw AppError.conflict('This order is already closed');
+  }
+  for (const item of order.items) {
+    await tx.productVariant.update({
+      where: { id: item.variantId },
+      data: { stock: { increment: item.quantity } },
+    });
+    await tx.inventoryMovement.create({
+      data: {
+        variantId: item.variantId,
+        orderId,
+        change: item.quantity,
+        reason: to === 'CANCELLED' ? 'ORDER_CANCELLED' : 'ORDER_RELEASED',
+        actorId: options.actorId,
+      },
+    });
+  }
+  if (order.couponRedemption) {
+    await tx.couponRedemption.delete({ where: { orderId } });
+    await tx.coupon.update({
+      where: { id: order.couponRedemption.couponId },
+      data: { usedCount: { decrement: 1 } },
+    });
+  }
+  await tx.order.update({
+    where: { id: orderId },
+    data: {
+      status: to,
+      cancelledAt: new Date(),
+      cancelReason: options.reason ?? null,
+      reservedUntil: null,
+      ...(order.paymentStatus === 'PENDING' && to !== 'CANCELLED'
+        ? { paymentStatus: 'FAILED' as const }
+        : {}),
+    },
+  });
+  await recordStatus(tx, orderId, order.status, to, options.actorId, options.reason);
+}

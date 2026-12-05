@@ -63,7 +63,12 @@ export default function CartPage() {
               to keep this cart. You will need an account to check out.
             </p>
           )}
-          <Button disabled>Checkout arrives in the next phase</Button>
+          <Link
+            href="/checkout"
+            className="rounded-md bg-foreground px-4 py-2 text-center text-sm font-medium text-background"
+          >
+            Checkout
+          </Link>
         </>
       )}
     </main>

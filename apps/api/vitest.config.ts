@@ -24,6 +24,9 @@ export default defineConfig({
       CLOUDINARY_CLOUD_NAME: 'testcloud',
       CLOUDINARY_API_KEY: '123456',
       CLOUDINARY_API_SECRET: 'test-cloudinary-secret',
+      RAZORPAY_KEY_ID: 'rzp_test_key',
+      RAZORPAY_KEY_SECRET: 'test-key-secret',
+      RAZORPAY_WEBHOOK_SECRET: 'test-webhook-secret',
     },
   },
 });

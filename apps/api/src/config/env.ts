@@ -60,6 +60,17 @@ const envSchema = z
     CLOUDINARY_CLOUD_NAME: optionalString,
     CLOUDINARY_API_KEY: optionalString,
     CLOUDINARY_API_SECRET: optionalString,
+
+    // Online payment (Razorpay → Settings → API Keys / Webhooks). Optional: without the
+    // keys, checkout offers Cash on Delivery only.
+    RAZORPAY_KEY_ID: optionalString,
+    RAZORPAY_KEY_SECRET: optionalString,
+    RAZORPAY_WEBHOOK_SECRET: optionalString,
+
+    // Delivery charges, in paise (4900 = ₹49).
+    SHIPPING_FEE_PAISE: z.coerce.number().int().min(0).default(4900),
+    FREE_SHIPPING_ABOVE_PAISE: z.coerce.number().int().min(0).default(99900),
+    COD_FEE_PAISE: z.coerce.number().int().min(0).default(3000),
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === 'production' && !value.RESEND_API_KEY) {

@@ -5,6 +5,8 @@ import {
   priceLines,
   shareDiscount,
   type CouponTerms,
+  deliveryCharges,
+  lineTaxes,
 } from './pricing';
 
 const coupon = (extra: Partial<CouponTerms> = {}): CouponTerms => ({
@@ -67,5 +69,25 @@ describe('coupons', () => {
     expect(check({ usageLimit: 3, usedCount: 3 })).toBe('This code has been fully used');
     expect(check({}, 100_000, 1)).toBe('You have already used this code');
     expect(check({ minOrderPaise: 150_000 })).toBe('Add ₹500 more to use this code');
+  });
+});
+
+describe('delivery charges', () => {
+  const rules = { shippingFeePaise: 4900, freeShippingAbovePaise: 99900, codFeePaise: 3000 };
+
+  it('ships free from the threshold and charges extra only for Cash on Delivery', () => {
+    expect(deliveryCharges(99899, 'RAZORPAY', rules)).toEqual({
+      shippingPaise: 4900,
+      codFeePaise: 0,
+    });
+    expect(deliveryCharges(99900, 'COD', rules)).toEqual({ shippingPaise: 0, codFeePaise: 3000 });
+  });
+
+  it('works out GST line by line after the discount', () => {
+    const lines = [
+      { subtotalPaise: 10000, gstRate: 5 },
+      { subtotalPaise: 10000, gstRate: 18 },
+    ];
+    expect(lineTaxes(lines, 2000)).toEqual([450, 1620]);
   });
 });

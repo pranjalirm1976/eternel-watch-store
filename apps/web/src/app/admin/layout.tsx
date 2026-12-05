@@ -19,6 +19,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <SiteHeader />
       <nav className="mx-auto flex w-full max-w-3xl gap-5 px-6 pt-6 text-sm underline underline-offset-4">
         <Link href="/admin">Overview</Link>
+        <Link href="/admin/orders">Orders</Link>
         <Link href="/admin/products">Products</Link>
         <Link href="/admin/categories">Categories</Link>
         <Link href="/admin/collections">Collections</Link>

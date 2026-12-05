@@ -4,6 +4,7 @@ import { prisma } from '../../lib/prisma';
 import { createAdminCatalogRouter } from './catalog.routes';
 import { createAdminReviewRouter } from '../reviews/review.routes';
 import { createAdminCouponRouter } from '../coupons/coupon.routes';
+import { createAdminOrderRouter } from '../orders/order.routes';
 
 /** Mounted behind requireAuth + requireRole('ADMIN'), so every route here is admin-only. */
 export function createAdminRouter() {
@@ -34,6 +35,7 @@ export function createAdminRouter() {
   router.use(createAdminCatalogRouter());
   router.use('/reviews', createAdminReviewRouter());
   router.use('/coupons', createAdminCouponRouter());
+  router.use('/orders', createAdminOrderRouter());
 
   return router;
 }
