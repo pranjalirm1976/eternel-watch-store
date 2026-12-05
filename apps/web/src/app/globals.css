@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 
-/* "dark:" styles apply everywhere except inside the storefront, which is always light. */
+/*
+ * "dark:" styles: always inside the storefront (it is dark by design), and elsewhere only
+ * when the computer is set to dark mode.
+ */
 @custom-variant dark {
+  &:where(.store, .store *) {
+    @slot;
+  }
   @media (prefers-color-scheme: dark) {
     &:not(:where(.store, .store *)) {
       @slot;
@@ -12,41 +18,39 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --primary: var(--foreground);
+  --on-primary: var(--background);
 
   /* Storefront tokens (see DESIGN.md). */
-  --paper: #ffffff;
-  --ink: #111111;
-  --mute: #6f6f6f;
-  --mute-large: #8a8a8a;
-  --hairline: #e8e8e8;
-  --hover-fill: #f4f4f4;
-  --success: #15803d;
-  --error: #b91c1c;
-  --scrim: rgb(0 0 0 / 0.18);
-  --wood: #c8996a;
-  --rail-steel: linear-gradient(#f2f2f2, #b4b4b4 45%, #6b6b6b);
+  --ink-black: #080808;
+  --ink-raised: #171717;
+  --line: rgb(245 241 233 / 0.12);
+  --line-strong: rgb(245 241 233 / 0.24);
+  --gold: #c9a568;
+  --champagne: #e8d8b8;
+  --warm-white: #f5f1e9;
+  --mute: rgb(245 241 233 / 0.62);
+  --error: #f87171;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-wordmark: var(--font-instrument-serif), Georgia, serif;
+  --font-heading: var(--font-cormorant), Georgia, serif;
 
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
+  --color-ink-black: var(--ink-black);
+  --color-ink-raised: var(--ink-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-gold: var(--gold);
+  --color-champagne: var(--champagne);
+  --color-warm-white: var(--warm-white);
   --color-mute: var(--mute);
-  --color-mute-large: var(--mute-large);
-  --color-hairline: var(--hairline);
-  --color-hover-fill: var(--hover-fill);
-  --color-success: var(--success);
   --color-error: var(--error);
-  --color-scrim: var(--scrim);
-  --color-wood: var(--wood);
-
-  --drop-shadow-garment: 6px 10px 8px rgb(0 0 0 / 0.12);
-  --shadow-drawer: -12px 0 40px rgb(0 0 0 / 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -63,23 +67,46 @@ body {
 }
 
 /*
- * The storefront: white paper, near-black ink, square corners. Scoped to this class so
- * the admin panel keeps its own look.
+ * The storefront: black, warm white and gold. Scoped to this class so the admin panel keeps
+ * its own look.
  */
 .store {
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+  --background: var(--ink-black);
+  --foreground: var(--warm-white);
+  --primary: var(--gold);
+  --on-primary: var(--ink-black);
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
 
   display: flex;
   flex: 1;
   flex-direction: column;
-  background: var(--paper);
-  color: var(--ink);
-  color-scheme: light;
+  min-height: 100dvh;
+  background: var(--ink-black);
+  color: var(--warm-white);
+  color-scheme: dark;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-weight: 300;
+}
+
+@layer base {
+  .store :where(h1, h2, h3) {
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-weight: 500;
+    color: var(--champagne);
+    letter-spacing: -0.01em;
+  }
+
+  .store :where(:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .store ::selection {
+    background: var(--gold);
+    color: var(--ink-black);
+  }
 }
 
 /* Hanging rail: always on white "paper", even in dark mode, so dark clothes stay visible. */

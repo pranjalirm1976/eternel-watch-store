@@ -1,12 +1,12 @@
-// The storefront's motion tokens (see DESIGN.md). Durations are in seconds.
+// The storefront's motion tokens (see DESIGN.md). Calm: no bouncing. Durations in seconds.
 import type { Transition } from 'framer-motion';
 
-export const fast: Transition = { duration: 0.15, ease: 'easeOut' };
+const calm = [0.2, 0.8, 0.2, 1] as const;
 
-export const drawer: Transition = { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] };
+export const fade: Transition = { duration: 0.2, ease: calm };
 
-export const flight: Transition = { duration: 0.5, ease: [0.6, 0, 0.2, 1] };
+export const slide: Transition = { duration: 0.3, ease: calm };
 
-export const rackSpring: Transition = { type: 'spring', stiffness: 260, damping: 30 };
+export const drawer: Transition = { duration: 0.35, ease: calm };
 
-export const swingSpring: Transition = { type: 'spring', stiffness: 120, damping: 6 };
+export const snap: Transition = { duration: 0.6, ease: calm };

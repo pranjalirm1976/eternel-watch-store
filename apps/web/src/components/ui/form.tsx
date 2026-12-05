@@ -30,7 +30,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' }) {
   const style =
     variant === 'primary'
-      ? 'bg-foreground text-background'
+      ? 'bg-primary text-on-primary'
       : 'border border-black/20 dark:border-white/25';
   return (
     <button

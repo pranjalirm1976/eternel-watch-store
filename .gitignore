@@ -30,3 +30,6 @@ Thumbs.db
 .vercel
 playwright-report/
 test-results/
+
+# Download copies of the project
+*.zip
