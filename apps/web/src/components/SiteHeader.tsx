@@ -1,0 +1,33 @@
+'use client';
+
+import Link from 'next/link';
+import { useAuth } from './auth/AuthProvider';
+
+export function SiteHeader() {
+  const { user, logout } = useAuth();
+
+  return (
+    <header className="border-b border-black/10 dark:border-white/15">
+      <nav className="mx-auto flex max-w-4xl items-center gap-5 px-6 py-3 text-sm">
+        <Link href="/" className="mr-auto font-semibold">
+          Store
+        </Link>
+        {user === null && (
+          <>
+            <Link href="/login">Log in</Link>
+            <Link href="/signup">Sign up</Link>
+          </>
+        )}
+        {user && (
+          <>
+            {user.role === 'ADMIN' && <Link href="/admin">Admin</Link>}
+            <Link href="/account">{user.name}</Link>
+            <button type="button" className="cursor-pointer" onClick={() => void logout()}>
+              Log out
+            </button>
+          </>
+        )}
+      </nav>
+    </header>
+  );
+}

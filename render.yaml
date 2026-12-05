@@ -28,3 +28,13 @@ services:
         sync: false
       - key: CORS_ORIGINS # e.g. https://www.yourstore.com
         sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: COOKIE_DOMAIN # e.g. .yourstore.com
+        sync: false
+      - key: APP_URL # e.g. https://www.yourstore.com
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

@@ -15,9 +15,10 @@ Prerequisites: **Node 22+**, **Docker Desktop** (running).
 ```bash
 npm install                                    # installs everything + generates the Prisma client
 npm run db:up                                  # starts PostgreSQL in Docker (port 5433)
-cp apps/api/.env.example apps/api/.env         # then edit if needed
+cp apps/api/.env.example apps/api/.env         # then set JWT_ACCESS_SECRET and ADMIN_PASSWORD
 cp apps/web/.env.example apps/web/.env.local
 npm run db:migrate                             # creates all tables
+npm run db:seed                                # creates the admin from ADMIN_EMAIL / ADMIN_PASSWORD
 npm run dev                                    # API on :4000, web on :3000
 ```
 
@@ -35,6 +36,23 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 | `npm run db:migrate` | After editing `schema.prisma`: create + apply a migration |
 | `npm run db:studio`  | Browse the database in your browser                       |
 | `npm run db:down`    | Stop the Docker database (data is kept)                   |
+
+## Accounts and security
+
+- Login uses two httpOnly cookies: a 15-minute access token and a 30-day rotating refresh token.
+- Every POST/PATCH/DELETE needs the `X-CSRF-Token` header (the web app's `api()` adds it).
+- Admins are created only by `npm run db:seed`. Every `/api/v1/admin` route requires the role.
+- Without `RESEND_API_KEY`, emails and their links are printed in the API terminal.
+- Tests use the `shop_test` database, so run `npm run db:up` before `npm test`.
+
+## Project status
+
+Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD · 4 Search, reviews,
+wishlist · 5 Cart and coupons · 6 Payments and orders · 7 Shipping and returns · 8 Admin
+operations and analytics · 9 Hardening and launch.
+
+Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
+products have colour and size variants, API on Render. Each phase starts only after approval.
 
 ## Money, tax and data rules
 
@@ -60,5 +78,5 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 - `npm audit` reports a high-severity advisory in `effect`, used only by the Prisma **CLI**
   (dev/build time, never in the running API, never given untrusted input). npm overrides
   currently fail to install the patched version; re-check when Prisma releases an update.
-- This folder is inside **OneDrive**. OneDrive syncing `node_modules` causes slow installs and
-  `EPERM` warnings. Moving the project to e.g. `C:\dev\ecommerce` is recommended.
+- Before launch: pages rendered by the Next.js server reach the API from the host's IP, so they
+  share one global rate-limit bucket. Give server-to-server calls their own allowance (Phase 9).

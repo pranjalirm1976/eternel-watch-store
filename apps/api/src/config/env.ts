@@ -9,27 +9,53 @@ dotenv.config({ quiet: true });
  * If anything is missing or wrong, the server refuses to start and prints why.
  * That is much better than crashing later at 2 a.m. when the first payment comes in.
  */
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(4000),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(4000),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
 
-  DATABASE_URL: z
-    .string()
-    .regex(/^postgres(ql)?:\/\//, 'must be a postgresql:// connection string'),
+    DATABASE_URL: z
+      .string()
+      .regex(/^postgres(ql)?:\/\//, 'must be a postgresql:// connection string'),
 
-  CORS_ORIGINS: z
-    .string()
-    .transform((value) =>
-      value
-        .split(',')
-        .map((origin) => origin.trim().replace(/\/$/, ''))
-        .filter(Boolean),
-    )
-    .pipe(z.array(z.url()).min(1)),
+    CORS_ORIGINS: z
+      .string()
+      .transform((value) =>
+        value
+          .split(',')
+          .map((origin) => origin.trim().replace(/\/$/, ''))
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.url()).min(1)),
 
-  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-});
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+
+    // Signs login tokens. Anyone who has it can impersonate any user.
+    JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 random characters'),
+    // Production: ".yourstore.com" so www. and api. share cookies. Leave empty locally.
+    COOKIE_DOMAIN: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    // The website's address, used to build links inside emails.
+    APP_URL: z
+      .url()
+      .default('http://localhost:3000')
+      .transform((v) => v.replace(/\/$/, '')),
+    RESEND_API_KEY: z
+      .string()
+      .optional()
+      .transform((v) => v || undefined),
+    EMAIL_FROM: z.string().default('Store <onboarding@resend.dev>'),
+  })
+  .superRefine((value, ctx) => {
+    if (value.NODE_ENV === 'production' && !value.RESEND_API_KEY) {
+      ctx.addIssue({ code: 'custom', path: ['RESEND_API_KEY'], message: 'required in production' });
+    }
+  });
 
 const parsed = envSchema.safeParse(process.env);
 

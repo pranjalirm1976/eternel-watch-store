@@ -1,12 +1,14 @@
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { corsMiddleware } from './middleware/cors';
+import { csrfProtection } from './middleware/csrf';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import { globalRateLimiter } from './middleware/rateLimit';
 import { requestLogger } from './middleware/requestLogger';
-import { apiRouter } from './routes';
+import { createApiRouter } from './routes';
 
 /**
  * Builds the Express app. Kept separate from server.ts so tests can create the app
@@ -41,10 +43,14 @@ export function createApp() {
   // 5. Parse JSON bodies, with a size cap so nobody can send us a 1 GB payload.
   app.use(express.json({ limit: '100kb' }));
 
-  // 6. All real routes live under /api/v1 (v1 lets us ship a v2 later without breaking clients).
-  app.use('/api/v1', apiRouter);
+  // 6. Read cookies, then block forged cross-site writes.
+  app.use(cookieParser());
+  app.use(csrfProtection);
 
-  // 7. Nothing matched → 404, then 8. every error → central handler (must be last).
+  // 7. All real routes live under /api/v1 (v1 lets us ship a v2 later without breaking clients).
+  app.use('/api/v1', createApiRouter());
+
+  // 8. Nothing matched → 404, then 9. every error → central handler (must be last).
   app.use(notFound);
   app.use(errorHandler);
 

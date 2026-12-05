@@ -1,15 +1,26 @@
 import { defineConfig } from 'vitest/config';
 
+// Integration tests use a separate database so they can wipe it freely.
+const testDatabaseUrl =
+  process.env.TEST_DATABASE_URL ?? 'postgresql://shop:shop@localhost:5433/shop_test';
+
 export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
-    // Tests get their own, fake-safe environment. They never read your real .env file.
+    globalSetup: ['tests/global-setup.ts'],
+    fileParallelism: false, // test files share one database
+    // Tests get their own, fake-safe environment. They never use your real .env values.
     env: {
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
-      DATABASE_URL: 'postgresql://shop:shop@localhost:5433/shop_test',
+      DATABASE_URL: testDatabaseUrl,
+      DIRECT_URL: testDatabaseUrl,
       CORS_ORIGINS: 'http://localhost:3000',
+      APP_URL: 'http://localhost:3000',
+      JWT_ACCESS_SECRET: 'test-only-secret-test-only-secret-1234',
+      COOKIE_DOMAIN: '',
+      RESEND_API_KEY: '',
     },
   },
 });

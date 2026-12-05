@@ -15,29 +15,25 @@ export class ApiError extends Error {
   }
 }
 
-type ApiRequestInit = Omit<RequestInit, 'body'> & { body?: unknown };
+export type ApiRequestInit = Omit<RequestInit, 'body'> & { body?: unknown };
 
-/**
- * The ONE way the web app talks to the API, used by storefront AND admin pages.
- *
- *   const { data } = await api<Product[]>('/products');
- *
- * - Sends cookies (`credentials: 'include'`) so login works from Phase 2.
- * - Turns error responses into a typed ApiError.
- * - Phase 2 adds: X-CSRF-Token header and automatic token refresh on 401.
- */
-export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<ApiSuccess<T>> {
-  const baseUrl = typeof window === 'undefined' ? SERVER_API_URL : PUBLIC_API_URL;
+const isBrowser = () => typeof window !== 'undefined';
+
+async function send<T>(path: string, init: ApiRequestInit): Promise<ApiSuccess<T>> {
+  const baseUrl = isBrowser() ? PUBLIC_API_URL : SERVER_API_URL;
   const { body, headers, ...rest } = init;
+  const method = (rest.method ?? 'GET').toUpperCase();
+  const csrf = isBrowser() && method !== 'GET' ? await csrfToken() : null;
 
   let res: Response;
   try {
     res = await fetch(`${baseUrl}${path}`, {
       ...rest,
-      credentials: 'include',
+      credentials: 'include', // send our login cookies
       headers: {
         Accept: 'application/json',
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
         ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -60,4 +56,57 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<A
   }
 
   return json as ApiSuccess<T>;
+}
+
+const readCookie = (name: string) =>
+  document.cookie
+    .split('; ')
+    .find((c) => c.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+
+async function fetchCsrfToken() {
+  const res = await send<{ csrfToken: string }>('/auth/csrf', {});
+  return res.data.csrfToken;
+}
+
+async function csrfToken() {
+  const fromCookie = readCookie('csrf_token');
+  return fromCookie ? decodeURIComponent(fromCookie) : fetchCsrfToken();
+}
+
+let refreshing: Promise<boolean> | null = null;
+
+/** Many requests can fail at once when the access token expires; they share one refresh. */
+function refreshSession() {
+  refreshing ??= send('/auth/refresh', { method: 'POST' })
+    .then(() => true)
+    // REFRESH_RACE means another tab just refreshed, so the cookies are already good.
+    .catch((err) => err instanceof ApiError && err.code === 'REFRESH_RACE')
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+/**
+ * The ONE way the web app talks to the API, used by storefront AND admin pages.
+ *
+ *   const { data } = await api<Address[]>('/me/addresses');
+ *
+ * In the browser it also: adds the CSRF header, and when the 15-minute access token has
+ * expired, silently refreshes it and retries once.
+ */
+export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<ApiSuccess<T>> {
+  try {
+    return await send<T>(path, init);
+  } catch (err) {
+    if (!isBrowser() || !(err instanceof ApiError)) throw err;
+    if (err.code === 'CSRF_FAILED') {
+      await fetchCsrfToken();
+      return send<T>(path, init);
+    }
+    const canRefresh = err.code === 'UNAUTHORIZED' && path !== '/auth/login';
+    if (canRefresh && (await refreshSession())) return send<T>(path, init);
+    throw err;
+  }
 }
