@@ -9,6 +9,11 @@ dotenv.config({ quiet: true });
  * If anything is missing or wrong, the server refuses to start and prints why.
  * That is much better than crashing later at 2 a.m. when the first payment comes in.
  */
+const optionalString = z
+  .string()
+  .optional()
+  .transform((v) => v || undefined);
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -50,6 +55,11 @@ const envSchema = z
       .optional()
       .transform((v) => v || undefined),
     EMAIL_FROM: z.string().default('Store <onboarding@resend.dev>'),
+
+    // Image uploads. Optional: without them admins can still paste image links.
+    CLOUDINARY_CLOUD_NAME: optionalString,
+    CLOUDINARY_API_KEY: optionalString,
+    CLOUDINARY_API_SECRET: optionalString,
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === 'production' && !value.RESEND_API_KEY) {

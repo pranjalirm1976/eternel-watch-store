@@ -21,6 +21,9 @@ export default defineConfig({
       JWT_ACCESS_SECRET: 'test-only-secret-test-only-secret-1234',
       COOKIE_DOMAIN: '',
       RESEND_API_KEY: '',
+      CLOUDINARY_CLOUD_NAME: 'testcloud',
+      CLOUDINARY_API_KEY: '123456',
+      CLOUDINARY_API_SECRET: 'test-cloudinary-secret',
     },
   },
 });

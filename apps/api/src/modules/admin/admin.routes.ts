@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { AdminOverview } from '@shop/shared';
 import { prisma } from '../../lib/prisma';
+import { createAdminCatalogRouter } from './catalog.routes';
 
 /** Mounted behind requireAuth + requireRole('ADMIN'), so every route here is admin-only. */
 export function createAdminRouter() {
@@ -16,6 +17,12 @@ export function createAdminRouter() {
     const data: AdminOverview = { customers, verifiedCustomers, products, orders };
     res.set('Cache-Control', 'no-store').json({ data });
   });
+
+  router.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  router.use(createAdminCatalogRouter());
 
   return router;
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pincodeSchema, phoneSchema } from './common';
+import { optionalText, pincodeSchema, phoneSchema } from './common';
 
 export const emailSchema = z
   .string()
@@ -46,15 +46,6 @@ export const updateProfileSchema = z.object({
     .nullable()
     .optional(),
 });
-
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .nullable()
-    .optional()
-    .transform((v) => v || null);
 
 export const addressSchema = z.object({
   fullName: nameSchema,

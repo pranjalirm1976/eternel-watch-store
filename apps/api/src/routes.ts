@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from './middleware/authenticate';
 import { createAdminRouter } from './modules/admin/admin.routes';
 import { createAuthRouter } from './modules/auth/auth.routes';
+import { createCatalogRouter } from './modules/catalog/catalog.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { createMeRouter } from './modules/users/me.routes';
 
@@ -15,6 +16,7 @@ export function createApiRouter() {
   // One gate for the whole admin area: a new admin route can't forget the role check.
   router.use('/admin', requireAuth, requireRole('ADMIN'), createAdminRouter());
 
-  // Phase 3: router.use('/categories', ...); router.use('/products', ...)
+  // Public catalog: /categories, /collections, /products
+  router.use(createCatalogRouter());
   return router;
 }

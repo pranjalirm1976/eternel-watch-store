@@ -12,6 +12,7 @@ export function SiteHeader() {
         <Link href="/" className="mr-auto font-semibold">
           Store
         </Link>
+        <Link href="/products">Products</Link>
         {user === null && (
           <>
             <Link href="/login">Log in</Link>

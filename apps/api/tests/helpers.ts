@@ -4,7 +4,7 @@ import { testOutbox } from '../src/lib/mailer';
 import { prisma } from '../src/lib/prisma';
 
 export async function resetDatabase() {
-  await prisma.$executeRaw`TRUNCATE TABLE "users" CASCADE`;
+  await prisma.$executeRaw`TRUNCATE TABLE "users", "categories", "collections", "audit_logs" CASCADE`;
   testOutbox.length = 0;
 }
 

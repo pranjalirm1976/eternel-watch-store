@@ -4,3 +4,6 @@ export * from './types/api';
 export * from './utils/money';
 export * from './schemas/auth';
 export * from './types/auth';
+export * from './schemas/catalog';
+export * from './types/catalog';
+export * from './utils/slug';

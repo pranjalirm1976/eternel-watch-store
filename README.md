@@ -47,12 +47,21 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 
 ## Project status
 
-Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD · 4 Search, reviews,
+Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD ✅ · 4 Search, reviews,
 wishlist · 5 Cart and coupons · 6 Payments and orders · 7 Shipping and returns · 8 Admin
 operations and analytics · 9 Hardening and launch.
 
 Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
 products have colour and size variants, API on Render. Each phase starts only after approval.
+
+## Catalog
+
+- Admin panel → create a **category**, then a **product** (saved as a draft), add at least one
+  **variant** (price and stock), then set its status to **active**.
+- Prices are typed in rupees without GST. Stock changes only through the **Stock** button, and
+  every change is kept in a history.
+- Photos: paste an `https://` image link, or set the three `CLOUDINARY_*` variables in
+  `apps/api/.env` to upload files.
 
 ## Money, tax and data rules
 

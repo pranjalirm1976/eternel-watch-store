@@ -44,3 +44,17 @@ export const LIMITS = {
 
 /** GST slabs (percent) an admin can pick for a product. GST is added at checkout. */
 export const GST_RATES = [0, 5, 12, 18, 28, 40] as const;
+
+export const PRODUCT_STATUSES = ['DRAFT', 'ACTIVE', 'ARCHIVED'] as const;
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+
+/** The stock changes an admin can make by hand. Orders create the other reasons. */
+export const STOCK_ADJUST_REASONS = ['RESTOCK', 'ADJUSTMENT'] as const;
+export type StockReason =
+  | (typeof STOCK_ADJUST_REASONS)[number]
+  | 'ORDER_RESERVED'
+  | 'ORDER_RELEASED'
+  | 'ORDER_CANCELLED'
+  | 'RETURNED';
+
+export const MAX_CATEGORY_DEPTH = 3;
