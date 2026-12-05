@@ -275,6 +275,7 @@ model Product {
   isFeatured  Boolean       @default(false)
   gstRate     Int           @default(5) // percent, added at checkout
   hsnCode     String?       @db.VarChar(8) // tax code printed on GST invoices
+  modelUrl    String?       @db.VarChar(1000) // 3D model (.glb) for the storefront viewer
   ratingAvg   Decimal       @default(0) @db.Decimal(2, 1)
   reviewCount Int           @default(0)
   createdAt   DateTime      @default(now())

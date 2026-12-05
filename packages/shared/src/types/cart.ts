@@ -23,6 +23,15 @@ export interface CartCoupon {
   message: string | null;
 }
 
+/** Shipping for an online payment, worked out by the API. */
+export interface CartDelivery {
+  shippingPaise: number;
+  freeShippingAbovePaise: number;
+  /** How much more (goods after discount, before GST) until shipping is free. */
+  remainingForFreeShippingPaise: number;
+  totalWithShippingPaise: number;
+}
+
 /** Everything about a cart, priced by the server just now. */
 export interface CartView {
   lines: CartLine[];
@@ -33,6 +42,8 @@ export interface CartView {
   /** Before shipping, which is added at checkout. */
   totalPaise: number;
   coupon: CartCoupon | null;
+  /** Always set by the API; null only for an empty cart the browser made up itself. */
+  delivery: CartDelivery | null;
 }
 
 export interface AdminCoupon {

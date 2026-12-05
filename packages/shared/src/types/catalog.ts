@@ -31,8 +31,13 @@ export interface ProductCard {
   slug: string;
   brand: string | null;
   imageUrl: string | null;
-  /** Hex code of the shown variant's colour, if the product has colours. */
+  /** The shown variant's colour, if the product has colours. */
   colorHex: string | null;
+  colorName: string | null;
+  /** The second photo, used as the side view on the rack. */
+  sideImageUrl: string | null;
+  /** 3D model (.glb), if one has been added. */
+  modelUrl: string | null;
   pricePaise: number | null;
   compareAtPricePaise: number | null;
   inStock: boolean;
@@ -78,6 +83,7 @@ export interface ProductDetail {
   colors: ProductColor[];
   images: ProductImage[];
   variants: Variant[];
+  modelUrl: string | null;
 }
 
 export interface AdminVariant extends Variant {
@@ -96,6 +102,7 @@ export interface AdminProductRow {
   variantCount: number;
   totalStock: number;
   lowStock: boolean;
+  hasModel: boolean;
 }
 
 export interface AdminProduct {
@@ -109,6 +116,7 @@ export interface AdminProduct {
   isFeatured: boolean;
   gstRate: number;
   hsnCode: string | null;
+  modelUrl: string | null;
   colors: ProductColor[];
   images: ProductImage[];
   variants: AdminVariant[];
@@ -127,4 +135,11 @@ export interface UploadSignature {
   uploadUrl: string;
   /** Send every one of these, plus the file, as form fields. */
   fields: Record<string, string>;
+}
+
+/** Shop settings the storefront shows, read from the API's configuration. */
+export interface StoreInfo {
+  shippingFeePaise: number;
+  freeShippingAbovePaise: number;
+  codFeePaise: number;
 }

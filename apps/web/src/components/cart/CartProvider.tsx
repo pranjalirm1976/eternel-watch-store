@@ -15,6 +15,7 @@ const EMPTY_VIEW: CartView = {
   taxPaise: 0,
   totalPaise: 0,
   coupon: null,
+  delivery: null,
 };
 
 /** Anything unreadable or tampered with in browser storage is treated as an empty cart. */

@@ -44,6 +44,26 @@ export function uploadSignature(): UploadSignature {
   };
 }
 
+/**
+ * The same for 3D models (.glb), uploaded as Cloudinary "raw" files into their own folder.
+ * The admin page checks the 15 MB limit before uploading.
+ */
+export function modelUploadSignature(): UploadSignature {
+  const c = config();
+  if (!c) {
+    throw new AppError(
+      503,
+      'UPLOADS_NOT_CONFIGURED',
+      'File uploads are not set up yet. Paste a link to the .glb file instead.',
+    );
+  }
+  const params = { folder: 'shop/models', timestamp: String(Math.floor(Date.now() / 1000)) };
+  return {
+    uploadUrl: `https://api.cloudinary.com/v1_1/${c.cloud}/raw/upload`,
+    fields: { ...params, api_key: c.key, signature: sign(params, c.secret) },
+  };
+}
+
 /** An image claiming to be one of our uploads must really live in our account and folder. */
 export function assertOwnUpload(url: string, publicId: string) {
   const c = config();

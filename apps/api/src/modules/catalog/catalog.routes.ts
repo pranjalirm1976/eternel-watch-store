@@ -1,12 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  type StoreInfo,
   paginationQuerySchema,
   productListQuerySchema,
   slugSchema,
   type PaginationQuery,
   type ProductListQuery,
 } from '@shop/shared';
+import { env } from '../../config/env';
 import { validate } from '../../middleware/validate';
 import { listProductReviews } from '../reviews/review.service';
 import { toCategory } from './catalog.mapper';
@@ -20,6 +22,16 @@ const params = z.object({ slug: slugSchema });
 /** The public, read-only catalog. Drafts and hidden categories never appear here. */
 export function createCatalogRouter() {
   const router = Router();
+
+  // Shop settings the storefront shows, e.g. "Free shipping over ₹999".
+  router.get('/store-info', (_req, res) => {
+    const info: StoreInfo = {
+      shippingFeePaise: env.SHIPPING_FEE_PAISE,
+      freeShippingAbovePaise: env.FREE_SHIPPING_ABOVE_PAISE,
+      codFeePaise: env.COD_FEE_PAISE,
+    };
+    res.json({ data: info });
+  });
 
   router.get('/categories', async (_req, res) => {
     res.json({ data: (await visibleCategories()).map(toCategory) });
