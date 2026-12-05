@@ -116,7 +116,7 @@ export const HOODIES: Hoodie[] = [
   },
 ];
 
-const slugOf = (h: Hoodie) => h.title.toLowerCase().replaceAll(' ', '-');
+export const slugOf = (h: Hoodie) => h.title.toLowerCase().replaceAll(' ', '-');
 
 const placeholder = (h: Hoodie, view: string) =>
   `https://placehold.co/1200x1500/171717/C9A568/png?text=${encodeURIComponent(`${h.title}\n${view}`)}`;

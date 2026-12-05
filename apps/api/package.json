@@ -16,6 +16,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "db:clear-dummy": "tsx prisma/clear-dummy.ts",
     "db:reset": "prisma migrate reset",
     "postinstall": "prisma generate"
   },
