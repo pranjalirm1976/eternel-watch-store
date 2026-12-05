@@ -1,8 +1,30 @@
 @import 'tailwindcss';
 
+/* "dark:" styles apply everywhere except inside the storefront, which is always light. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:not(:where(.store, .store *)) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Storefront tokens (see DESIGN.md). */
+  --paper: #ffffff;
+  --ink: #111111;
+  --mute: #6f6f6f;
+  --mute-large: #8a8a8a;
+  --hairline: #e8e8e8;
+  --hover-fill: #f4f4f4;
+  --success: #15803d;
+  --error: #b91c1c;
+  --scrim: rgb(0 0 0 / 0.18);
+  --wood: #c8996a;
+  --rail-steel: linear-gradient(#f2f2f2, #b4b4b4 45%, #6b6b6b);
 }
 
 @theme inline {
@@ -10,6 +32,21 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-wordmark: var(--font-instrument-serif), Georgia, serif;
+
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-mute-large: var(--mute-large);
+  --color-hairline: var(--hairline);
+  --color-hover-fill: var(--hover-fill);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-scrim: var(--scrim);
+  --color-wood: var(--wood);
+
+  --drop-shadow-garment: 6px 10px 8px rgb(0 0 0 / 0.12);
+  --shadow-drawer: -12px 0 40px rgb(0 0 0 / 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +60,26 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/*
+ * The storefront: white paper, near-black ink, square corners. Scoped to this class so
+ * the admin panel keeps its own look.
+ */
+.store {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 /* Hanging rail: always on white "paper", even in dark mode, so dark clothes stay visible. */

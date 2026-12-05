@@ -6,5 +6,9 @@ export const metadata: Metadata = { referrer: 'no-referrer' };
 
 /** Suspense is required because these pages read the URL's query string. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return <Suspense>{children}</Suspense>;
+  return (
+    <div className="store">
+      <Suspense>{children}</Suspense>
+    </div>
+  );
 }
