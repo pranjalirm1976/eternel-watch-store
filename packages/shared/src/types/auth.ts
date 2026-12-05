@@ -28,6 +28,7 @@ export interface AdminOverview {
   verifiedCustomers: number;
   products: number;
   orders: number;
+  pendingReviews: number;
 }
 
 export interface MessageResponse {

@@ -1,11 +1,19 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { productListQuerySchema, slugSchema, type ProductListQuery } from '@shop/shared';
+import {
+  paginationQuerySchema,
+  productListQuerySchema,
+  slugSchema,
+  type PaginationQuery,
+  type ProductListQuery,
+} from '@shop/shared';
 import { validate } from '../../middleware/validate';
+import { listProductReviews } from '../reviews/review.service';
 import { toCategory } from './catalog.mapper';
 import { visibleCategories } from './category.service';
 import { listActiveCollections } from './collection.service';
-import { getPublicProduct, listProducts } from './product.service';
+import { getPublicProduct } from './product.service';
+import { productFilters, searchProducts } from './search.service';
 
 const params = z.object({ slug: slugSchema });
 
@@ -22,8 +30,21 @@ export function createCatalogRouter() {
   });
 
   router.get('/products', validate({ query: productListQuerySchema }), async (_req, res) => {
-    res.json(await listProducts(res.locals.query as ProductListQuery));
+    res.json(await searchProducts(res.locals.query as ProductListQuery));
   });
+
+  router.get('/product-filters', validate({ query: productListQuerySchema }), async (_req, res) => {
+    res.json({ data: await productFilters(res.locals.query as ProductListQuery) });
+  });
+
+  router.get(
+    '/products/:slug/reviews',
+    validate({ params, query: paginationQuerySchema }),
+    async (_req, res) => {
+      const { slug } = res.locals.params as z.infer<typeof params>;
+      res.json(await listProductReviews(slug, res.locals.query as PaginationQuery));
+    },
+  );
 
   router.get('/products/:slug', validate({ params }), async (_req, res) => {
     const { slug } = res.locals.params as z.infer<typeof params>;

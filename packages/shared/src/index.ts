@@ -7,3 +7,5 @@ export * from './types/auth';
 export * from './schemas/catalog';
 export * from './types/catalog';
 export * from './utils/slug';
+export * from './schemas/engagement';
+export * from './types/engagement';

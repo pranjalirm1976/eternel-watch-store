@@ -14,6 +14,7 @@ export default async function AdminHomePage() {
     ['Verified customers', data.verifiedCustomers],
     ['Products', data.products],
     ['Orders', data.orders],
+    ['Reviews to approve', data.pendingReviews],
   ] as const;
 
   return (

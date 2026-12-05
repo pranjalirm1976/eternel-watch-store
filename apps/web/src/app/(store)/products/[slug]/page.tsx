@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ProductView } from '@/components/catalog/ProductView';
+import { Reviews } from '@/components/catalog/Reviews';
 import { getProduct } from '@/lib/catalog';
 
 type Props = PageProps<'/products/[slug]'>;
@@ -22,6 +23,7 @@ async function Details({ params }: Pick<Props, 'params'>) {
         ← {product.category.name}
       </Link>
       <ProductView key={product.id} product={product} />
+      <Reviews key={`reviews-${product.id}`} productId={product.id} slug={product.slug} />
     </>
   );
 }

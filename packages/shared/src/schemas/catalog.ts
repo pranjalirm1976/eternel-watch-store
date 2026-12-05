@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { GST_RATES, PRODUCT_STATUSES, STOCK_ADJUST_REASONS } from '../constants/index';
+import {
+  GST_RATES,
+  PRODUCT_SORTS,
+  PRODUCT_STATUSES,
+  STOCK_ADJUST_REASONS,
+} from '../constants/index';
 import { idSchema, optionalText, paginationQuerySchema, slugSchema } from './common';
 
 const name = (label: string, max = 80) => z.string().trim().min(2, `Enter the ${label}`).max(max);
@@ -154,6 +159,15 @@ export const productListQuerySchema = paginationQuerySchema.extend({
   category: slugSchema.optional(),
   collection: slugSchema.optional(),
   featured: z.enum(['true', 'false']).optional(),
+  q: z.string().trim().max(80).optional(),
+  brand: z.string().trim().max(80).optional(),
+  size: z.string().trim().max(20).optional(),
+  color: z.string().trim().max(40).optional(),
+  /** In paise, without GST. */
+  minPrice: z.coerce.number().int().min(0).max(MAX_PAISE).optional(),
+  maxPrice: z.coerce.number().int().min(0).max(MAX_PAISE).optional(),
+  inStock: z.enum(['true', 'false']).optional(),
+  sort: z.enum(PRODUCT_SORTS).optional(),
 });
 
 export const adminProductQuerySchema = paginationQuerySchema.extend({

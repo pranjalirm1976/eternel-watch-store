@@ -34,6 +34,8 @@ export interface ProductCard {
   pricePaise: number | null;
   compareAtPricePaise: number | null;
   inStock: boolean;
+  ratingAvg: number;
+  reviewCount: number;
 }
 
 export interface ProductColor {
@@ -69,6 +71,8 @@ export interface ProductDetail {
   brand: string | null;
   gstRate: number;
   category: { name: string; slug: string };
+  ratingAvg: number;
+  reviewCount: number;
   colors: ProductColor[];
   images: ProductImage[];
   variants: Variant[];

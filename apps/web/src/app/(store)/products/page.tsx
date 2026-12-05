@@ -1,42 +1,70 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { PRODUCT_SORTS, rupeesToPaise } from '@shop/shared';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
-import { getCategories, getCollections, getProducts } from '@/lib/catalog';
+import { SearchFilters, type Chosen } from '@/components/catalog/SearchFilters';
+import { getCategories, getCollections, getFilters, getProducts } from '@/lib/catalog';
 
 export const metadata: Metadata = { title: 'Products' };
 
 type Query = PageProps<'/products'>['searchParams'];
 
-const text = (value: string | string[] | undefined) =>
-  typeof value === 'string' ? value : undefined;
+/** Anyone can type anything into the address bar, so clean each value before using it. */
+function read(query: Awaited<Query>): Chosen & { page?: string } {
+  const text = (key: string, max = 80) => {
+    const value = query[key];
+    return typeof value === 'string' ? value.trim().slice(0, max) || undefined : undefined;
+  };
+  const number = (key: string) => {
+    const value = text(key, 7);
+    return value && /^\d+$/.test(value) ? value : undefined;
+  };
+  const sort = text('sort');
+  return {
+    q: text('q'),
+    category: text('category', 120),
+    collection: text('collection', 120),
+    brand: text('brand'),
+    size: text('size', 20),
+    color: text('color', 40),
+    min: number('min'),
+    max: number('max'),
+    inStock: text('inStock') === 'true' ? 'true' : undefined,
+    sort: PRODUCT_SORTS.find((s) => s === sort),
+    page: number('page') === '0' ? undefined : number('page'),
+  };
+}
 
 async function Listing({ searchParams }: { searchParams: Query }) {
-  const query = await searchParams;
-  const category = text(query.category);
-  const collection = text(query.collection);
-  const [{ data, meta }, categories, collections] = await Promise.all([
-    getProducts({ category, collection, page: text(query.page) }),
+  const { page, ...chosen } = read(await searchParams);
+  const { min, max, ...rest } = chosen;
+  const paise = (rupees?: string) => (rupees ? String(rupeesToPaise(rupees)) : undefined);
+  const scope = { q: chosen.q, category: chosen.category, collection: chosen.collection };
+
+  const [{ data, meta }, filters, categories, collections] = await Promise.all([
+    getProducts({ ...rest, minPrice: paise(min), maxPrice: paise(max), page }),
+    getFilters(scope),
     getCategories(),
     getCollections(),
   ]);
 
-  const current = categories.find((c) => c.slug === category);
-  const title =
-    current?.name ?? collections.find((c) => c.slug === collection)?.name ?? 'All products';
+  const current = categories.find((c) => c.slug === chosen.category);
+  const heading =
+    current?.name ?? collections.find((c) => c.slug === chosen.collection)?.name ?? 'All products';
+  const title = chosen.q ? `Results for “${chosen.q}”` : heading;
   const children = categories.filter((c) => c.parentId === (current?.id ?? null));
 
-  const pageLink = (page: number) => {
-    const params = new URLSearchParams({ page: String(page) });
-    if (category) params.set('category', category);
-    if (collection) params.set('collection', collection);
+  const pageLink = (n: number) => {
+    const params = new URLSearchParams({ page: String(n) });
+    for (const [key, value] of Object.entries(chosen)) if (value) params.set(key, value);
     return `/products?${params}`;
   };
 
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      {!collection && children.length > 0 && (
+      {!chosen.collection && children.length > 0 && (
         <nav className="flex flex-wrap gap-4 text-sm underline underline-offset-4">
           {children.map((c) => (
             <Link key={c.id} href={`/products?category=${c.slug}`}>
@@ -45,6 +73,9 @@ async function Listing({ searchParams }: { searchParams: Query }) {
           ))}
         </nav>
       )}
+      {/* The key resets the inputs when the address changes. */}
+      <SearchFilters key={JSON.stringify(chosen)} chosen={chosen} filters={filters} />
+      <p className="text-sm opacity-70">{meta?.total ?? 0} found</p>
       <ProductGrid products={data} />
       {meta && meta.totalPages > 1 && (
         <nav className="flex items-center gap-4 text-sm" aria-label="Pages">

@@ -103,11 +103,16 @@ export const cardRelations = {
   variants: { where: { isActive: true }, orderBy: { pricePaise: 'asc' } },
 } satisfies Prisma.ProductInclude;
 
-/** The card shows the cheapest variant that can be bought (or the cheapest, if all sold out). */
+/**
+ * The card shows the cheapest variant that can be bought (or the cheapest, if all sold out).
+ * A search passes the variant that matched the filters instead.
+ */
 export function toCard(
   p: Prisma.ProductGetPayload<{ include: typeof cardRelations }>,
+  variantId?: string,
 ): ProductCard {
-  const best = p.variants.find((v) => v.stock > 0) ?? p.variants[0];
+  const matched = p.variants.find((v) => v.id === variantId);
+  const best = matched ?? p.variants.find((v) => v.stock > 0) ?? p.variants[0];
   return {
     id: p.id,
     title: p.title,
@@ -116,6 +121,8 @@ export function toCard(
     imageUrl: p.images[0]?.url ?? null,
     pricePaise: best?.pricePaise ?? null,
     compareAtPricePaise: best?.compareAtPricePaise ?? null,
-    inStock: p.variants.some((v) => v.stock > 0),
+    inStock: matched ? matched.stock > 0 : p.variants.some((v) => v.stock > 0),
+    ratingAvg: Number(p.ratingAvg),
+    reviewCount: p.reviewCount,
   };
 }

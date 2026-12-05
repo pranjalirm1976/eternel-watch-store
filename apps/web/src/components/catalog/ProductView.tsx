@@ -4,6 +4,8 @@ import { useState } from 'react';
 import type { ProductDetail } from '@shop/shared';
 import { Price } from './Price';
 import { ProductImg } from './ProductImg';
+import { Stars } from './Stars';
+import { WishlistButton } from './WishlistButton';
 
 const pill = (selected: boolean) =>
   `flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm ${
@@ -56,6 +58,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
       <div className="flex flex-col gap-4">
         {product.brand && <p className="text-xs uppercase opacity-60">{product.brand}</p>}
         <h1 className="text-2xl font-semibold tracking-tight">{product.title}</h1>
+        {product.reviewCount > 0 && <Stars value={product.ratingAvg} count={product.reviewCount} />}
         {variant && (
           <div>
             <Price paise={variant.pricePaise} compareAt={variant.compareAtPricePaise} />
@@ -106,6 +109,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
         <p className={`text-sm ${variant?.inStock ? 'text-green-600' : 'text-red-600'}`}>
           {variant?.inStock ? 'In stock' : 'Sold out'}
         </p>
+        <WishlistButton productId={product.id} slug={product.slug} />
         <p className="text-sm whitespace-pre-line">{product.description}</p>
       </div>
     </div>

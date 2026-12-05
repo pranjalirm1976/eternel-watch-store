@@ -4,23 +4,14 @@ import type {
   PaginationMeta,
   ProductDetail,
   ProductInput,
-  ProductListQuery,
 } from '@shop/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { audit, type Actor } from '../../lib/audit';
 import { destroyUpload } from '../../lib/cloudinary';
 import { prisma } from '../../lib/prisma';
 import { AppError } from '../../utils/AppError';
-import {
-  cardRelations,
-  productRelations,
-  toAdminProduct,
-  toCard,
-  toColor,
-  toImage,
-  toVariant,
-} from './catalog.mapper';
-import { visibleCategories, withDescendants } from './category.service';
+import { productRelations, toAdminProduct, toColor, toImage, toVariant } from './catalog.mapper';
+import { visibleCategories } from './category.service';
 import { chooseSlug } from './slug';
 
 const pageMeta = (page: number, limit: number, total: number): PaginationMeta => ({
@@ -32,52 +23,12 @@ const pageMeta = (page: number, limit: number, total: number): PaginationMeta =>
 
 // ── Storefront ──────────────────────────────────────────────────────────────
 
-export async function listProducts(query: ProductListQuery) {
-  const { page, limit } = query;
-  const categories = await visibleCategories();
-  let categoryIds = categories.map((c) => c.id);
-  if (query.category) {
-    const root = categories.find((c) => c.slug === query.category);
-    if (!root) throw AppError.notFound('Category not found');
-    categoryIds = withDescendants(root.id, categories);
-  }
-  const where: Prisma.ProductWhereInput = {
-    status: 'ACTIVE',
-    categoryId: { in: categoryIds },
-    ...(query.featured ? { isFeatured: query.featured === 'true' } : {}),
-  };
-
-  if (query.collection) {
-    const collection = await prisma.collection.findFirst({
-      where: { slug: query.collection, isActive: true },
-    });
-    if (!collection) throw AppError.notFound('Collection not found');
-    // A collection keeps the order the admin chose.
-    const links = { collectionId: collection.id, product: where };
-    const [rows, total] = await Promise.all([
-      prisma.collectionProduct.findMany({
-        where: links,
-        orderBy: [{ position: 'asc' }, { productId: 'asc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-        include: { product: { include: cardRelations } },
-      }),
-      prisma.collectionProduct.count({ where: links }),
-    ]);
-    return { data: rows.map((r) => toCard(r.product)), meta: pageMeta(page, limit, total) };
-  }
-
-  const [rows, total] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      skip: (page - 1) * limit,
-      take: limit,
-      include: cardRelations,
-    }),
-    prisma.product.count({ where }),
-  ]);
-  return { data: rows.map(toCard), meta: pageMeta(page, limit, total) };
+/** The product, if shoppers can currently see it. Otherwise "not found". */
+export async function requireVisibleProduct(where: { id: string } | { slug: string }) {
+  const p = await prisma.product.findFirst({ where: { ...where, status: 'ACTIVE' } });
+  const visible = p && (await visibleCategories()).some((c) => c.id === p.categoryId);
+  if (!p || !visible) throw AppError.notFound('Product not found');
+  return p;
 }
 
 export async function getPublicProduct(slug: string): Promise<ProductDetail> {
@@ -98,6 +49,8 @@ export async function getPublicProduct(slug: string): Promise<ProductDetail> {
     brand: p.brand,
     gstRate: p.gstRate,
     category: { name: p.category.name, slug: p.category.slug },
+    ratingAvg: Number(p.ratingAvg),
+    reviewCount: p.reviewCount,
     colors: p.colors.filter((c) => used.has(c.id)).map(toColor),
     images: p.images.map(toImage),
     variants: variants.map(toVariant),
