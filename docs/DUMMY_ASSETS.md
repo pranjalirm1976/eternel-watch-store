@@ -27,18 +27,31 @@ canvas and saved as WebP.
 | Blossom hoodie        | `blossom-hoodie/front.webp`        | [Pexels 37468338](https://www.pexels.com/photo/blue-hoodie-on-minimalist-background-for-fashion-display-37468338/) | McFollis     | Pexels License   |
 | Straight indigo jeans | `straight-indigo-jeans/front.webp` | [Unsplash nC4-PXzKZcI](https://unsplash.com/photos/jeans-hang-on-a-wooden-hanger-nC4-PXzKZcI)                      | Pesce Huang  | Unsplash License |
 | Raw denim jacket      | `raw-denim-jacket/front.webp`      | [Unsplash QRN47la37gw](https://unsplash.com/photos/blue-denim-button-up-jacket-QRN47la37gw)                        | Caio Coelho  | Unsplash License |
+| White oxford shirt    | `white-oxford-shirt/front.webp`    | [Pexels 22441292](https://www.pexels.com/photo/shirt-on-hanger-on-branch-22441292/)                                | Dayong Tien  | Pexels License   |
+| Light-wash denim jacket | `light-wash-denim-jacket/side.webp` | [Unsplash \_BDBEP0ePQc](https://unsplash.com/photos/_BDBEP0ePQc)                                                 | kemal alkan  | Unsplash License |
 
 Notes:
 
 - The blue hoodie photo is royal blue with a printed word on the chest; the seeded Blossom hoodie
   is described as sky blue with embroidery. It is the closest match found, not an exact one.
+  Neighbouring photos from the same shoot (Pexels 37468337, 37468339) show the same hoodie, but
+  only from the front.
 - The denim jacket photo still shows the top of its own hanger inside the collar.
+- The white shirt photo is a short-sleeved linen shirt with a band collar, not a long-sleeved
+  oxford. The branch it hung from was cropped off; its wooden hanger is still visible.
+- The light-wash jacket photo is a **side view only** (it hangs side-on on a door, with a sherpa
+  collar). No front photo of the same jacket was found, so it is the product's only photo.
 
 ### Missing side photos
 
-**No product has a real side photo.** None of the free Unsplash or Pexels photos found shows the
-same garment from the front and from the side cleanly. So these three products hang facing you and
-only sway on hover (no turn), as designed: Blossom hoodie, Straight indigo jeans, Raw denim jacket.
+Only **Light-wash denim jacket** has a real side photo, and it has no matching front. None of the
+free Unsplash or Pexels photos found shows the same garment from both the front and the side
+cleanly, so no product can turn on a real photo pair yet. These products hang without turning and
+only sway on hover, as designed:
+
+- Front only, no side: Blossom hoodie, Straight indigo jeans, Raw denim jacket, White oxford shirt.
+- Side only, no front: Light-wash denim jacket.
+- No photo at all (placeholder drawings, front and side): the other 14 products.
 
 ### Tried and not used
 
@@ -49,10 +62,13 @@ only sway on hover (no turn), as designed: Blossom hoodie, Straight indigo jeans
 | Unsplash [nsRBbE6-YLs](https://unsplash.com/photos/black-leather-zip-up-jacket-on-white-textile-nsRBbE6-YLs) (Lea Øchel), black jacket                                                                                                              | The photo crops the jacket; no whole garment                                                                                              |
 | Unsplash [nAJEr8KlUnE](https://unsplash.com/photos/white-dress-shirt-hanged-on-brown-wooden-clothes-hanger-nAJEr8KlUnE) (Parker Coffman), [ugueUWRyRs0](https://unsplash.com/photos/gray-and-black-plaid-shirt-ugueUWRyRs0) (hessam nabavi), shirts | Other clothes around the shirt; the cut-out failed                                                                                        |
 | Pexels 5727047                                                                                                                                                                                                                                      | Shows a brand logo                                                                                                                        |
+| Pexels [13381986](https://www.pexels.com/photo/gray-button-up-shirt-hanging-near-white-wall-13381986/) (Fahmi Garna), [13094233](https://www.pexels.com/photo/gray-shirt-hanging-on-a-clothes-hanger-13094233/), grey shirts                         | Grey shirt on a grey-white wall; the cut-out kept only the collar                                                                          |
+| Pexels [13662420](https://www.pexels.com/photo/blue-denim-jacket-hanging-on-the-wall-13662420/), [13662660](https://www.pexels.com/photo/blue-denim-jeans-hanging-on-the-wall-13662660/) (arturoaez225)                                              | The garment is cropped by the frame                                                                                                       |
+| Pexels [28576622](https://www.pexels.com/photo/minimalist-white-shirt-hanging-on-hanger-28576622/)                                                                                                                                                   | A hand holds the shirt                                                                                                                    |
 
 ## Placeholder drawings
 
-The other 16 dummy products (9 hoodies, 2 jeans, 3 shirts, 2 jackets) get **placeholder
+The other 14 dummy products (9 hoodies, 2 jeans, 2 shirts, 1 jacket) get **placeholder
 drawings** instead of photos: `front.svg` and `side.svg`, a flat silhouette in the
 product's colour marked "PLACEHOLDER". The side is a separate side-profile drawing, never a
 mirrored front, so the 90° turn can be tried on these products. They are generated by
