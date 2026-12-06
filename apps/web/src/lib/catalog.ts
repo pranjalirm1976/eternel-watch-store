@@ -7,6 +7,7 @@ import type {
   ProductCard,
   ProductDetail,
   ProductFilters,
+  StoreInfo,
 } from '@shop/shared';
 import { ApiError, api } from './api-client';
 
@@ -44,3 +45,6 @@ export const getProduct = cache(async (slug: string) => {
   const path = `/products/${encodeURIComponent(slug)}`;
   return (await orNotFound(api<ProductDetail>(path, fresh))).data;
 });
+
+/** Fees, the return window and the business details, as set on the API. */
+export const getStoreInfo = cache(async () => (await api<StoreInfo>('/store-info', fresh)).data);

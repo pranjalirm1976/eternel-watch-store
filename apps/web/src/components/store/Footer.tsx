@@ -8,6 +8,14 @@ const LINKS = [
   ['Orders', '/account/orders'],
 ] as const;
 
+const POLICIES = [
+  ['Contact us', '/contact'],
+  ['Shipping', '/shipping-policy'],
+  ['Returns and refunds', '/returns-policy'],
+  ['Privacy', '/privacy'],
+  ['Terms', '/terms'],
+] as const;
+
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-line">
@@ -31,7 +39,13 @@ export function Footer() {
         </nav>
       </div>
       <div className="mx-auto flex max-w-[1440px] flex-col gap-1 border-t border-line px-5 py-5 text-xs text-mute md:flex-row md:justify-between md:px-14">
-        <span>Thank you for shopping with us.</span>
+        <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-2">
+          {POLICIES.map(([label, href]) => (
+            <Link key={href} href={href} className="transition-colors hover:text-champagne">
+              {label}
+            </Link>
+          ))}
+        </nav>
         <span>© {STORE_NAME}</span>
       </div>
     </footer>

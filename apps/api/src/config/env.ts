@@ -14,7 +14,7 @@ const optionalString = z
   .optional()
   .transform((v) => v || undefined);
 
-const envSchema = z
+export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(4000),
@@ -88,21 +88,48 @@ const envSchema = z
     // Where returned parcels go, for return pickups booked through Shiprocket. Optional:
     // without it, the admin arranges the return courier or the customer sends it.
     RETURN_CONTACT_NAME: optionalString,
-    RETURN_PHONE: optionalString.refine((v) => !v || /^[6-9]\d{9}$/.test(v), 'a 10-digit mobile number'),
-    RETURN_EMAIL: optionalString.refine((v) => !v || z.email().safeParse(v).success, 'an email address'),
+    RETURN_PHONE: optionalString.refine(
+      (v) => !v || /^[6-9]\d{9}$/.test(v),
+      'a 10-digit mobile number',
+    ),
+    RETURN_EMAIL: optionalString.refine(
+      (v) => !v || z.email().safeParse(v).success,
+      'an email address',
+    ),
     RETURN_ADDRESS_LINE1: optionalString,
     RETURN_ADDRESS_LINE2: optionalString,
     RETURN_CITY: optionalString,
     RETURN_STATE: optionalString,
+    // A secret shared with the web server (its INTERNAL_API_KEY too). Pages rendered on the
+    // web server all come from one address; with this key they skip the per-address limit.
+    INTERNAL_API_KEY: optionalString.refine((v) => !v || v.length >= 32, 'at least 32 characters'),
+    // The business behind the shop, shown on the contact and policy pages (Razorpay checks
+    // these). Required in production.
+    STORE_LEGAL_NAME: optionalString,
+    STORE_ADDRESS: optionalString,
+    STORE_EMAIL: optionalString.refine(
+      (v) => !v || z.email().safeParse(v).success,
+      'an email address',
+    ),
+    STORE_PHONE: optionalString,
+    STORE_GSTIN: optionalString.refine(
+      (v) => !v || /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v),
+      'a 15-character GSTIN',
+    ),
     RETURN_PINCODE: optionalString.refine((v) => !v || /^\d{6}$/.test(v), 'a 6-digit pincode'),
   })
   .superRefine((value, ctx) => {
-    const shiprocket = [value.SHIPROCKET_EMAIL, value.SHIPROCKET_PASSWORD, value.SHIPROCKET_PICKUP_LOCATION];
+    const shiprocket = [
+      value.SHIPROCKET_EMAIL,
+      value.SHIPROCKET_PASSWORD,
+      value.SHIPROCKET_PICKUP_LOCATION,
+    ];
     if (shiprocket.some(Boolean) && !shiprocket.every(Boolean)) {
       ctx.addIssue({
         code: 'custom',
         path: ['SHIPROCKET_EMAIL'],
-        message: 'set all of SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD and SHIPROCKET_PICKUP_LOCATION, or none',
+        message:
+          'set all of SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD and SHIPROCKET_PICKUP_LOCATION, or none',
       });
     }
     const returnAddress = [
@@ -121,8 +148,34 @@ const envSchema = z
         message: 'set every RETURN_ setting (RETURN_ADDRESS_LINE2 may stay empty), or none',
       });
     }
-    if (value.NODE_ENV === 'production' && !value.RESEND_API_KEY) {
-      ctx.addIssue({ code: 'custom', path: ['RESEND_API_KEY'], message: 'required in production' });
+    if (value.NODE_ENV === 'production') {
+      const need = (key: keyof typeof value, why = 'required in production') => {
+        if (!value[key]) ctx.addIssue({ code: 'custom', path: [key], message: why });
+      };
+      need('RESEND_API_KEY');
+      need('INTERNAL_API_KEY');
+      need('STORE_LEGAL_NAME');
+      need('STORE_ADDRESS');
+      need('STORE_EMAIL');
+      // Without the webhooks, a payment or delivery whose browser tab closed is never recorded.
+      if (value.RAZORPAY_KEY_ID)
+        need('RAZORPAY_WEBHOOK_SECRET', 'required when Razorpay is set up');
+      if (value.SHIPROCKET_EMAIL)
+        need('SHIPROCKET_WEBHOOK_TOKEN', 'required when Shiprocket is set up');
+      if (!value.APP_URL.startsWith('https://')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['APP_URL'],
+          message: 'must start with https:// in production',
+        });
+      }
+      if (value.CORS_ORIGINS.some((o) => !o.startsWith('https://'))) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['CORS_ORIGINS'],
+          message: 'every origin must start with https:// in production',
+        });
+      }
     }
   });
 

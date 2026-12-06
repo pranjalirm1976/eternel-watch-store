@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
+  LIMITS,
   type StoreInfo,
   paginationQuerySchema,
   productListQuerySchema,
@@ -30,6 +31,14 @@ export function createCatalogRouter() {
       shippingFeePaise: env.SHIPPING_FEE_PAISE,
       freeShippingAbovePaise: env.FREE_SHIPPING_ABOVE_PAISE,
       codFeePaise: env.COD_FEE_PAISE,
+      returnWindowDays: LIMITS.returnWindowDays,
+      business: {
+        legalName: env.STORE_LEGAL_NAME ?? null,
+        address: env.STORE_ADDRESS ?? null,
+        email: env.STORE_EMAIL ?? null,
+        phone: env.STORE_PHONE ?? null,
+        gstin: env.STORE_GSTIN ?? null,
+      },
     };
     res.json({ data: info });
   });

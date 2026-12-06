@@ -100,10 +100,18 @@ export const createReturnSchema = z
   .superRefine((value, ctx) => {
     value.items.forEach((item, n) => {
       if (value.type === 'EXCHANGE' && !item.exchangeVariantId) {
-        ctx.addIssue({ code: 'custom', path: ['items', n, 'exchangeVariantId'], message: 'Choose the size you want' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['items', n, 'exchangeVariantId'],
+          message: 'Choose the size you want',
+        });
       }
       if (value.type === 'REFUND' && item.exchangeVariantId) {
-        ctx.addIssue({ code: 'custom', path: ['items', n, 'exchangeVariantId'], message: 'Only exchanges take a new size' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['items', n, 'exchangeVariantId'],
+          message: 'Only exchanges take a new size',
+        });
       }
     });
   });

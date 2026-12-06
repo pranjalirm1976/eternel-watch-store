@@ -37,7 +37,7 @@ describe('shipping information', () => {
   it('publishes the shipping settings', async () => {
     const visitor = await createBrowser();
     const info = await visitor.get('/store-info').expect(200);
-    expect(info.body.data).toEqual({
+    expect(info.body.data).toMatchObject({
       shippingFeePaise: 4900,
       freeShippingAbovePaise: 99900,
       codFeePaise: 3000,

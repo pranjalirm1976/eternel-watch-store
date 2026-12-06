@@ -50,3 +50,42 @@ services:
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
+      # The same long random value goes in the web app's INTERNAL_API_KEY (Vercel).
+      - key: INTERNAL_API_KEY
+        sync: false
+      # The business behind the shop, for the contact and policy pages.
+      - key: STORE_LEGAL_NAME
+        sync: false
+      - key: STORE_ADDRESS
+        sync: false
+      - key: STORE_EMAIL
+        sync: false
+      - key: STORE_PHONE
+        sync: false
+      - key: STORE_GSTIN
+        sync: false
+      # Shipping through Shiprocket (optional; see apps/api/.env.example).
+      - key: SHIPROCKET_EMAIL
+        sync: false
+      - key: SHIPROCKET_PASSWORD
+        sync: false
+      - key: SHIPROCKET_PICKUP_LOCATION
+        sync: false
+      - key: SHIPROCKET_WEBHOOK_TOKEN
+        sync: false
+      - key: RETURN_CONTACT_NAME
+        sync: false
+      - key: RETURN_PHONE
+        sync: false
+      - key: RETURN_EMAIL
+        sync: false
+      - key: RETURN_ADDRESS_LINE1
+        sync: false
+      - key: RETURN_ADDRESS_LINE2
+        sync: false
+      - key: RETURN_CITY
+        sync: false
+      - key: RETURN_STATE
+        sync: false
+      - key: RETURN_PINCODE
+        sync: false

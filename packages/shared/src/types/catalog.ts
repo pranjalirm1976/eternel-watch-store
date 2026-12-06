@@ -144,4 +144,13 @@ export interface StoreInfo {
   shippingFeePaise: number;
   freeShippingAbovePaise: number;
   codFeePaise: number;
+  returnWindowDays: number;
+  /** The business behind the shop, for the contact and policy pages. Null until set. */
+  business: {
+    legalName: string | null;
+    address: string | null;
+    email: string | null;
+    phone: string | null;
+    gstin: string | null;
+  };
 }

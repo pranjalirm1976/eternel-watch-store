@@ -60,7 +60,7 @@ deletes their photos, and sets `SEED_HOODIES=false`.
 
 Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD ✅ · 4 Search, reviews,
 wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders ✅ · 7 Shipping and returns ✅ · 8 Admin
-operations and analytics ✅ · 9 Hardening and launch.
+operations and analytics ✅ · 9 Hardening and launch ✅ (see `docs/LAUNCH.md`).
 
 Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
 products have colour and size variants, API on Render. Each phase starts only after approval.
@@ -151,7 +151,10 @@ products have colour and size variants, API on Render. Each phase starts only af
 - **API → Render**: New → Blueprint → this repo (uses `render.yaml`). Set `DATABASE_URL`,
   `DIRECT_URL` and `CORS_ORIGINS` in the dashboard.
 - **Web → Vercel**: import the repo, set **Root Directory = `apps/web`**, set
-  `NEXT_PUBLIC_API_URL` and `API_URL`.
+  `NEXT_PUBLIC_API_URL`, `API_URL`, `NEXT_PUBLIC_SITE_URL` and `INTERNAL_API_KEY` (the same
+  value as on the API).
+- Step-by-step launch checklist, including payments, shipping and test orders:
+  `docs/LAUNCH.md`.
 - **Database → Supabase**: Project → Connect. Use the _Transaction pooler_ string (port 6543)
   for `DATABASE_URL` and the _Session pooler_ string (port 5432) for `DIRECT_URL`.
 - Production uses custom domains on one site (`www.yourstore.com` + `api.yourstore.com`) so
@@ -162,5 +165,5 @@ products have colour and size variants, API on Render. Each phase starts only af
 - `npm audit` reports a high-severity advisory in `effect`, used only by the Prisma **CLI**
   (dev/build time, never in the running API, never given untrusted input). npm overrides
   currently fail to install the patched version; re-check when Prisma releases an update.
-- Before launch: pages rendered by the Next.js server reach the API from the host's IP, so they
-  share one global rate-limit bucket. Give server-to-server calls their own allowance (Phase 9).
+- Pages for a missing product answer with status 200 (Next.js streams pages), but carry a
+  `noindex` tag, so search engines do not list them.

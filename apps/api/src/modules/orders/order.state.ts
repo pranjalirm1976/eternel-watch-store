@@ -160,10 +160,16 @@ export async function settleReturnStatus(
   actorId?: string,
   note?: string | null,
 ) {
-  const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
+  const order = await tx.order.findUniqueOrThrow({
+    where: { id: orderId },
+    include: { items: true },
+  });
   if (order.status !== 'RETURN_REQUESTED') return;
   // Loaded on its own: a nested include inside a transaction runs overlapping queries.
-  const returnRequests = await tx.returnRequest.findMany({ where: { orderId }, include: { items: true } });
+  const returnRequests = await tx.returnRequest.findMany({
+    where: { orderId },
+    include: { items: true },
+  });
   if (returnRequests.some((r) => (OPEN_RETURN as readonly string[]).includes(r.status))) return;
   const bought = order.items.reduce((sum, i) => sum + i.quantity, 0);
   const refunded = returnRequests

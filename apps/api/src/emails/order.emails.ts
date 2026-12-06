@@ -60,7 +60,12 @@ export const orderShippedEmail = (
     view(order),
   );
 
-export const orderOutForDeliveryEmail = (to: string, name: string, order: OrderInfo, cod: boolean) =>
+export const orderOutForDeliveryEmail = (
+  to: string,
+  name: string,
+  order: OrderInfo,
+  cod: boolean,
+) =>
   layout(
     to,
     `Order ${order.orderNumber} is out for delivery`,

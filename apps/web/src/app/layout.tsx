@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Cormorant_Garamond } from 'next/font/google';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { CartProvider } from '@/components/cart/CartProvider';
 import { STORE_NAME, TAGLINE } from '@/config/store';
+import { SITE_URL } from '@/lib/config';
 import './globals.css';
 
 const geistSans = Geist({
@@ -24,8 +25,10 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: STORE_NAME, template: `%s · ${STORE_NAME}` },
   description: `${STORE_NAME}. ${TAGLINE}`,
+  openGraph: { siteName: STORE_NAME, locale: 'en_IN', type: 'website' },
 };
 
 /** Root layout shared by the storefront AND the admin panel. */

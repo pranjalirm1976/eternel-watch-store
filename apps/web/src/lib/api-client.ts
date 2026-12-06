@@ -1,5 +1,5 @@
 import type { ApiErrorBody, ApiSuccess } from '@shop/shared';
-import { PUBLIC_API_URL, SERVER_API_URL } from './config';
+import { INTERNAL_API_KEY, PUBLIC_API_URL, SERVER_API_URL } from './config';
 
 /** Thrown for any non-2xx API response. Carries the API's error code so UI can react to it. */
 export class ApiError extends Error {
@@ -34,6 +34,7 @@ async function send<T>(path: string, init: ApiRequestInit): Promise<ApiSuccess<T
         Accept: 'application/json',
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
+        ...(!isBrowser() && INTERNAL_API_KEY ? { 'X-Internal-Key': INTERNAL_API_KEY } : {}),
         ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),

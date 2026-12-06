@@ -19,10 +19,10 @@ export const dateRangeSchema = z
     message: 'The start must be before the end',
     path: ['from'],
   })
-  .refine(
-    (r) => !r.from || !r.to || Date.parse(r.to) - Date.parse(r.from) <= 366 * 86_400_000,
-    { message: 'Choose at most a year', path: ['from'] },
-  );
+  .refine((r) => !r.from || !r.to || Date.parse(r.to) - Date.parse(r.from) <= 366 * 86_400_000, {
+    message: 'Choose at most a year',
+    path: ['from'],
+  });
 
 export const orderExportQuerySchema = dateRangeSchema.and(
   z.object({ status: z.enum(ORDER_STATUSES).optional() }),

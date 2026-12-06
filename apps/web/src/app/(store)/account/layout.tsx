@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { requireUser } from '@/lib/server-auth';
 
-export const metadata: Metadata = { title: 'My account' };
+export const metadata: Metadata = { title: 'My account', robots: { index: false } };
 
 async function SignedIn({ children }: { children: React.ReactNode }) {
   await requireUser('/account');
