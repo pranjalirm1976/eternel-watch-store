@@ -60,7 +60,7 @@ deletes their photos, and sets `SEED_HOODIES=false`.
 
 Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD ✅ · 4 Search, reviews,
 wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders ✅ · 7 Shipping and returns ✅ · 8 Admin
-operations and analytics · 9 Hardening and launch.
+operations and analytics ✅ · 9 Hardening and launch.
 
 Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
 products have colour and size variants, API on Render. Each phase starts only after approval.
@@ -122,6 +122,21 @@ products have colour and size variants, API on Render. Each phase starts only af
   stock as soon as it is asked for, and sent once the old one is back.
 - Return pickups through Shiprocket need the `RETURN_*` address settings; otherwise the admin
   arranges the courier, or the customer sends the parcel.
+
+## Admin operations
+
+- **Overview** lists what needs doing: orders to send, open returns, refunds to transfer or
+  retry, reviews to approve and sizes running low (at or below their low-stock alert).
+- **Sales** shows net sales (after return refunds), orders, average order, new customers and
+  the return rate for any period, compared with the period before, plus sales per day, best
+  sellers, categories and payment methods. Days are India days. Cancelled and unpaid orders
+  are left out.
+- Downloads for the chosen period: every order (CSV) and GST per item (CSV) with the taxable
+  value, GST rate and customer state, for your accountant. Shipping and the COD fee have a row
+  of their own with no GST; confirm that treatment with your accountant.
+- **Customers**: search, orders and spend per customer, and blocking. A blocked customer is
+  logged out at once and cannot log in. Admins cannot be blocked here.
+- **Activity** lists every change made in the admin panel: who, what and when.
 
 ## Money, tax and data rules
 

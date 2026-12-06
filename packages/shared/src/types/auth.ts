@@ -1,3 +1,4 @@
+import type { AdminAttention } from './admin';
 import type { Role } from '../constants/index';
 
 /** What the API tells the browser about a user. Never includes the password hash. */
@@ -29,6 +30,7 @@ export interface AdminOverview {
   products: number;
   orders: number;
   pendingReviews: number;
+  attention: AdminAttention;
 }
 
 export interface MessageResponse {

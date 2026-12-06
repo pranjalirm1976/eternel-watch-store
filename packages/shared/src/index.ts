@@ -13,3 +13,5 @@ export * from './schemas/cart';
 export * from './types/cart';
 export * from './schemas/order';
 export * from './types/order';
+export * from './schemas/admin';
+export * from './types/admin';

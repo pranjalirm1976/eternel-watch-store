@@ -9,7 +9,7 @@ import { Pager } from '@/components/orders/Pager';
 import { Alert, Select } from '@/components/ui/form';
 
 export default function AdminReturnsPage() {
-  const [filter, setFilter] = useState({ status: 'REQUESTED', page: 1 });
+  const [filter, setFilter] = useState({ status: '', page: 1 });
   const query = new URLSearchParams({ page: String(filter.page) });
   if (filter.status) query.set('status', filter.status);
   const { data, problem } = useLoad<AdminReturnRow[]>(`/admin/returns?${query}`);

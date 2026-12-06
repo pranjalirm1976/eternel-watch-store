@@ -110,3 +110,30 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<A
     throw err;
   }
 }
+
+/**
+ * Downloads a file from the API (with the login cookie) and saves it under `fileName`.
+ * Errors come back as the API's message, like any other call.
+ */
+export async function downloadFile(path: string, fileName: string) {
+  let res: Response;
+  try {
+    res = await fetch(`${PUBLIC_API_URL}${path}`, { credentials: 'include' });
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'Could not reach the server. Check your connection.');
+  }
+  if (!res.ok) {
+    const err = ((await res.json().catch(() => null)) as ApiErrorBody | null)?.error;
+    throw new ApiError(
+      res.status,
+      err?.code ?? 'UNKNOWN_ERROR',
+      err?.message ?? `Download failed (${res.status})`,
+    );
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const link = Object.assign(document.createElement('a'), { href: url, download: fileName });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
