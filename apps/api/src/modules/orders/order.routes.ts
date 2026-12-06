@@ -5,6 +5,7 @@ import {
   adminOrderQuerySchema,
   cancelOrderSchema,
   checkoutQuoteSchema,
+  createShipmentSchema,
   idSchema,
   orderStatusUpdateSchema,
   paginationQuerySchema,
@@ -21,9 +22,11 @@ import { checkoutQuote, placeOrder } from './checkout.service';
 import * as orders from './order.service';
 import { verifyPayment } from './payment.service';
 import { retryRefund } from './refund.service';
+import { createShipment, refreshTracking } from './shipping.service';
 
 const one = z.object({ id: idSchema });
 const two = z.object({ id: idSchema, refundId: idSchema });
+const shipmentParams = z.object({ id: idSchema, shipmentId: idSchema });
 const idOf = (res: Response) => (res.locals.params as z.infer<typeof one>).id;
 
 /** The customer's own checkout and orders. Mounted under /me. */
@@ -94,6 +97,26 @@ export function createAdminOrderRouter() {
     validate({ params: one, body: orderStatusUpdateSchema }),
     async (req, res) => {
       res.json({ data: await orders.setOrderStatus(actorOf(req), idOf(res), req.body) });
+    },
+  );
+
+  // Send the order: book a courier through Shiprocket, or record one typed in by hand.
+  router.post(
+    '/:id/shipments',
+    validate({ params: one, body: createShipmentSchema }),
+    async (req, res) => {
+      await createShipment(actorOf(req), idOf(res), req.body);
+      res.status(201).json({ data: await orders.getAdminOrder(idOf(res)) });
+    },
+  );
+
+  router.post(
+    '/:id/shipments/:shipmentId/refresh',
+    validate({ params: shipmentParams }),
+    async (_req, res) => {
+      const { id, shipmentId } = res.locals.params as z.infer<typeof shipmentParams>;
+      await refreshTracking(id, shipmentId);
+      res.json({ data: await orders.getAdminOrder(id) });
     },
   );
 

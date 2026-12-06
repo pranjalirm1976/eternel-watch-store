@@ -71,8 +71,30 @@ const envSchema = z
     SHIPPING_FEE_PAISE: z.coerce.number().int().min(0).default(4900),
     FREE_SHIPPING_ABOVE_PAISE: z.coerce.number().int().min(0).default(99900),
     COD_FEE_PAISE: z.coerce.number().int().min(0).default(3000),
+
+    // Shipping through Shiprocket (Settings → API → create an API user; Settings → Pickup
+    // Addresses for the location name). Optional: without them, admins type the courier and
+    // tracking number by hand.
+    SHIPROCKET_EMAIL: optionalString,
+    SHIPROCKET_PASSWORD: optionalString,
+    SHIPROCKET_PICKUP_LOCATION: optionalString,
+    // The "security token" set on Shiprocket's webhook (Settings → API → Webhooks).
+    SHIPROCKET_WEBHOOK_TOKEN: optionalString,
+    // Parcel size for couriers: weight per item, and the box.
+    PARCEL_WEIGHT_PER_ITEM_KG: z.coerce.number().positive().default(0.5),
+    PARCEL_LENGTH_CM: z.coerce.number().min(0.5).default(30),
+    PARCEL_BREADTH_CM: z.coerce.number().min(0.5).default(25),
+    PARCEL_HEIGHT_CM: z.coerce.number().min(0.5).default(5),
   })
   .superRefine((value, ctx) => {
+    const shiprocket = [value.SHIPROCKET_EMAIL, value.SHIPROCKET_PASSWORD, value.SHIPROCKET_PICKUP_LOCATION];
+    if (shiprocket.some(Boolean) && !shiprocket.every(Boolean)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SHIPROCKET_EMAIL'],
+        message: 'set all of SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD and SHIPROCKET_PICKUP_LOCATION, or none',
+      });
+    }
     if (value.NODE_ENV === 'production' && !value.RESEND_API_KEY) {
       ctx.addIssue({ code: 'custom', path: ['RESEND_API_KEY'], message: 'required in production' });
     }

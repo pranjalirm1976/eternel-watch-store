@@ -82,3 +82,51 @@ export async function releaseOrder(
   });
   await recordStatus(tx, orderId, order.status, to, options.actorId, options.reason);
 }
+
+/** The delivery steps, in order. An order only ever moves forward along them. */
+export const FULFILMENT: OrderStatus[] = [
+  'CONFIRMED',
+  'PROCESSING',
+  'SHIPPED',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+];
+
+/**
+ * Moves an open order forward to `to`, recording each step it passes (a courier can report
+ * "Delivered" before we ever saw "Out for delivery"). Call inside the order lock.
+ * Returns the steps taken; none if the order is already there, past it, or not in delivery.
+ */
+export async function advanceOrder(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  to: OrderStatus,
+  options: { actorId?: string; note?: string | null } = {},
+): Promise<OrderStatus[]> {
+  const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
+  const from = FULFILMENT.indexOf(order.status);
+  const target = FULFILMENT.indexOf(to);
+  if (from < 0 || target <= from) return [];
+  const steps = FULFILMENT.slice(from + 1, target + 1);
+  const now = new Date();
+  await tx.order.update({
+    where: { id: orderId },
+    data: {
+      status: to,
+      ...(steps.includes('SHIPPED') && !order.shippedAt ? { shippedAt: now } : {}),
+      ...(to === 'DELIVERED'
+        ? {
+            deliveredAt: now,
+            // Cash on Delivery is paid at the door.
+            ...(order.paymentMethod === 'COD' ? { paymentStatus: 'PAID' as const } : {}),
+          }
+        : {}),
+    },
+  });
+  let previous = order.status;
+  for (const step of steps) {
+    await recordStatus(tx, orderId, previous, step, options.actorId, options.note);
+    previous = step;
+  }
+  return steps;
+}

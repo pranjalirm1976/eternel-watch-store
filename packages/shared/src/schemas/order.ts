@@ -32,6 +32,34 @@ export const adminOrderQuerySchema = paginationQuerySchema.extend({
   q: z.string().trim().max(80).optional(),
 });
 
+/**
+ * Sending an order. With Shiprocket, it books the courier and prints the label. By hand, the
+ * admin types what the courier gave them.
+ */
+export const createShipmentSchema = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('SHIPROCKET') }),
+  z.object({
+    mode: z.literal('MANUAL'),
+    courierName: z.string().trim().min(2, 'Enter the courier name').max(60),
+    awbCode: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9-]{4,40}$/, 'Enter the tracking number (letters, digits and - only)'),
+    trackingUrl: z
+      .union([
+        z.literal('').transform(() => null),
+        z
+          .url('Enter a full link')
+          .max(300)
+          .refine((v) => v.startsWith('https://'), 'The link must start with https://'),
+      ])
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
+  }),
+]);
+
+export type CreateShipmentInput = z.infer<typeof createShipmentSchema>;
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 export type VerifyPaymentInput = z.infer<typeof verifyPaymentSchema>;
 export type OrderStatusUpdate = z.infer<typeof orderStatusUpdateSchema>;

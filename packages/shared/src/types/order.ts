@@ -61,6 +61,34 @@ export interface OrderAddress {
   pincode: string;
 }
 
+export interface ShipmentEventView {
+  status: string;
+  location: string | null;
+  description: string | null;
+  at: string;
+}
+
+/** A parcel on its way: to the customer (FORWARD) or back to us (RETURN). */
+export interface OrderShipment {
+  id: string;
+  type: 'FORWARD' | 'RETURN';
+  courierName: string | null;
+  awbCode: string | null;
+  trackingUrl: string | null;
+  /** The courier's own words, e.g. "In Transit". */
+  status: string;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  /** Newest first. */
+  events: ShipmentEventView[];
+}
+
+export interface AdminShipment extends OrderShipment {
+  labelUrl: string | null;
+  /** Booked through Shiprocket (tracking updates arrive by themselves). */
+  viaShiprocket: boolean;
+}
+
 export interface OrderDetail extends OrderSummary {
   subtotalPaise: number;
   discountPaise: number;
@@ -72,6 +100,7 @@ export interface OrderDetail extends OrderSummary {
   address: OrderAddress;
   items: OrderLine[];
   history: { status: OrderStatus; at: string }[];
+  shipments: OrderShipment[];
   canCancel: boolean;
   /** Present while an online order is waiting to be paid. */
   payment: RazorpayCheckout | null;
@@ -95,4 +124,11 @@ export interface AdminOrderDetail extends OrderDetail {
   refunds: AdminRefund[];
   razorpayPaymentIds: string[];
   nextStatuses: AdminOrderStatus[];
+  shipments: AdminShipment[];
+  shipping: {
+    /** Shiprocket is set up, so "Book courier" is offered. */
+    shiprocket: boolean;
+    /** The order can be sent now (confirmed or packing, and not already on its way). */
+    canShip: boolean;
+  };
 }

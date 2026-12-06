@@ -1,4 +1,4 @@
-import type { OrderAddress, OrderDetail, OrderSummary } from '@shop/shared';
+import type { OrderAddress, OrderDetail, OrderShipment, OrderSummary } from '@shop/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import * as razorpay from '../../lib/razorpay';
 
@@ -6,6 +6,10 @@ export const orderRelations = {
   items: { orderBy: { id: 'asc' } },
   statusHistory: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
   user: true,
+  shipments: {
+    orderBy: { createdAt: 'asc' },
+    include: { events: { orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }] } },
+  },
 } satisfies Prisma.OrderInclude;
 
 export type FullOrder = Prisma.OrderGetPayload<{ include: typeof orderRelations }>;
@@ -21,6 +25,23 @@ export const toSummary = (
   totalPaise: o.totalPaise,
   itemCount: o.items.reduce((sum, i) => sum + i.quantity, 0),
   createdAt: o.createdAt.toISOString(),
+});
+
+export const toShipment = (s: FullOrder['shipments'][number]): OrderShipment => ({
+  id: s.id,
+  type: s.type,
+  courierName: s.courierName,
+  awbCode: s.awbCode,
+  trackingUrl: s.trackingUrl,
+  status: s.status,
+  shippedAt: s.shippedAt?.toISOString() ?? null,
+  deliveredAt: s.deliveredAt?.toISOString() ?? null,
+  events: s.events.map((e) => ({
+    status: e.status,
+    location: e.location,
+    description: e.description,
+    at: e.occurredAt.toISOString(),
+  })),
 });
 
 export function toDetail(o: FullOrder): OrderDetail {
@@ -53,6 +74,8 @@ export function toDetail(o: FullOrder): OrderDetail {
       taxPaise: i.taxPaise,
     })),
     history: o.statusHistory.map((h) => ({ status: h.toStatus, at: h.createdAt.toISOString() })),
+    // A cancelled booking is the shop's business, not the customer's.
+    shipments: o.shipments.filter((s) => s.status !== 'CANCELLED').map(toShipment),
     canCancel: o.status === 'PENDING_PAYMENT' || o.status === 'CONFIRMED',
     payment: payable
       ? {

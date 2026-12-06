@@ -8,6 +8,7 @@ import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import { globalRateLimiter } from './middleware/rateLimit';
 import { requestLogger } from './middleware/requestLogger';
+import { createCourierWebhookRouter } from './modules/webhooks/courier.webhook';
 import { createRazorpayWebhookRouter } from './modules/webhooks/razorpay.webhook';
 import { createApiRouter } from './routes';
 
@@ -41,6 +42,7 @@ export function createApp() {
   // Payment webhooks come BEFORE the JSON parser and CSRF check: Razorpay proves itself
   // with a signature over the raw bytes instead.
   app.use('/api/v1/webhooks', createRazorpayWebhookRouter());
+  app.use('/api/v1/webhooks', createCourierWebhookRouter());
 
   // 5. Parse JSON bodies, with a size cap so nobody can send us a 1 GB payload.
   app.use(express.json({ limit: '100kb' }));

@@ -12,10 +12,12 @@ import { audit, type Actor } from '../../lib/audit';
 import { sendMail } from '../../lib/mailer';
 import { prisma } from '../../lib/prisma';
 import { AppError } from '../../utils/AppError';
-import { orderRelations, toDetail, toSummary } from './order.mapper';
-import { recordStatus, releaseOrder, withOrderLock } from './order.state';
+import { orderRelations, toDetail, toShipment, toSummary } from './order.mapper';
+import { advanceOrder, releaseOrder, withOrderLock } from './order.state';
 import { settleUnpaidOrder } from './payment.service';
 import { planRefund, sendRefund } from './refund.service';
+import { callOffShipments, notifySteps } from './shipping.service';
+import { shiprocketEnabled } from '../../lib/shiprocket';
 
 const pageMeta = (page: number, limit: number, total: number) => ({
   page,
@@ -60,6 +62,8 @@ async function cancel(id: string, allowed: OrderStatus[], actorId: string, reaso
   if (first.status === 'PENDING_PAYMENT') {
     await settleUnpaidOrder(id, 'CANCELLED', { actorId, reason });
   }
+  // A booked courier must not collect a parcel for a cancelled order.
+  await callOffShipments(id);
   const refunds = await withOrderLock(id, async (tx) => {
     const order = await tx.order.findUniqueOrThrow({
       where: { id },
@@ -143,6 +147,17 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
     })),
     razorpayPaymentIds: payments.flatMap((p) => p.razorpayPaymentId ?? []),
     nextStatuses: NEXT[order.status] ?? [],
+    shipments: order.shipments.map((s) => ({
+      ...toShipment(s),
+      labelUrl: s.labelUrl,
+      viaShiprocket: s.shiprocketShipmentId !== null,
+    })),
+    shipping: {
+      shiprocket: shiprocketEnabled(),
+      canShip:
+        ['CONFIRMED', 'PROCESSING'].includes(order.status) &&
+        !order.shipments.some((s) => s.type === 'FORWARD' && s.status !== 'CANCELLED'),
+    },
   };
 }
 
@@ -156,29 +171,15 @@ export async function setOrderStatus(
     await audit(actor, 'order.cancel', id, { note });
     return getAdminOrder(id);
   }
-  await withOrderLock(id, async (tx) => {
+  const steps = await withOrderLock(id, async (tx) => {
     const order = await tx.order.findUnique({ where: { id } });
     if (!order) throw AppError.notFound('Order not found');
     if (!NEXT[order.status]?.includes(status)) {
       throw AppError.conflict(`An order that is ${order.status} cannot become ${status}`);
     }
-    const now = new Date();
-    await tx.order.update({
-      where: { id },
-      data: {
-        status,
-        ...(status === 'SHIPPED' ? { shippedAt: now } : {}),
-        ...(status === 'DELIVERED'
-          ? {
-              deliveredAt: now,
-              // Cash on Delivery is paid at the door.
-              ...(order.paymentMethod === 'COD' ? { paymentStatus: 'PAID' as const } : {}),
-            }
-          : {}),
-      },
-    });
-    await recordStatus(tx, id, order.status, status, actor.id, note);
     await audit(actor, 'order.status', id, { status, note }, tx);
+    return advanceOrder(tx, id, status, { actorId: actor.id, note });
   });
+  await notifySteps(id, steps);
   return getAdminOrder(id);
 }

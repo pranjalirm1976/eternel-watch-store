@@ -27,6 +27,10 @@ export default defineConfig({
       RAZORPAY_KEY_ID: 'rzp_test_key',
       RAZORPAY_KEY_SECRET: 'test-key-secret',
       RAZORPAY_WEBHOOK_SECRET: 'test-webhook-secret',
+      SHIPROCKET_EMAIL: 'api-user@example.com',
+      SHIPROCKET_PASSWORD: 'test-shiprocket-password',
+      SHIPROCKET_PICKUP_LOCATION: 'Primary',
+      SHIPROCKET_WEBHOOK_TOKEN: 'test-courier-token',
     },
   },
 });
