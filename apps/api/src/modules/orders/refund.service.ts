@@ -3,23 +3,29 @@ import { logger } from '../../lib/logger';
 import { prisma } from '../../lib/prisma';
 import * as razorpay from '../../lib/razorpay';
 import { AppError } from '../../utils/AppError';
+import { settleReturnStatus, withOrderLock } from './order.state';
 
 /** A crash between saving a refund and sending it leaves it stuck; after this it can be retried. */
 const STUCK_AFTER_MS = 5 * 60_000;
 
-/** Writes down that money is owed back. Sending it happens after the transaction commits. */
+/**
+ * Writes down that money is owed back: all of the payment, or `amountPaise` of it for a
+ * return. Sending it happens after the transaction commits.
+ */
 export async function planRefund(
   tx: Prisma.TransactionClient,
   payment: { id: string; orderId: string; amountPaise: number },
   reason: string,
   createdById?: string,
+  part?: { amountPaise: number; returnRequestId: string },
 ) {
   const refund = await tx.refund.create({
     data: {
       orderId: payment.orderId,
       paymentId: payment.id,
       method: 'RAZORPAY',
-      amountPaise: payment.amountPaise,
+      amountPaise: part?.amountPaise ?? payment.amountPaise,
+      returnRequestId: part?.returnRequestId,
       reason,
       createdById,
     },
@@ -27,14 +33,19 @@ export async function planRefund(
   return refund.id;
 }
 
-/** A closed order whose money has all gone back is "refunded". */
+/**
+ * A closed order whose money has all gone back is "refunded"; a return refunds part of it.
+ * (A stray extra payment refunded on an open order does not count: the order is still paid.)
+ */
 async function updateOrderPaymentStatus(orderId: string) {
   const order = await prisma.order.findUniqueOrThrow({
     where: { id: orderId },
     include: { refunds: { where: { status: 'PROCESSED' } } },
   });
-  if (!['CANCELLED', 'EXPIRED', 'PAYMENT_FAILED'].includes(order.status)) return;
-  const refunded = order.refunds.reduce((sum, r) => sum + r.amountPaise, 0);
+  const closed = ['CANCELLED', 'EXPIRED', 'PAYMENT_FAILED'].includes(order.status);
+  const refunded = order.refunds
+    .filter((r) => closed || r.returnRequestId !== null)
+    .reduce((sum, r) => sum + r.amountPaise, 0);
   if (refunded === 0) return;
   await prisma.order.update({
     where: { id: orderId },
@@ -46,15 +57,28 @@ export async function recordRefundResult(
   id: string,
   status: RefundStatus,
   razorpayRefundId?: string,
+  reference?: string,
 ) {
   const row = await prisma.refund.update({
     where: { id },
     data: {
       status,
       razorpayRefundId,
+      reference,
       processedAt: status === 'PROCESSED' ? new Date() : null,
     },
   });
+  if (status === 'PROCESSED' && row.returnRequestId) {
+    // The money is back with the customer: the return is done.
+    const returnRequestId = row.returnRequestId;
+    await withOrderLock(row.orderId, async (tx) => {
+      const { count } = await tx.returnRequest.updateMany({
+        where: { id: returnRequestId, status: 'RECEIVED' },
+        data: { status: 'REFUNDED' },
+      });
+      if (count) await settleReturnStatus(tx, row.orderId, row.createdById ?? undefined);
+    });
+  }
   await updateOrderPaymentStatus(row.orderId);
 }
 

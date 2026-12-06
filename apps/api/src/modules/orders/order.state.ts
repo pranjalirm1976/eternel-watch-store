@@ -130,3 +130,47 @@ export async function advanceOrder(
   }
   return steps;
 }
+
+/** A return or exchange still being worked on. An order has at most one. */
+export const OPEN_RETURN = ['REQUESTED', 'APPROVED', 'PICKED_UP', 'RECEIVED'] as const;
+
+/**
+ * Starts a return: the order shows "return requested" until it is settled.
+ * Call inside the order lock.
+ */
+export async function markReturnRequested(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  actorId?: string,
+) {
+  const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
+  if (order.status === 'RETURN_REQUESTED') return;
+  await tx.order.update({ where: { id: orderId }, data: { status: 'RETURN_REQUESTED' } });
+  await recordStatus(tx, orderId, order.status, 'RETURN_REQUESTED', actorId);
+}
+
+/**
+ * Once no return is open: RETURNED if every item has been refunded, otherwise back to
+ * DELIVERED (an exchange, a refused request, or only some items sent back).
+ * Call inside the order lock.
+ */
+export async function settleReturnStatus(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  actorId?: string,
+  note?: string | null,
+) {
+  const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
+  if (order.status !== 'RETURN_REQUESTED') return;
+  // Loaded on its own: a nested include inside a transaction runs overlapping queries.
+  const returnRequests = await tx.returnRequest.findMany({ where: { orderId }, include: { items: true } });
+  if (returnRequests.some((r) => (OPEN_RETURN as readonly string[]).includes(r.status))) return;
+  const bought = order.items.reduce((sum, i) => sum + i.quantity, 0);
+  const refunded = returnRequests
+    .filter((r) => r.type === 'REFUND' && r.status === 'REFUNDED')
+    .flatMap((r) => r.items)
+    .reduce((sum, i) => sum + i.quantity, 0);
+  const to: OrderStatus = refunded >= bought ? 'RETURNED' : 'DELIVERED';
+  await tx.order.update({ where: { id: orderId }, data: { status: to } });
+  await recordStatus(tx, orderId, order.status, to, actorId, note);
+}

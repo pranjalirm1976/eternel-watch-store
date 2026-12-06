@@ -85,6 +85,16 @@ const envSchema = z
     PARCEL_LENGTH_CM: z.coerce.number().min(0.5).default(30),
     PARCEL_BREADTH_CM: z.coerce.number().min(0.5).default(25),
     PARCEL_HEIGHT_CM: z.coerce.number().min(0.5).default(5),
+    // Where returned parcels go, for return pickups booked through Shiprocket. Optional:
+    // without it, the admin arranges the return courier or the customer sends it.
+    RETURN_CONTACT_NAME: optionalString,
+    RETURN_PHONE: optionalString.refine((v) => !v || /^[6-9]\d{9}$/.test(v), 'a 10-digit mobile number'),
+    RETURN_EMAIL: optionalString.refine((v) => !v || z.email().safeParse(v).success, 'an email address'),
+    RETURN_ADDRESS_LINE1: optionalString,
+    RETURN_ADDRESS_LINE2: optionalString,
+    RETURN_CITY: optionalString,
+    RETURN_STATE: optionalString,
+    RETURN_PINCODE: optionalString.refine((v) => !v || /^\d{6}$/.test(v), 'a 6-digit pincode'),
   })
   .superRefine((value, ctx) => {
     const shiprocket = [value.SHIPROCKET_EMAIL, value.SHIPROCKET_PASSWORD, value.SHIPROCKET_PICKUP_LOCATION];
@@ -93,6 +103,22 @@ const envSchema = z
         code: 'custom',
         path: ['SHIPROCKET_EMAIL'],
         message: 'set all of SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD and SHIPROCKET_PICKUP_LOCATION, or none',
+      });
+    }
+    const returnAddress = [
+      value.RETURN_CONTACT_NAME,
+      value.RETURN_PHONE,
+      value.RETURN_EMAIL,
+      value.RETURN_ADDRESS_LINE1,
+      value.RETURN_CITY,
+      value.RETURN_STATE,
+      value.RETURN_PINCODE,
+    ];
+    if (returnAddress.some(Boolean) && !returnAddress.every(Boolean)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RETURN_ADDRESS_LINE1'],
+        message: 'set every RETURN_ setting (RETURN_ADDRESS_LINE2 may stay empty), or none',
       });
     }
     if (value.NODE_ENV === 'production' && !value.RESEND_API_KEY) {

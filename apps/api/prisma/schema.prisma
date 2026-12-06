@@ -114,6 +114,13 @@ enum ReturnStatus {
   PICKED_UP
   RECEIVED
   REFUNDED
+  EXCHANGED // the replacement size has been sent
+  CANCELLED // the customer changed their mind before it was approved
+}
+
+enum ReturnType {
+  REFUND // money back for the items (shipping and the COD fee are kept)
+  EXCHANGE // same item in another size
 }
 
 enum WebhookProvider {
@@ -331,6 +338,7 @@ model ProductVariant {
   cartItems          CartItem[]
   orderItems         OrderItem[]
   inventoryMovements InventoryMovement[]
+  exchangeItems      ReturnItem[]
 
   @@unique([productId, colorId, size])
   @@index([productId])
@@ -607,6 +615,8 @@ model Refund {
   reason           String?
   createdById      String?      @db.Uuid
   processedAt      DateTime?
+  /// For a MANUAL refund: the bank or UPI transfer reference the admin entered.
+  reference        String?
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
@@ -666,10 +676,14 @@ model ReturnRequest {
   id           String       @id @default(uuid(7)) @db.Uuid
   orderId      String       @db.Uuid
   userId       String       @db.Uuid
+  type         ReturnType   @default(REFUND)
   status       ReturnStatus @default(REQUESTED)
   reason       String
   customerNote String?
   adminNote    String?
+  /// What goes back to the customer for a refund, fixed when the request is made.
+  refundAmountPaise Int?
+  receivedAt   DateTime?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
@@ -690,9 +704,12 @@ model ReturnItem {
   orderItemId     String  @db.Uuid
   quantity        Int
   restocked       Boolean @default(false) // set when the item is resellable and added back
+  /// For an exchange: the size sent instead (held from stock when the request is made).
+  exchangeVariantId String? @db.Uuid
 
-  returnRequest ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
-  orderItem     OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  returnRequest   ReturnRequest   @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+  orderItem       OrderItem       @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  exchangeVariant ProductVariant? @relation(fields: [exchangeVariantId], references: [id], onDelete: SetNull)
 
   @@unique([returnRequestId, orderItemId])
   @@map("return_items")

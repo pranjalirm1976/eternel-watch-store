@@ -31,6 +31,13 @@ export default defineConfig({
       SHIPROCKET_PASSWORD: 'test-shiprocket-password',
       SHIPROCKET_PICKUP_LOCATION: 'Primary',
       SHIPROCKET_WEBHOOK_TOKEN: 'test-courier-token',
+      RETURN_CONTACT_NAME: 'Genze Returns',
+      RETURN_PHONE: '9123456780',
+      RETURN_EMAIL: 'returns@example.com',
+      RETURN_ADDRESS_LINE1: '7 Warehouse Lane',
+      RETURN_CITY: 'Pune',
+      RETURN_STATE: 'Maharashtra',
+      RETURN_PINCODE: '411001',
     },
   },
 });

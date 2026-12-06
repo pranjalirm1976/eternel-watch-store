@@ -17,7 +17,8 @@ import { advanceOrder, releaseOrder, withOrderLock } from './order.state';
 import { settleUnpaidOrder } from './payment.service';
 import { planRefund, sendRefund } from './refund.service';
 import { callOffShipments, notifySteps } from './shipping.service';
-import { shiprocketEnabled } from '../../lib/shiprocket';
+import { returnWarehouse, shiprocketEnabled } from '../../lib/shiprocket';
+import { loadReturnable } from './returns.service';
 
 const pageMeta = (page: number, limit: number, total: number) => ({
   page,
@@ -33,7 +34,10 @@ async function load(id: string, userId?: string) {
   return order;
 }
 
-export const getOrder = async (id: string, userId?: string) => toDetail(await load(id, userId));
+export async function getOrder(id: string, userId?: string) {
+  const order = await load(id, userId);
+  return toDetail(order, await loadReturnable(order.id));
+}
 
 export async function listOrders(userId: string, { page, limit }: { page: number; limit: number }) {
   const [rows, total] = await Promise.all([
@@ -140,6 +144,8 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
     customer: { name: order.user.name, email: order.user.email },
     refunds: refunds.map((r) => ({
       id: r.id,
+      method: r.method,
+      reference: r.reference,
       amountPaise: r.amountPaise,
       status: r.status,
       reason: r.reason,
@@ -157,6 +163,7 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail> {
       canShip:
         ['CONFIRMED', 'PROCESSING'].includes(order.status) &&
         !order.shipments.some((s) => s.type === 'FORWARD' && s.status !== 'CANCELLED'),
+      returnPickup: returnWarehouse() !== null,
     },
   };
 }

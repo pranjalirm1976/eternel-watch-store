@@ -13,6 +13,21 @@ export const shiprocketEnabled = () =>
 
 let token: { value: string; until: number } | null = null;
 
+/** Where return pickups are delivered, when it has been set up. */
+export function returnWarehouse(): Party | null {
+  if (!shiprocketEnabled() || !env.RETURN_ADDRESS_LINE1) return null;
+  return {
+    name: env.RETURN_CONTACT_NAME!,
+    address: env.RETURN_ADDRESS_LINE1,
+    address2: env.RETURN_ADDRESS_LINE2 ?? '',
+    city: env.RETURN_CITY!,
+    state: env.RETURN_STATE!,
+    pincode: env.RETURN_PINCODE!,
+    phone: env.RETURN_PHONE!,
+    email: env.RETURN_EMAIL!,
+  };
+}
+
 /** Forget the saved login (tests, or after Shiprocket says it has expired). */
 export const resetShiprocketLogin = () => (token = null);
 

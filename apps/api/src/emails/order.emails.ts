@@ -77,3 +77,106 @@ export const orderDeliveredEmail = (to: string, name: string, order: OrderInfo) 
     `Your order has been delivered. We hope you love it. If something is not right, you can ask for a return or a size exchange within ${LIMITS.returnWindowDays} days from your order page.`,
     view(order),
   );
+
+// ── Returns and exchanges ───────────────────────────────────────────────────
+
+type Kind = 'REFUND' | 'EXCHANGE';
+const what = (kind: Kind) => (kind === 'EXCHANGE' ? 'exchange' : 'return');
+
+export const returnRequestedEmail = (to: string, name: string, order: OrderInfo, kind: Kind) =>
+  layout(
+    to,
+    `We received your ${what(kind)} request for order ${order.orderNumber}`,
+    name,
+    `Thank you for letting us know. We will look at your ${what(kind)} request within 2 working days and email you what happens next.`,
+    view(order),
+  );
+
+export const returnApprovedEmail = (
+  to: string,
+  name: string,
+  order: OrderInfo,
+  kind: Kind,
+  pickup: 'SHIPROCKET' | 'MANUAL' | 'CUSTOMER',
+  tracking: TrackingInfo | null,
+  note: string | null,
+) =>
+  layout(
+    to,
+    `Your ${what(kind)} for order ${order.orderNumber} is approved`,
+    name,
+    [
+      `Your ${what(kind)} is approved.`,
+      pickup === 'CUSTOMER'
+        ? 'Please pack the items with their tags and send them to us; the details are on your order page.'
+        : `A courier will collect the items from your delivery address. Please keep them packed with their tags.${trackingLine(tracking)}`,
+      kind === 'EXCHANGE'
+        ? 'We will send the new size as soon as the items reach us.'
+        : 'Your refund will be started as soon as the items reach us.',
+      note ?? '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    view(order),
+  );
+
+export const returnRejectedEmail = (
+  to: string,
+  name: string,
+  order: OrderInfo,
+  kind: Kind,
+  note: string,
+) =>
+  layout(
+    to,
+    `About your ${what(kind)} request for order ${order.orderNumber}`,
+    name,
+    `We are sorry, we could not accept your ${what(kind)} request. ${note}`,
+    view(order),
+  );
+
+export const refundStartedEmail = (
+  to: string,
+  name: string,
+  order: OrderInfo,
+  amountPaise: number,
+  online: boolean,
+) =>
+  layout(
+    to,
+    `Refund of ${formatPaise(amountPaise)} for order ${order.orderNumber}`,
+    name,
+    online
+      ? `Your returned items reached us. A refund of ${formatPaise(amountPaise)} has been sent to the card or UPI account you paid with and usually arrives in 5 to 7 working days.`
+      : `Your returned items reached us. We will send ${formatPaise(amountPaise)} to you by bank or UPI transfer and email you when it is done.`,
+    view(order),
+  );
+
+export const manualRefundSentEmail = (
+  to: string,
+  name: string,
+  order: OrderInfo,
+  amountPaise: number,
+  reference: string,
+) =>
+  layout(
+    to,
+    `Refund of ${formatPaise(amountPaise)} sent for order ${order.orderNumber}`,
+    name,
+    `We have sent your refund of ${formatPaise(amountPaise)}. The transfer reference is ${reference}.`,
+    view(order),
+  );
+
+export const exchangeShippedEmail = (
+  to: string,
+  name: string,
+  order: OrderInfo,
+  tracking: TrackingInfo | null,
+) =>
+  layout(
+    to,
+    `Your new size for order ${order.orderNumber} is on its way`,
+    name,
+    `Your returned items reached us and the new size has been sent.${trackingLine(tracking)}`,
+    view(order),
+  );

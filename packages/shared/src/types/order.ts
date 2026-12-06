@@ -3,6 +3,9 @@ import type {
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
+  ReturnReason,
+  ReturnStatus,
+  ReturnType,
 } from '../constants/index';
 import type { CartView } from './cart';
 
@@ -89,6 +92,55 @@ export interface AdminShipment extends OrderShipment {
   viaShiprocket: boolean;
 }
 
+export interface ReturnRefundView {
+  id: string;
+  /** RAZORPAY goes back to the card or UPI paid with; MANUAL is a bank or UPI transfer. */
+  method: 'RAZORPAY' | 'MANUAL';
+  status: 'PENDING' | 'PROCESSED' | 'FAILED';
+  amountPaise: number;
+  reference: string | null;
+  processedAt: string | null;
+}
+
+export interface ReturnItemView {
+  id: string;
+  orderItemId: string;
+  productTitle: string;
+  variantLabel: string;
+  imageUrl: string | null;
+  quantity: number;
+  /** For an exchange: the size being sent instead. */
+  exchangeLabel: string | null;
+  restocked: boolean;
+}
+
+export interface ReturnView {
+  id: string;
+  type: ReturnType;
+  status: ReturnStatus;
+  reason: ReturnReason;
+  customerNote: string | null;
+  /** The shop's message to the customer (e.g. why it was refused). */
+  adminNote: string | null;
+  /** For a refund: what goes back (items and their GST, less their share of any coupon). */
+  refundAmountPaise: number | null;
+  createdAt: string;
+  receivedAt: string | null;
+  items: ReturnItemView[];
+  refund: ReturnRefundView | null;
+}
+
+/** What the customer may still send back, and until when. */
+export interface ReturnableItems {
+  until: string;
+  items: {
+    orderItemId: string;
+    quantity: number;
+    /** Other sizes of the same item at the same price, for an exchange. */
+    sizes: { variantId: string; label: string; inStock: boolean }[];
+  }[];
+}
+
 export interface OrderDetail extends OrderSummary {
   subtotalPaise: number;
   discountPaise: number;
@@ -101,6 +153,9 @@ export interface OrderDetail extends OrderSummary {
   items: OrderLine[];
   history: { status: OrderStatus; at: string }[];
   shipments: OrderShipment[];
+  returns: ReturnView[];
+  /** Present while a return or exchange can be asked for. */
+  returnable: ReturnableItems | null;
   canCancel: boolean;
   /** Present while an online order is waiting to be paid. */
   payment: RazorpayCheckout | null;
@@ -113,6 +168,8 @@ export interface AdminOrderRow extends OrderSummary {
 
 export interface AdminRefund {
   id: string;
+  method: 'RAZORPAY' | 'MANUAL';
+  reference: string | null;
   amountPaise: number;
   status: 'PENDING' | 'PROCESSED' | 'FAILED';
   reason: string | null;
@@ -130,5 +187,20 @@ export interface AdminOrderDetail extends OrderDetail {
     shiprocket: boolean;
     /** The order can be sent now (confirmed or packing, and not already on its way). */
     canShip: boolean;
+    /** Shiprocket and the return address are set up, so return pickups can be booked. */
+    returnPickup: boolean;
   };
+}
+
+export interface AdminReturnRow {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  customerName: string;
+  type: ReturnType;
+  status: ReturnStatus;
+  reason: ReturnReason;
+  itemCount: number;
+  refundAmountPaise: number | null;
+  createdAt: string;
 }

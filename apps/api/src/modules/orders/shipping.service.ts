@@ -21,23 +21,26 @@ export const LIVE_SHIPMENT = { status: { not: 'CANCELLED' } } satisfies Prisma.S
 const CAN_SHIP: OrderStatus[] = ['CONFIRMED', 'PROCESSING'];
 
 /** Each shipment needs a new Shiprocket order id, even after a cancellation. */
-async function nextReference(orderId: string, orderNumber: string) {
+export async function nextReference(orderId: string, orderNumber: string) {
   const count = await prisma.shipment.count({ where: { orderId } });
   return `${orderNumber}-S${count + 1}`;
 }
 
-/** What each item really cost the customer per unit: GST in, its share of the coupon out. */
-export function paidPerUnit(
-  order: { discountPaise: number },
-  items: { lineSubtotalPaise: number; taxPaise: number; quantity: number }[],
-) {
+type PricedLine = { lineSubtotalPaise: number; taxPaise: number; quantity: number };
+
+/** What each whole line really cost the customer: GST in, its share of the coupon out. */
+export function paidPerLine(order: { discountPaise: number }, items: PricedLine[]) {
   const shares = shareDiscount(
     items.map((i) => i.lineSubtotalPaise),
     order.discountPaise,
   );
-  return items.map((i, n) =>
-    Math.round((i.lineSubtotalPaise - (shares[n] ?? 0) + i.taxPaise) / i.quantity),
-  );
+  return items.map((i, n) => i.lineSubtotalPaise - (shares[n] ?? 0) + i.taxPaise);
+}
+
+/** The same, per unit. */
+export function paidPerUnit(order: { discountPaise: number }, items: PricedLine[]) {
+  const lines = paidPerLine(order, items);
+  return items.map((i, n) => Math.round(lines[n]! / i.quantity));
 }
 
 export function customerParty(address: OrderAddress, email: string): shiprocket.Party {
@@ -193,12 +196,6 @@ function parseIst(date: string): Date | null {
   return Number.isNaN(at.getTime()) ? null : at;
 }
 
-/** Hook for return shipments (picked up / arrived). Set by the returns service. */
-let onReturnTracking: ((shipment: Shipment, step: OrderStatus | null) => Promise<void>) | null =
-  null;
-export const setReturnTrackingHandler = (handler: typeof onReturnTracking) =>
-  (onReturnTracking = handler);
-
 /** Saves a tracking update for a shipment and moves its order along. Safe to repeat. */
 export async function applyTracking(shipment: Shipment, update: TrackingUpdate) {
   for (const scan of update.scans) {
@@ -235,10 +232,17 @@ export async function applyTracking(shipment: Shipment, update: TrackingUpdate) 
   });
 
   if (shipment.type === 'RETURN') {
-    await onReturnTracking?.(shipment, step);
+    // Collected from the customer. The admin marks it received after checking the items.
+    if (step && shipment.returnRequestId) {
+      await prisma.returnRequest.updateMany({
+        where: { id: shipment.returnRequestId, status: 'APPROVED' },
+        data: { status: 'PICKED_UP' },
+      });
+    }
     return;
   }
-  if (!step) return;
+  // A replacement size, sent after an exchange: the order itself was delivered long ago.
+  if (!step || shipment.returnRequestId) return;
   const steps = await withOrderLock(shipment.orderId, (tx) =>
     advanceOrder(tx, shipment.orderId, step, { note: `Courier: ${update.currentStatus}` }),
   );

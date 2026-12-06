@@ -78,3 +78,36 @@ export const ADMIN_ORDER_STATUSES = [
   'CANCELLED',
 ] as const;
 export type AdminOrderStatus = (typeof ADMIN_ORDER_STATUSES)[number];
+
+export const RETURN_TYPES = ['REFUND', 'EXCHANGE'] as const;
+export type ReturnType = (typeof RETURN_TYPES)[number];
+
+export const RETURN_STATUSES = [
+  'REQUESTED', //  waiting for the shop to look at it
+  'APPROVED', //   pickup booked, or the customer sends it
+  'REJECTED',
+  'PICKED_UP', //  on its way back to the shop
+  'RECEIVED', //   checked by the shop; refund or replacement next
+  'REFUNDED',
+  'EXCHANGED', //  replacement size sent
+  'CANCELLED', //  withdrawn by the customer
+] as const;
+export type ReturnStatus = (typeof RETURN_STATUSES)[number];
+/** A request still being worked on. An order has at most one. */
+export const OPEN_RETURN_STATUSES: readonly ReturnStatus[] = [
+  'REQUESTED',
+  'APPROVED',
+  'PICKED_UP',
+  'RECEIVED',
+];
+
+/** Why a customer sends something back; the label is what they see. */
+export const RETURN_REASONS = {
+  SIZE: "Doesn't fit",
+  DAMAGED: 'Damaged or defective',
+  WRONG_ITEM: 'Wrong item sent',
+  NOT_AS_DESCRIBED: 'Not as described',
+  CHANGED_MIND: 'Changed my mind',
+  OTHER: 'Something else',
+} as const;
+export type ReturnReason = keyof typeof RETURN_REASONS;

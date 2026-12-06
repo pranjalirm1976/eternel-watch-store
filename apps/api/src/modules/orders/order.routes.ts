@@ -3,6 +3,13 @@ import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import {
   adminOrderQuerySchema,
+  adminReturnQuerySchema,
+  approveReturnSchema,
+  createReturnSchema,
+  manualRefundSchema,
+  receiveReturnSchema,
+  rejectReturnSchema,
+  type AdminReturnQuery,
   cancelOrderSchema,
   checkoutQuoteSchema,
   createShipmentSchema,
@@ -22,11 +29,14 @@ import { checkoutQuote, placeOrder } from './checkout.service';
 import * as orders from './order.service';
 import { verifyPayment } from './payment.service';
 import { retryRefund } from './refund.service';
+import * as returns from './returns.service';
 import { createShipment, refreshTracking } from './shipping.service';
 
 const one = z.object({ id: idSchema });
 const two = z.object({ id: idSchema, refundId: idSchema });
 const shipmentParams = z.object({ id: idSchema, shipmentId: idSchema });
+const returnParams = z.object({ id: idSchema, returnId: idSchema });
+const returnOf = (res: Response) => res.locals.params as z.infer<typeof returnParams>;
 const idOf = (res: Response) => (res.locals.params as z.infer<typeof one>).id;
 
 /** The customer's own checkout and orders. Mounted under /me. */
@@ -77,6 +87,39 @@ export function createMyOrderRouter() {
     },
   );
 
+  // Returns and size exchanges.
+  router.post(
+    '/orders/:id/returns',
+    limit,
+    validate({ params: one, body: createReturnSchema }),
+    async (req, res) => {
+      const userId = getAuth(req).user.id;
+      await returns.requestReturn(userId, idOf(res), req.body);
+      res.status(201).json({ data: await orders.getOrder(idOf(res), userId) });
+    },
+  );
+
+  router.post(
+    '/orders/:id/returns/:returnId/cancel',
+    limit,
+    validate({ params: returnParams }),
+    async (req, res) => {
+      const userId = getAuth(req).user.id;
+      const { id, returnId } = returnOf(res);
+      await returns.cancelMyReturn(userId, id, returnId);
+      res.json({ data: await orders.getOrder(id, userId) });
+    },
+  );
+
+  return router;
+}
+
+/** Returns across all orders, newest first. Mounted inside the admin router. */
+export function createAdminReturnRouter() {
+  const router = Router();
+  router.get('/', validate({ query: adminReturnQuerySchema }), async (_req, res) => {
+    res.json(await returns.listAdminReturns(res.locals.query as AdminReturnQuery));
+  });
   return router;
 }
 
@@ -117,6 +160,56 @@ export function createAdminOrderRouter() {
       const { id, shipmentId } = res.locals.params as z.infer<typeof shipmentParams>;
       await refreshTracking(id, shipmentId);
       res.json({ data: await orders.getAdminOrder(id) });
+    },
+  );
+
+  router.post(
+    '/:id/returns/:returnId/approve',
+    validate({ params: returnParams, body: approveReturnSchema }),
+    async (req, res) => {
+      const { id, returnId } = returnOf(res);
+      await returns.approveReturn(actorOf(req), id, returnId, req.body);
+      res.json({ data: await orders.getAdminOrder(id) });
+    },
+  );
+
+  router.post(
+    '/:id/returns/:returnId/reject',
+    validate({ params: returnParams, body: rejectReturnSchema }),
+    async (req, res) => {
+      const { id, returnId } = returnOf(res);
+      await returns.rejectReturn(actorOf(req), id, returnId, req.body.note);
+      res.json({ data: await orders.getAdminOrder(id) });
+    },
+  );
+
+  router.post(
+    '/:id/returns/:returnId/receive',
+    validate({ params: returnParams, body: receiveReturnSchema }),
+    async (req, res) => {
+      const { id, returnId } = returnOf(res);
+      await returns.receiveReturn(actorOf(req), id, returnId, req.body);
+      res.json({ data: await orders.getAdminOrder(id) });
+    },
+  );
+
+  router.post(
+    '/:id/returns/:returnId/refund-sent',
+    validate({ params: returnParams, body: manualRefundSchema }),
+    async (req, res) => {
+      const { id, returnId } = returnOf(res);
+      await returns.recordManualRefund(actorOf(req), id, returnId, req.body.reference);
+      res.json({ data: await orders.getAdminOrder(id) });
+    },
+  );
+
+  router.post(
+    '/:id/returns/:returnId/ship',
+    validate({ params: returnParams, body: createShipmentSchema }),
+    async (req, res) => {
+      const { id, returnId } = returnOf(res);
+      await returns.shipExchange(actorOf(req), id, returnId, req.body);
+      res.status(201).json({ data: await orders.getAdminOrder(id) });
     },
   );
 
