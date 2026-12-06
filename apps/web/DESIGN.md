@@ -162,10 +162,15 @@ Calm and physical. Nothing bounces, glows or flashes.
 - **Rack** (SVG): black metal frame on the right half, drawn in perspective: the back upright is
   short and to the left, the front upright tall and to the right, joined by the top rail and a floor
   base. A gold neon edge light (`#C9A568`, a sharp line plus a blurred copy) traces the frame and
-  base, and a gold arch glows behind the front garment.
-- **Garments:** up to 9 products of the current category, each a separate transparent photo from the
-  API on a light wooden hanger (SVG), packed close along the rail. The front one is biggest; each one
-  further back is smaller and darker (scale 1 → 0.5, brightness 1 → 0.45).
+  base, and a gold arch glows behind the front garment. The top rail is one thin brushed-metal bar
+  with a gold edge light, running upright to upright; each hanger hook curls over it (the hook
+  rises in front of the bar and its tip disappears behind it). A dark, softly lit panel stands
+  behind the rack so dark garments still read.
+- **Garments:** 3 or 4 products of the current category (at most 4), each a separate transparent
+  photo from the API on a light wooden hanger (SVG), packed along the rail with a slight overlap.
+  Real photos go first; labelled placeholder drawings only fill the rest. Sorted by depth: the
+  front one (right) is smallest, each one further back bigger and baggier and slightly darker
+  (width 0.76 → 1, brightness 1 → 0.75). Every garment is shown whole, hook included.
 - **Text (left):** "Premium" / "Streetwear." in Cormorant Garamond 500, `clamp(48px, 6.6vw, 96px)`,
   line-height 1, champagne. "Redefined for the bold." in Geist, 18px, warm white. Gold "Shop the
   Collection →" button, 4px corners, dark text, to `/products`.
@@ -291,7 +296,7 @@ The goal: it should look like a real garment turning on a rail, not a card flip.
   3. **Settle:** it overshoots by 3° and swings back once to 0° (about 380ms for 2 and 3). No
      bounce.
 - **Light:** the garment darkens slightly as it turns edge-on (brightness 1 → 0.82 → 1). No glow.
-- **Neighbours** move a few pixels apart while one is turned to face you.
+- **Neighbours** stay still; the turned garment only comes to the front layer.
 - **Mouse out** turns it back to side-on the same way. If the mouse leaves mid-turn, it reverses
   smoothly from where it is.
 - **No side photo:** it hangs facing you, and hover gives a gentle sway (±1.5° around the hook),

@@ -4,36 +4,56 @@ import { motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import type { ProductCard } from '@shop/shared';
+import { RAIL_RISE, RAIL_THICKNESS } from './Showroom';
 import { useHangerTurn } from './turn';
 
 export interface Placement {
-  /** Hook position in the showroom's 600 × 500 drawing. */
+  /** Where the hook sits on the rail, in the showroom's 600 × 500 drawing. */
   x: number;
   y: number;
-  /** 1 for the front garment, smaller further back. */
-  scale: number;
+  /** Garment width in drawing units (the photo canvas is 4:5). */
+  width: number;
   /** 1 for the front garment, darker further back. */
   light: number;
   /** Order on the rail: 0 is the front. */
   index: number;
 }
 
-/** Front garment width in drawing units; the photo canvas is 4:5. */
-const FRONT_WIDTH = 300;
+// The hook, in its own 40 × 44 box. The rail runs through the middle of the curl at HOOK_BAR.
+const HOOK_W = 24; // drawing units
+const HOOK_UNIT = HOOK_W / 40; // drawing units per hook-box unit
+const HOOK_BAR = { x: 20, y: 14 };
+const HOOK_R = 8;
+/**
+ * The hook rises in front of the rail, curls over the top and ends where its tip meets the top
+ * edge of the bar: from there on the bar hides it, so it reads as hooked over the rail.
+ */
+const HOOK_PATH = (() => {
+  const halfBar = RAIL_THICKNESS / 2 / HOOK_UNIT;
+  // Find the angle (from the top of the curl) where the curl meets the bar's top edge.
+  let a = 0;
+  while (a < Math.PI / 2) {
+    const x = HOOK_R * Math.sin(a);
+    if (HOOK_R * Math.cos(a) <= RAIL_RISE * x + halfBar) break;
+    a += 0.01;
+  }
+  const { x: cx, y: cy } = HOOK_BAR;
+  const end = { x: cx + HOOK_R * Math.sin(a), y: cy - HOOK_R * Math.cos(a) };
+  return [
+    `M${cx} 44V${cy + 12}`,
+    `C${cx} ${cy + 6} ${cx - HOOK_R} ${cy + 5} ${cx - HOOK_R} ${cy}`,
+    `A${HOOK_R} ${HOOK_R} 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`,
+  ].join('');
+})();
 
 export function HangingGarment({
   product,
   place,
-  shift,
   enterDelay,
-  onActive,
 }: {
   product: ProductCard;
   place: Placement;
-  /** Pixels to move aside while a neighbour is turned to the front. */
-  shift: number;
   enterDelay: number;
-  onActive: (active: boolean) => void;
 }) {
   const reduced = useReducedMotion() ?? false;
   const front = product.imageUrl!;
@@ -52,23 +72,18 @@ export function HangingGarment({
     const away = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) {
         void turnTo(rest);
-        onActive(false);
       }
     };
     document.addEventListener('pointerdown', away);
     return () => document.removeEventListener('pointerdown', away);
-  }, [turned, rest, turnTo, onActive]);
+  }, [turned, rest, turnTo]);
 
-  const turnToFront = () => {
-    void turnTo('front');
-    onActive(true);
-  };
-  const turnBack = () => {
-    void turnTo(rest);
-    onActive(false);
-  };
+  const turnToFront = () => void turnTo('front');
+  const turnBack = () => void turnTo(rest);
 
-  const width = (FRONT_WIDTH * place.scale) / 6; // % of the 600-wide drawing
+  const width = place.width / 6; // % of the 600-wide drawing
+  // The box starts above the rail, so that the rail passes through the hook's curl.
+  const top = (place.y - HOOK_BAR.y * HOOK_UNIT) / 5; // % of the 500-high drawing
   const idle = {
     '--sway-time': `${5 + ((place.index * 7) % 5) * 0.45}s`,
     '--sway-delay': `${-((place.index * 1.3) % 4)}s`,
@@ -79,17 +94,16 @@ export function HangingGarment({
       className="absolute"
       style={{
         left: `${place.x / 6}%`,
-        top: `${place.y / 5}%`,
+        top: `${top}%`,
         width: `${width}%`,
         marginLeft: `-${width / 2}%`,
-        zIndex: 100 - place.index,
+        // A turned garment comes forward; the others stay where they are.
+        zIndex: turned ? 200 : 100 - place.index,
         transformOrigin: '50% 0',
       }}
       initial={reduced ? { opacity: 0 } : { opacity: 0, x: '55%', y: '-18%', rotate: 0 }}
       animate={
-        reduced
-          ? { opacity: 1, x: shift }
-          : { opacity: 1, x: shift, y: 0, rotate: [5, -2.2, 0.9, 0] }
+        reduced ? { opacity: 1, x: 0 } : { opacity: 1, x: 0, y: 0, rotate: [5, -2.2, 0.9, 0] }
       }
       exit={reduced ? { opacity: 0 } : { opacity: 0, x: '-45%', y: '14%' }}
       transition={{
@@ -120,7 +134,7 @@ export function HangingGarment({
               }
             }}
           >
-            <Hook />
+            <Hook width={(HOOK_W / place.width) * 100} />
             <div style={{ perspective: '900px' }} className="-mt-[1%]">
               <motion.div
                 className="relative"
@@ -187,15 +201,20 @@ function Photo({
   );
 }
 
-/** The metal hook: it never turns. */
-function Hook() {
+/** The metal hook over the rail: it never turns. `width` is in % of the garment's width. */
+function Hook({ width }: { width: number }) {
   return (
-    <svg viewBox="0 0 40 26" className="mx-auto block w-[15%]" aria-hidden="true">
+    <svg
+      viewBox="0 0 40 44"
+      className="relative z-20 mx-auto block overflow-visible"
+      style={{ width: `${width}%` }}
+      aria-hidden="true"
+    >
       <path
-        d="M20 26V15c0-3 0-5-3-7.5-2.5-2-2.2-6 .8-7 3-1 5.6 1 5.4 3.6"
+        d={HOOK_PATH}
         fill="none"
         stroke="url(#hook-metal)"
-        strokeWidth="2"
+        strokeWidth="2.6"
         strokeLinecap="round"
       />
       <defs>

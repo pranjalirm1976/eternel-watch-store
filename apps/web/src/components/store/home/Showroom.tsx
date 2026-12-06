@@ -4,6 +4,10 @@ import type { CSSProperties } from 'react';
 
 /** The rack's top rail in the 600 × 500 drawing: back (left) to front (right). */
 export const RAIL = { back: { x: 95, y: 150 }, front: { x: 440, y: 25 } };
+/** The rail bar's thickness in drawing units; the hooks curl over it. */
+export const RAIL_THICKNESS = 5;
+/** The rail's slope: how far it rises per unit to the right (it climbs towards the front). */
+export const RAIL_RISE = (RAIL.back.y - RAIL.front.y) / (RAIL.front.x - RAIL.back.x);
 
 const GOLD = '#C9A568';
 const GOLD_LIGHT = '#F0D9A8';
@@ -66,9 +70,8 @@ export function Room() {
 }
 
 /** The light strip, the rack and the gold glow, in the 600 × 500 drawing. */
-export function Rack({ glow = true }: { glow?: boolean }) {
+export function Rack({ glow = true, panel = true }: { glow?: boolean; panel?: boolean }) {
   const frame = [
-    `M${RAIL.back.x} ${RAIL.back.y} L${RAIL.front.x} ${RAIL.front.y}`, // top rail
     `M${RAIL.back.x} ${RAIL.back.y} L95 420`, // back upright
     `M${RAIL.front.x} ${RAIL.front.y} L440 458`, // front upright
     'M95 420 L440 458', // base rail
@@ -77,6 +80,7 @@ export function Rack({ glow = true }: { glow?: boolean }) {
   ];
   const lit = ['M440 25 L440 458', 'M95 420 L440 458', 'M398 467 L492 447', 'M62 430 L132 410'];
   const arch = 'M452 120 C520 140 548 220 548 300 L548 452';
+  const rail = `M${RAIL.back.x} ${RAIL.back.y} L${RAIL.front.x} ${RAIL.front.y}`;
   return (
     <svg
       viewBox="0 0 600 500"
@@ -96,7 +100,37 @@ export function Rack({ glow = true }: { glow?: boolean }) {
           <stop offset="0.85" stopColor="#e8d8b8" stopOpacity="0.4" />
           <stop offset="1" stopColor="#e8d8b8" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id="rack-panel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a1816" />
+          <stop offset="1" stopColor="#0b0b0b" />
+        </linearGradient>
+        <radialGradient id="rack-panel-light" cx="0.5" cy="0.38" r="0.6">
+          <stop offset="0" stopColor="#e8d8b8" stopOpacity="0.1" />
+          <stop offset="1" stopColor="#e8d8b8" stopOpacity="0" />
+        </radialGradient>
+        {/* Brushed metal across the bar's thickness. */}
+        <linearGradient id="rail-metal" x1="0" y1="0" x2="0.12" y2="1">
+          <stop offset="0" stopColor="#9a958c" />
+          <stop offset="0.45" stopColor="#4a4846" />
+          <stop offset="1" stopColor="#1a1a1a" />
+        </linearGradient>
       </defs>
+
+      {/* A dark panel behind the rack, softly lit in the middle, so the garments stand out. */}
+      {panel && (
+        <g>
+          <rect
+            x="56"
+            y="0"
+            width="508"
+            height="436"
+            rx="14"
+            fill="url(#rack-panel)"
+            stroke="rgb(245 241 233 / 0.07)"
+          />
+          <rect x="56" y="0" width="508" height="436" rx="14" fill="url(#rack-panel-light)" />
+        </g>
+      )}
 
       {/* The faint vertical light strip behind the rack. */}
       <rect
@@ -171,6 +205,35 @@ export function Rack({ glow = true }: { glow?: boolean }) {
             />
           </g>
         ))}
+
+      {/* The top rail: one thin metal bar, edged in gold light, upright to upright. */}
+      {glow && (
+        <path
+          d={rail}
+          stroke={GOLD}
+          strokeWidth="10"
+          opacity="0.5"
+          filter="url(#rack-glow)"
+          fill="none"
+        />
+      )}
+      <path
+        d={rail}
+        stroke="url(#rail-metal)"
+        strokeWidth={RAIL_THICKNESS}
+        strokeLinecap="round"
+        fill="none"
+      />
+      {glow && (
+        <path
+          d={rail}
+          stroke={GOLD_LIGHT}
+          strokeWidth="1.2"
+          opacity="0.95"
+          fill="none"
+          transform={`translate(0 ${-RAIL_THICKNESS / 2})`}
+        />
+      )}
     </svg>
   );
 }
@@ -191,7 +254,7 @@ export function RackReflection() {
         WebkitMaskImage: 'linear-gradient(0deg, black 0%, black 18%, transparent 42%)',
       }}
     >
-      <Rack />
+      <Rack panel={false} />
     </div>
   );
 }

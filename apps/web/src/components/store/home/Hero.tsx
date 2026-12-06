@@ -10,26 +10,47 @@ import { ArrowRightIcon } from '../icons';
 import { HangingGarment, type Placement } from './HangingGarment';
 import { Rack, RackReflection, RAIL, Room } from './Showroom';
 
-const MAX_ON_RAIL = 9;
+/** A packed but readable rail: 3 or 4 garments. */
+const MAX_ON_RAIL = 4;
 const LIGHT_IN_S = 0.6;
 const STEP_S = 0.08;
 const calm = [0.2, 0.8, 0.2, 1] as const;
 
+const isDrawing = (url: string) => /\.svg(\?|$)/i.test(url);
+
 const noSubscribe = () => () => {};
 const isTouchScreen = () => window.matchMedia('(pointer: coarse)').matches;
 
-/** Spreads n garments along the rail: front biggest, packed tighter towards the back. */
+/** The biggest (back) garment's width, in drawing units. */
+const BACK_WIDTH = 196;
+/** The smallest (front) garment, as a share of the biggest. */
+const FRONT_SHARE = 0.76;
+/** Hook-to-hook distance, as a share of the garments' width. Garments hang side-on (narrow), so this packs them with a slight overlap. */
+const SPACING = 0.36;
+
+/**
+ * Hangs n garments along the rail, packed: the front one (index 0, on the right) smallest, each
+ * one further back bigger and baggier, and slightly darker. The group is centred on the rail.
+ */
 function placements(n: number): Placement[] {
-  return Array.from({ length: n }, (_, index) => {
-    // A short rail stays packed near the front instead of spreading out.
-    const span = Math.min(0.84, (n - 1) * 0.12);
-    const t = n === 1 ? 0.9 : 0.93 - span * Math.pow(index / (n - 1), 0.85);
+  const widths = Array.from({ length: n }, (_, i) => {
+    const depth = n === 1 ? 0 : i / (n - 1); // 0 front … 1 back
+    return BACK_WIDTH * (FRONT_SHARE + (1 - FRONT_SHARE) * depth);
+  });
+  const gaps = widths.slice(1).map((w, i) => ((w + widths[i]!) / 2) * SPACING);
+  const span = gaps.reduce((a, b) => a + b, 0);
+  const middle = (RAIL.back.x + RAIL.front.x) / 2 + 20;
+  let x = middle + span / 2;
+  return widths.map((width, index) => {
+    if (index > 0) x -= gaps[index - 1]!;
+    const t = (x - RAIL.back.x) / (RAIL.front.x - RAIL.back.x);
+    const depth = n === 1 ? 0 : index / (n - 1);
     return {
       index,
-      x: RAIL.back.x + (RAIL.front.x - RAIL.back.x) * t,
+      x,
       y: RAIL.back.y + (RAIL.front.y - RAIL.back.y) * t,
-      scale: 0.5 + 0.5 * t,
-      light: 0.45 + 0.55 * t,
+      width,
+      light: 1 - 0.25 * depth,
     };
   });
 }
@@ -37,14 +58,18 @@ function placements(n: number): Placement[] {
 export function Hero({ slides }: { slides: HomeSlide[] }) {
   const reduced = useReducedMotion() ?? false;
   const [index, setIndex] = useState(0);
-  const [active, setActive] = useState<number | null>(null);
   const [firstShow, setFirstShow] = useState(true);
   const touch = useSyncExternalStore(noSubscribe, isTouchScreen, () => false);
   const dragged = useRef(false);
   const total = slides.length;
   const slide = slides[index];
   const products = useMemo(
-    () => (slide?.products ?? []).filter((p) => p.imageUrl).slice(0, MAX_ON_RAIL),
+    () =>
+      (slide?.products ?? [])
+        .filter((p) => p.imageUrl)
+        // Real photos first; labelled placeholder drawings (.svg) only fill the rest of the rail.
+        .sort((a, b) => Number(isDrawing(a.imageUrl!)) - Number(isDrawing(b.imageUrl!)))
+        .slice(0, MAX_ON_RAIL),
     [slide],
   );
   const places = useMemo(() => placements(products.length), [products.length]);
@@ -52,7 +77,6 @@ export function Hero({ slides }: { slides: HomeSlide[] }) {
   const go = (step: number) => {
     if (total < 2) return;
     setFirstShow(false);
-    setActive(null);
     setIndex((i) => (i + step + total) % total);
   };
 
@@ -128,10 +152,6 @@ export function Hero({ slides }: { slides: HomeSlide[] }) {
                   product={p}
                   place={places[i]!}
                   enterDelay={garmentDelay(i)}
-                  shift={
-                    active === null || active === i ? 0 : (i > active ? -10 : 10) * places[i]!.scale
-                  }
-                  onActive={(on) => setActive((a) => (on ? i : a === i ? null : a))}
                 />
               ))}
             </motion.div>
