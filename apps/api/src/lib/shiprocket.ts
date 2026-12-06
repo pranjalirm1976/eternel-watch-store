@@ -72,7 +72,9 @@ async function login(): Promise<string> {
   });
   if (!res.ok) {
     logger.warn({ status: res.status }, 'Shiprocket login refused');
-    throw failed('Shiprocket refused the API login. Check SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD.');
+    throw failed(
+      'Shiprocket refused the API login. Check SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD.',
+    );
   }
   const body = (await res.json()) as { token?: unknown };
   if (typeof body.token !== 'string' || !body.token) {

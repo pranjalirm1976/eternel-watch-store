@@ -59,7 +59,7 @@ deletes their photos, and sets `SEED_HOODIES=false`.
 ## Project status
 
 Phases: 1 Foundation ✅ · 2 Auth and accounts ✅ · 3 Catalog and admin CRUD ✅ · 4 Search, reviews,
-wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders ✅ · 7 Shipping and returns · 8 Admin
+wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders ✅ · 7 Shipping and returns ✅ · 8 Admin
 operations and analytics · 9 Hardening and launch.
 
 Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
@@ -103,6 +103,25 @@ products have colour and size variants, API on Render. Each phase starts only af
   so an order that was in fact paid is confirmed instead.
 - Cancelling a paid order refunds it. A refund that fails can be retried in Admin → **Orders**.
 - Customers can cancel until packing starts; admins until the order is shipped.
+
+## Shipping and returns
+
+- Admin → order → **Send the order**: book the courier through Shiprocket (label and tracking
+  arrive by themselves), or type the courier and tracking number by hand. Without the
+  `SHIPROCKET_*` settings only the hand-typed way is offered.
+- Shiprocket webhook (once the API has a public address): Settings → API → Webhooks, URL
+  `https://<your-api>/api/v1/webhooks/courier` and the token in `SHIPROCKET_WEBHOOK_TOKEN`.
+- Cash on Delivery bookings ask the courier to collect the order total. Check the first real
+  COD shipment in the Shiprocket panel shows the right amount to collect.
+- Customers can ask for a refund or another size within 7 days of delivery, from their order
+  page; one request per order at a time. Requests are listed in Admin → **Returns**.
+- A refund gives back the items and their GST, less their share of any coupon. Shipping and the
+  Cash on Delivery fee are kept. Online payments are refunded through Razorpay when the items
+  arrive; for Cash on Delivery the admin sends a bank or UPI transfer and records its reference.
+- A size exchange is the same item and colour at the same price. The new size is held from
+  stock as soon as it is asked for, and sent once the old one is back.
+- Return pickups through Shiprocket need the `RETURN_*` address settings; otherwise the admin
+  arranges the courier, or the customer sends the parcel.
 
 ## Money, tax and data rules
 

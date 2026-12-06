@@ -48,6 +48,7 @@ export const toSummary = (
 export const toShipment = (s: FullOrder['shipments'][number]): OrderShipment => ({
   id: s.id,
   type: s.type,
+  forExchange: s.type === 'FORWARD' && s.returnRequestId !== null,
   courierName: s.courierName,
   awbCode: s.awbCode,
   trackingUrl: s.trackingUrl,

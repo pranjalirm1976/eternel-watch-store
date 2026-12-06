@@ -185,7 +185,25 @@ export async function setOrderStatus(
       throw AppError.conflict(`An order that is ${order.status} cannot become ${status}`);
     }
     await audit(actor, 'order.status', id, { status, note }, tx);
-    return advanceOrder(tx, id, status, { actorId: actor.id, note });
+    const steps = await advanceOrder(tx, id, status, { actorId: actor.id, note });
+    // A parcel sent by hand gets no courier updates: it follows the admin's steps.
+    if (status === 'OUT_FOR_DELIVERY' || status === 'DELIVERED') {
+      await tx.shipment.updateMany({
+        where: {
+          orderId: id,
+          type: 'FORWARD',
+          returnRequestId: null,
+          shiprocketShipmentId: null,
+          deliveredAt: null,
+          status: { not: 'CANCELLED' },
+        },
+        data:
+          status === 'DELIVERED'
+            ? { status: 'Delivered', deliveredAt: new Date() }
+            : { status: 'Out for delivery' },
+      });
+    }
+    return steps;
   });
   await notifySteps(id, steps);
   return getAdminOrder(id);

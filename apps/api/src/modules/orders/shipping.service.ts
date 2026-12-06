@@ -121,7 +121,7 @@ export async function createShipment(actor: Actor, orderId: string, input: Creat
       courierName: input.courierName,
       awbCode: input.awbCode,
       trackingUrl: input.trackingUrl,
-      status: 'SHIPPED',
+      status: 'Shipped',
       shippedAt: new Date(),
     };
     to = 'SHIPPED';

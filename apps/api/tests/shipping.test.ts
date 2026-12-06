@@ -19,7 +19,10 @@ const sr = {
   tracking: { current_status: 'In Transit', activities: [] as object[] },
 };
 
-function fakeFetch(url: string, init: { method: string; body?: string; headers?: Record<string, string> }) {
+function fakeFetch(
+  url: string,
+  init: { method: string; body?: string; headers?: Record<string, string> },
+) {
   if (!url.startsWith(SR)) return Promise.resolve(new Response('{}', { status: 404 }));
   if (sr.down) return Promise.reject(new Error('offline'));
   const path = url.slice(SR.length);
@@ -96,7 +99,9 @@ const address = {
 
 /** A confirmed Cash on Delivery order for 2 shirts at ₹500 each (5% GST). */
 async function codOrder(email = 'asha@example.com') {
-  const category = await prisma.category.create({ data: { name: 'Shirts', slug: `shirts-${randomUUID()}` } });
+  const category = await prisma.category.create({
+    data: { name: 'Shirts', slug: `shirts-${randomUUID()}` },
+  });
   const product = await prisma.product.create({
     data: {
       title: 'Linen shirt',
@@ -105,7 +110,9 @@ async function codOrder(email = 'asha@example.com') {
       status: 'ACTIVE',
       gstRate: 5,
       categoryId: category.id,
-      variants: { create: { sku: `LIN-${randomUUID().slice(0, 8)}`, pricePaise: 50_000, stock: 5 } },
+      variants: {
+        create: { sku: `LIN-${randomUUID().slice(0, 8)}`, pricePaise: 50_000, stock: 5 },
+      },
     },
     include: { variants: true },
   });
@@ -150,7 +157,11 @@ describe('sending an order by hand', () => {
     const { customer, order } = await codOrder();
     const boss = await admin();
     await boss
-      .post(`/admin/orders/${order.id}/shipments`, { mode: 'MANUAL', courierName: 'Delhivery', awbCode: 'bad code!' })
+      .post(`/admin/orders/${order.id}/shipments`, {
+        mode: 'MANUAL',
+        courierName: 'Delhivery',
+        awbCode: 'bad code!',
+      })
       .expect(400);
     const res = await boss
       .post(`/admin/orders/${order.id}/shipments`, {
@@ -164,7 +175,11 @@ describe('sending an order by hand', () => {
     expect(sr.calls).toHaveLength(0);
 
     const seen = (await customer.get(`/me/orders/${order.id}`).expect(200)).body.data;
-    expect(seen.history.map((h: { status: string }) => h.status)).toEqual(['CONFIRMED', 'PROCESSING', 'SHIPPED']);
+    expect(seen.history.map((h: { status: string }) => h.status)).toEqual([
+      'CONFIRMED',
+      'PROCESSING',
+      'SHIPPED',
+    ]);
     expect(seen.shipments).toEqual([
       expect.objectContaining({
         type: 'FORWARD',
@@ -179,8 +194,19 @@ describe('sending an order by hand', () => {
     expect(mail.text).toContain('DLV-123456');
 
     await boss
-      .post(`/admin/orders/${order.id}/shipments`, { mode: 'MANUAL', courierName: 'Delhivery', awbCode: 'DLV-999999' })
+      .post(`/admin/orders/${order.id}/shipments`, {
+        mode: 'MANUAL',
+        courierName: 'Delhivery',
+        awbCode: 'DLV-999999',
+      })
       .expect(409);
+
+    // No courier updates for a parcel sent by hand: it follows the admin's steps.
+    const done = await boss
+      .patch(`/admin/orders/${order.id}/status`, { status: 'DELIVERED' })
+      .expect(200);
+    expect(done.body.data.shipments[0]).toMatchObject({ status: 'Delivered' });
+    expect(done.body.data.shipments[0].deliveredAt).not.toBeNull();
   });
 });
 
@@ -188,7 +214,9 @@ describe('Shiprocket', () => {
   it('books the courier with the exact amount to collect, then ships on pickup', async () => {
     const { order } = await codOrder();
     const boss = await admin();
-    const res = await boss.post(`/admin/orders/${order.id}/shipments`, { mode: 'SHIPROCKET' }).expect(201);
+    const res = await boss
+      .post(`/admin/orders/${order.id}/shipments`, { mode: 'SHIPROCKET' })
+      .expect(201);
     expect(res.body.data.status).toBe('PROCESSING');
     expect(res.body.data.shipments[0]).toMatchObject({
       awbCode: 'AWB101',
@@ -215,7 +243,8 @@ describe('Shiprocket', () => {
       expect.objectContaining({ units: 2, selling_price: 525, tax: 5 }),
     ]);
     const items = 2 * 525;
-    const charges = Number(booking.body!.shipping_charges) + Number(booking.body!.transaction_charges);
+    const charges =
+      Number(booking.body!.shipping_charges) + Number(booking.body!.transaction_charges);
     expect(items + charges).toBeCloseTo(total, 2);
 
     // The courier picks it up: Shiprocket tells us, the order ships and the customer hears.
@@ -224,7 +253,12 @@ describe('Shiprocket', () => {
       awb: 'AWB101',
       current_status: 'PICKED UP',
       scans: [
-        { date: '2026-12-06 10:00:00', activity: 'Picked up', location: 'Bengaluru', 'sr-status-label': 'PICKED UP' },
+        {
+          date: '2026-12-06 10:00:00',
+          activity: 'Picked up',
+          location: 'Bengaluru',
+          'sr-status-label': 'PICKED UP',
+        },
       ],
     };
     await courierUpdate(update).expect(200);
@@ -255,17 +289,26 @@ describe('Shiprocket', () => {
     // Late or unknown updates change nothing and are still accepted.
     await courierUpdate({ awb: 'AWB101', current_status: 'IN TRANSIT' }).expect(200);
     await courierUpdate({ awb: 'NOPE', current_status: 'DELIVERED' }).expect(200);
-    expect((await boss.get(`/admin/orders/${order.id}`).expect(200)).body.data.status).toBe('DELIVERED');
+    expect((await boss.get(`/admin/orders/${order.id}`).expect(200)).body.data.status).toBe(
+      'DELIVERED',
+    );
   });
 
   it('refreshes tracking on request, logging in again when the token has expired', async () => {
     const { order } = await codOrder();
     const boss = await admin();
-    const sent = (await boss.post(`/admin/orders/${order.id}/shipments`, { mode: 'SHIPROCKET' }).expect(201)).body.data;
+    const sent = (
+      await boss.post(`/admin/orders/${order.id}/shipments`, { mode: 'SHIPROCKET' }).expect(201)
+    ).body.data;
     sr.tracking = {
       current_status: 'OUT FOR DELIVERY',
       activities: [
-        { date: '2026-12-07 08:57:00', activity: 'Out for Delivery', location: 'Bengaluru Hub', 'sr-status-label': 'OUT FOR DELIVERY' },
+        {
+          date: '2026-12-07 08:57:00',
+          activity: 'Out for Delivery',
+          location: 'Bengaluru Hub',
+          'sr-status-label': 'OUT FOR DELIVERY',
+        },
       ],
     };
     sr.expireNextCall = true;
@@ -279,7 +322,9 @@ describe('Shiprocket', () => {
     });
     expect(sr.logins).toBe(2);
     expect(subjects().some((s) => s.includes('out for delivery'))).toBe(true);
-    expect(testOutbox.find((m) => m.subject.includes('out for delivery'))!.text).toContain('Cash on Delivery');
+    expect(testOutbox.find((m) => m.subject.includes('out for delivery'))!.text).toContain(
+      'Cash on Delivery',
+    );
   });
 
   it('calls off the courier when a packed order is cancelled, and refuses if it cannot', async () => {
@@ -289,14 +334,23 @@ describe('Shiprocket', () => {
 
     sr.down = true;
     await boss.patch(`/admin/orders/${order.id}/status`, { status: 'CANCELLED' }).expect(502);
-    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('PROCESSING');
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'PROCESSING',
+    );
 
     sr.down = false;
-    const res = await boss.patch(`/admin/orders/${order.id}/status`, { status: 'CANCELLED' }).expect(200);
+    const res = await boss
+      .patch(`/admin/orders/${order.id}/status`, { status: 'CANCELLED' })
+      .expect(200);
     expect(res.body.data.status).toBe('CANCELLED');
-    expect(sr.calls.at(-1)).toMatchObject({ path: '/orders/cancel/shipment/awbs', body: { awbs: ['AWB101'] } });
+    expect(sr.calls.at(-1)).toMatchObject({
+      path: '/orders/cancel/shipment/awbs',
+      body: { awbs: ['AWB101'] },
+    });
     expect(res.body.data.shipments[0].status).toBe('CANCELLED');
-    expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).stock).toBe(5);
+    expect(
+      (await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).stock,
+    ).toBe(5);
     expect(res.body.data.shipping.canShip).toBe(false);
   });
 
@@ -304,10 +358,14 @@ describe('Shiprocket', () => {
     const { order } = await codOrder();
     const boss = await admin();
     sr.down = true;
-    const res = await boss.post(`/admin/orders/${order.id}/shipments`, { mode: 'SHIPROCKET' }).expect(502);
+    const res = await boss
+      .post(`/admin/orders/${order.id}/shipments`, { mode: 'SHIPROCKET' })
+      .expect(502);
     expect(res.body.error.message).toMatch(/shipping service/);
     expect(await prisma.shipment.count()).toBe(0);
-    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('CONFIRMED');
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(
+      'CONFIRMED',
+    );
   });
 });
 

@@ -7,6 +7,8 @@ import type { OrderDetail } from '@shop/shared';
 import { useLoad } from '@/components/admin/use-load';
 import { useCart } from '@/components/cart/CartProvider';
 import { OrderBody } from '@/components/orders/OrderParts';
+import { ReturnForm, ReturnList } from '@/components/orders/Returns';
+import { Shipments } from '@/components/orders/Shipments';
 import { payForOrder } from '@/components/orders/payment';
 import { Alert, Button, Page } from '@/components/ui/form';
 import { api } from '@/lib/api-client';
@@ -53,6 +55,41 @@ export default function OrderPage() {
             </p>
           )}
           <OrderBody order={data} />
+          <Shipments shipments={data.shipments} />
+          <ReturnList
+            returns={data.returns}
+            actions={(r) =>
+              r.status === 'REQUESTED' && (
+                <div>
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => {
+                      if (!window.confirm('Withdraw this request?')) return;
+                      void run(() =>
+                        api(`/me/orders/${id}/returns/${r.id}/cancel`, {
+                          method: 'POST',
+                          body: {},
+                        }),
+                      );
+                    }}
+                  >
+                    Withdraw request
+                  </Button>
+                </div>
+              )
+            }
+          />
+          {data.returnable && (
+            <ReturnForm
+              key={data.returns.length}
+              order={data}
+              busy={busy}
+              onSubmit={(body) =>
+                void run(() => api(`/me/orders/${id}/returns`, { method: 'POST', body }))
+              }
+            />
+          )}
           <div className="flex gap-3">
             {data.payment && (
               <Button disabled={busy} onClick={() => void run(() => payForOrder(data))}>

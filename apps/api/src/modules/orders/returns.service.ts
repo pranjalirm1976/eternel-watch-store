@@ -173,10 +173,17 @@ export async function requestReturn(userId: string, orderId: string, input: Crea
       const item = order.items[index];
       if (!item) throw AppError.badRequest('That item is not part of this order');
       if (pick.quantity > item.quantity - (taken.get(item.id) ?? 0)) {
-        throw AppError.conflict(`You can send back at most ${item.quantity - (taken.get(item.id) ?? 0)} of ${item.productTitle}`);
+        throw AppError.conflict(
+          `You can send back at most ${item.quantity - (taken.get(item.id) ?? 0)} of ${item.productTitle}`,
+        );
       }
       if (input.type === 'REFUND') {
-        refundAmountPaise += refundForUnits(lines[index]!, item.quantity, refunded.get(item.id) ?? 0, pick.quantity);
+        refundAmountPaise += refundForUnits(
+          lines[index]!,
+          item.quantity,
+          refunded.get(item.id) ?? 0,
+          pick.quantity,
+        );
       } else {
         if (!exchangeOptions.get(item.id)?.has(pick.exchangeVariantId!)) {
           throw AppError.badRequest(`That size can't be swapped for ${item.productTitle}`);
@@ -186,7 +193,8 @@ export async function requestReturn(userId: string, orderId: string, input: Crea
           where: { id: pick.exchangeVariantId!, stock: { gte: pick.quantity } },
           data: { stock: { decrement: pick.quantity } },
         });
-        if (!count) throw AppError.conflict(`The size you chose for ${item.productTitle} is out of stock`);
+        if (!count)
+          throw AppError.conflict(`The size you chose for ${item.productTitle} is out of stock`);
         await tx.inventoryMovement.create({
           data: {
             variantId: pick.exchangeVariantId!,
@@ -270,7 +278,10 @@ async function loadRequest(orderId: string, returnId: string) {
   const request = await prisma.returnRequest.findFirst({
     where: { id: returnId, orderId },
     include: {
-      items: { orderBy: { id: 'asc' }, include: { orderItem: true, exchangeVariant: { include: { color: true } } } },
+      items: {
+        orderBy: { id: 'asc' },
+        include: { orderItem: true, exchangeVariant: { include: { color: true } } },
+      },
       order: { include: { items: { orderBy: { id: 'asc' } }, user: true } },
       refunds: true,
       shipments: true,
@@ -335,7 +346,13 @@ export async function approveReturn(
       customerParty(address, request.order.user.email),
       warehouse,
     );
-    shipment = { orderId, returnRequestId: returnId, type: 'RETURN', ...booked, status: 'PICKUP SCHEDULED' };
+    shipment = {
+      orderId,
+      returnRequestId: returnId,
+      type: 'RETURN',
+      ...booked,
+      status: 'PICKUP SCHEDULED',
+    };
   } else if (input.pickup === 'MANUAL') {
     shipment = {
       orderId,
@@ -350,8 +367,16 @@ export async function approveReturn(
 
   try {
     await withOrderLock(orderId, async (tx) => {
-      await expectStatus(tx, returnId, ['REQUESTED'], 'This request changed meanwhile. Look again.');
-      if (shipment?.awbCode && (await tx.shipment.findUnique({ where: { awbCode: shipment.awbCode } }))) {
+      await expectStatus(
+        tx,
+        returnId,
+        ['REQUESTED'],
+        'This request changed meanwhile. Look again.',
+      );
+      if (
+        shipment?.awbCode &&
+        (await tx.shipment.findUnique({ where: { awbCode: shipment.awbCode } }))
+      ) {
         throw AppError.conflict('Another shipment already has this tracking number');
       }
       if (shipment) await tx.shipment.create({ data: shipment });
@@ -364,9 +389,11 @@ export async function approveReturn(
   } catch (err) {
     // Don't leave a courier booked for a return that was not approved.
     if (input.pickup === 'SHIPROCKET' && shipment?.awbCode) {
-      await shiprocket.cancelShipments([shipment.awbCode]).catch((e: unknown) =>
-        logger.error({ err: e, awb: shipment?.awbCode }, 'Could not cancel a return pickup'),
-      );
+      await shiprocket
+        .cancelShipments([shipment.awbCode])
+        .catch((e: unknown) =>
+          logger.error({ err: e, awb: shipment?.awbCode }, 'Could not cancel a return pickup'),
+        );
     }
     throw err;
   }
@@ -401,7 +428,12 @@ export async function rejectReturn(actor: Actor, orderId: string, returnId: stri
   if (booked.length) await shiprocket.cancelShipments(booked.map((s) => s.awbCode!));
 
   await withOrderLock(orderId, async (tx) => {
-    await expectStatus(tx, returnId, ['REQUESTED', 'APPROVED'], 'This request changed meanwhile. Look again.');
+    await expectStatus(
+      tx,
+      returnId,
+      ['REQUESTED', 'APPROVED'],
+      'This request changed meanwhile. Look again.',
+    );
     await tx.shipment.updateMany({
       where: { returnRequestId: returnId, type: 'RETURN', ...LIVE_SHIPMENT },
       data: { status: 'CANCELLED' },
@@ -414,7 +446,15 @@ export async function rejectReturn(actor: Actor, orderId: string, returnId: stri
     await settleReturnStatus(tx, orderId, actor.id, 'Return refused');
     await audit(actor, 'return.reject', orderId, { returnId, note }, tx);
   });
-  sendMail(returnRejectedEmail(request.order.user.email, request.order.user.name, request.order, request.type, note));
+  sendMail(
+    returnRejectedEmail(
+      request.order.user.email,
+      request.order.user.name,
+      request.order,
+      request.type,
+      note,
+    ),
+  );
 }
 
 /** The parcel is back and checked: restock what can be sold again, then refund. */
@@ -431,7 +471,12 @@ export async function receiveReturn(
   }
 
   const refund = await withOrderLock(orderId, async (tx) => {
-    await expectStatus(tx, returnId, ['APPROVED', 'PICKED_UP'], 'Only an approved return can be received');
+    await expectStatus(
+      tx,
+      returnId,
+      ['APPROVED', 'PICKED_UP'],
+      'Only an approved return can be received',
+    );
     for (const item of request.items) {
       if (!restock.get(item.id)) continue;
       await tx.productVariant.update({
@@ -462,7 +507,13 @@ export async function receiveReturn(
         ...(input.note ? { adminNote: input.note } : {}),
       },
     });
-    await audit(actor, 'return.receive', orderId, { returnId, restock: Object.fromEntries(restock) }, tx);
+    await audit(
+      actor,
+      'return.receive',
+      orderId,
+      { returnId, restock: Object.fromEntries(restock) },
+      tx,
+    );
 
     if (request.type !== 'REFUND') return null;
     const amountPaise = request.refundAmountPaise ?? 0;
@@ -478,12 +529,22 @@ export async function receiveReturn(
       orderBy: { amountPaise: 'desc' },
     });
     if (payment) {
-      const id = await planRefund(tx, payment, reason, actor.id, { amountPaise, returnRequestId: returnId });
+      const id = await planRefund(tx, payment, reason, actor.id, {
+        amountPaise,
+        returnRequestId: returnId,
+      });
       return { id, online: true, amountPaise };
     }
     // Cash on Delivery: the admin sends it by bank or UPI and records the reference.
     const manual = await tx.refund.create({
-      data: { orderId, returnRequestId: returnId, method: 'MANUAL', amountPaise, reason, createdById: actor.id },
+      data: {
+        orderId,
+        returnRequestId: returnId,
+        method: 'MANUAL',
+        amountPaise,
+        reason,
+        createdById: actor.id,
+      },
     });
     return { id: manual.id, online: false, amountPaise };
   });
@@ -496,7 +557,13 @@ export async function receiveReturn(
   }
   if (refund) {
     sendMail(
-      refundStartedEmail(request.order.user.email, request.order.user.name, request.order, refund.amountPaise, refund.online),
+      refundStartedEmail(
+        request.order.user.email,
+        request.order.user.name,
+        request.order,
+        refund.amountPaise,
+        refund.online,
+      ),
     );
   }
 }
@@ -522,7 +589,13 @@ export async function recordManualRefund(
   await recordRefundResult(refund.id, 'PROCESSED', undefined, reference);
   await audit(actor, 'return.refund.manual', orderId, { returnId, refundId: refund.id, reference });
   sendMail(
-    manualRefundSentEmail(request.order.user.email, request.order.user.name, request.order, refund.amountPaise, reference),
+    manualRefundSentEmail(
+      request.order.user.email,
+      request.order.user.name,
+      request.order,
+      refund.amountPaise,
+      reference,
+    ),
   );
 }
 
@@ -561,7 +634,10 @@ export async function shipExchange(
         codFeePaise: 0,
         totalPaise: items.reduce((sum, i) => sum + i.netUnitPaise * i.units, 0),
       },
-      customerParty(request.order.shippingAddress as unknown as OrderAddress, request.order.user.email),
+      customerParty(
+        request.order.shippingAddress as unknown as OrderAddress,
+        request.order.user.email,
+      ),
     );
     data = { orderId, returnRequestId: returnId, ...booked, status: 'PICKUP SCHEDULED' };
   } else {
@@ -571,7 +647,7 @@ export async function shipExchange(
       courierName: input.courierName,
       awbCode: input.awbCode,
       trackingUrl: input.trackingUrl,
-      status: 'SHIPPED',
+      status: 'Shipped',
       shippedAt: new Date(),
     };
   }
@@ -585,7 +661,13 @@ export async function shipExchange(
     // The held sizes now leave the shop: the stock was taken when they were held.
     await tx.returnRequest.update({ where: { id: returnId }, data: { status: 'EXCHANGED' } });
     await settleReturnStatus(tx, orderId, actor.id, 'New size sent');
-    await audit(actor, 'return.exchange.ship', orderId, { returnId, mode: input.mode, awbCode: data.awbCode }, tx);
+    await audit(
+      actor,
+      'return.exchange.ship',
+      orderId,
+      { returnId, mode: input.mode, awbCode: data.awbCode },
+      tx,
+    );
   });
   sendMail(
     exchangeShippedEmail(request.order.user.email, request.order.user.name, request.order, {

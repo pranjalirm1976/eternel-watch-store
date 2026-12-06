@@ -75,6 +75,8 @@ export interface ShipmentEventView {
 export interface OrderShipment {
   id: string;
   type: 'FORWARD' | 'RETURN';
+  /** A replacement size sent for an exchange. */
+  forExchange: boolean;
   courierName: string | null;
   awbCode: string | null;
   trackingUrl: string | null;
