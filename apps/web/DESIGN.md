@@ -352,9 +352,9 @@ Done: 1. Dark theme, fonts, colours, navbar and footer. 2. Hoodie seed data. 3. 
 for the storefront (3D parts removed in step 4).
 
 4. ✅ **Cleanup:** remove everything 3D (section 9) in a new migration, with the tests updated.
-5. **Homepage** as in the mockup: "Show on homepage", `GET /home`, the showroom hero with slides,
+5. ✅ **Homepage** as in the mockup: "Show on homepage", `GET /home`, the showroom hero with slides,
    the 90° turn, dummy jeans, shirts and jackets, dummy photos.
-6. Cart drawer.
+6. ✅ Cart drawer.
 7. Product page: gallery with Front / Side / Back and the info column.
 8. Shop grid and filters (with the turn on cards).
 9. Checkout steps and order confirmation.

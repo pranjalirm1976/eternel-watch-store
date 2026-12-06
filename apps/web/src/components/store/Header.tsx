@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useCart } from '@/components/cart/CartProvider';
+import { useBagDrawer } from './bag/BagDrawer';
 import { NAV_LINKS, STORE_NAME } from '@/config/store';
 import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from './icons';
 
@@ -59,6 +60,7 @@ function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const { cart } = useCart();
+  const drawer = useBagDrawer();
   const [scrolled, setScrolled] = useState(false);
   const [searching, setSearching] = useState(false);
   const [menu, setMenu] = useState<'account' | 'mobile' | null>(null);
@@ -98,14 +100,23 @@ function Navbar() {
       ];
 
   const bag = (
-    <Link href="/cart" className={iconButton} aria-label={`Bag, ${count} items`}>
+    <button
+      type="button"
+      onClick={() => {
+        setMenu(null);
+        drawer?.show();
+      }}
+      className={iconButton}
+      aria-label={`Bag, ${count} items`}
+      aria-haspopup="dialog"
+    >
       <BagIcon />
       {count > 0 && (
         <span className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-medium text-ink-black">
           {count}
         </span>
       )}
-    </Link>
+    </button>
   );
 
   return (

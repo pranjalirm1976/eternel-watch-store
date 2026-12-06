@@ -11,6 +11,8 @@ describe('money', () => {
   it('formats paise as INR', () => {
     expect(formatPaise(49900)).toBe('₹499');
     expect(formatPaise(123456789)).toBe('₹12,34,567.89'); // Indian digit grouping
+    expect(formatPaise(24990)).toBe('₹249.90');
+    expect(formatPaise(-5)).toBe('-₹0.05');
   });
 
   it('calculates GST rounded to the nearest paisa', () => {

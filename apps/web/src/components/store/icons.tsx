@@ -60,6 +60,12 @@ export const CloseIcon = () => (
   </Icon>
 );
 
+export const BinIcon = () => (
+  <Icon width="18" height="18">
+    <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 10.5v5.5M13.5 10.5v5.5" />
+  </Icon>
+);
+
 export const ArrowRightIcon = () => (
   <Icon width="16" height="16">
     <path d="M5 12h14m-5-5 5 5-5 5" />
