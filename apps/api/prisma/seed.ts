@@ -8,8 +8,7 @@ import { emailSchema, newPasswordSchema } from '@shop/shared';
 import { logger } from '../src/lib/logger';
 import { hashPassword } from '../src/lib/password';
 import { prisma } from '../src/lib/prisma';
-import { attachDummyPhotos, PUBLIC_DIR } from './dummy';
-import { writePlaceholderDrawings } from './dummy-placeholders';
+import { attachDummyPhotos, removeRetiredDummy } from './dummy';
 import { DUMMY_CATEGORY_SLUGS, seedExtraRanges } from './dummy-catalog';
 import { seedHoodies } from './hoodies';
 
@@ -42,7 +41,12 @@ if (seedFlag === 'true' || (process.env.NODE_ENV !== 'production' && seedFlag !=
       data: { showOnHome: true },
     });
   }
-  logger.info(`Placeholder drawings written: ${writePlaceholderDrawings(PUBLIC_DIR)}`);
+  // Earlier seeds added products that only had placeholder drawings; take them out.
+  const retired = await removeRetiredDummy(prisma);
+  if (retired.deleted.length) logger.info(`Dummy products removed: ${retired.deleted.join(', ')}`);
+  if (retired.archived.length) {
+    logger.info(`Dummy products archived (in orders): ${retired.archived.join(', ')}`);
+  }
   logger.info(`Dummy photos attached: ${await attachDummyPhotos(prisma)}`);
 } else {
   logger.info('Dummy products skipped (SEED_HOODIES=true adds them)');

@@ -14,6 +14,15 @@ export const JEANS: Range = {
   sizes: ['28', '30', '32', '34', '36'],
   items: [
     {
+      code: 'VINTAGE',
+      title: 'Vintage wash wide jeans',
+      colour: 'Vintage wash',
+      hex: '#5E6A6E',
+      pricePaise: 259_900,
+      summary: 'Wide-leg jeans in a faded vintage wash with light distressing.',
+      features: ['Wide leg', 'Distressed details'],
+    },
+    {
       code: 'INDIGO',
       title: 'Straight indigo jeans',
       colour: 'Mid indigo',
@@ -21,24 +30,6 @@ export const JEANS: Range = {
       pricePaise: 229_900,
       summary: 'Straight-leg jeans in a mid indigo wash.',
       features: ['Straight leg', 'Five pockets'],
-    },
-    {
-      code: 'BLACK',
-      title: 'Washed black jeans',
-      colour: 'Washed black',
-      hex: '#1E1E20',
-      pricePaise: 249_900,
-      summary: 'Relaxed jeans in a soft washed black.',
-      features: ['Relaxed fit', 'Five pockets'],
-    },
-    {
-      code: 'GREY',
-      title: 'Grey wash jeans',
-      colour: 'Grey wash',
-      hex: '#6E7075',
-      pricePaise: 219_900,
-      summary: 'Slim jeans in a cool grey wash.',
-      features: ['Slim fit', 'Five pockets'],
     },
   ],
 };
@@ -59,24 +50,6 @@ export const SHIRTS: Range = {
       summary: 'A plain white shirt with a button-down collar.',
       features: ['Button-down collar', 'Long sleeves'],
     },
-    {
-      code: 'CHECK',
-      title: 'Grey check shirt',
-      colour: 'Grey check',
-      hex: '#55585C',
-      pricePaise: 189_900,
-      summary: 'Grey and black check, cut loose.',
-      features: ['Check pattern', 'Long sleeves'],
-    },
-    {
-      code: 'NIGHT',
-      title: 'Black poplin shirt',
-      colour: 'Black',
-      hex: '#121212',
-      pricePaise: 199_900,
-      summary: 'A clean black shirt with a point collar.',
-      features: ['Point collar', 'Long sleeves'],
-    },
   ],
 };
 
@@ -88,6 +61,15 @@ export const JACKETS: Range = {
   sizes: ['XS', 'S', 'M', 'L', 'XL'],
   items: [
     {
+      code: 'VARSITY',
+      title: 'Black leather varsity jacket',
+      colour: 'Black / tan',
+      hex: '#151312',
+      pricePaise: 799_900,
+      summary: 'Black leather jacket with a tan collar, cuffs and trims.',
+      features: ['Tan contrast trims', 'Snap front'],
+    },
+    {
       code: 'RAW',
       title: 'Raw denim jacket',
       colour: 'Raw indigo',
@@ -95,15 +77,6 @@ export const JACKETS: Range = {
       pricePaise: 399_900,
       summary: 'Dark denim jacket with a contrast collar.',
       features: ['Contrast collar', 'Button front'],
-    },
-    {
-      code: 'BIKER',
-      title: 'Black biker jacket',
-      colour: 'Black',
-      hex: '#111111',
-      pricePaise: 699_900,
-      summary: 'Black biker jacket with an off-centre zip.',
-      features: ['Off-centre zip', 'Zip pockets'],
     },
     {
       code: 'LIGHT',
@@ -122,6 +95,27 @@ export const EXTRA_RANGES = [JEANS, SHIRTS, JACKETS];
 export const DUMMY_RANGES = [HOODIE_RANGE, ...EXTRA_RANGES];
 
 export const DUMMY_SLUGS = DUMMY_RANGES.flatMap((r) => r.items.map(slugOf));
+
+/**
+ * Dummy products from earlier seeds that only ever had placeholder drawings. The seed removes
+ * them from databases that still have them (archived instead if they are in an order).
+ */
+export const RETIRED_DUMMY_SLUGS = [
+  'flame-hoodie',
+  'piped-zip-hoodie',
+  'floral-hoodie',
+  'acid-wash-hoodie',
+  'moto-zip-hoodie',
+  'star-hoodie',
+  'wave-hoodie',
+  'track-hoodie',
+  'patchwork-hoodie',
+  'washed-black-jeans',
+  'grey-wash-jeans',
+  'grey-check-shirt',
+  'black-poplin-shirt',
+  'black-biker-jacket',
+];
 export const DUMMY_CATEGORY_SLUGS = DUMMY_RANGES.map((r) => r.slug);
 
 /** Returns how many dummy jeans, shirts and jackets were created. */

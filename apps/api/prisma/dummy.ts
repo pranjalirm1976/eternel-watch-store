@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { PrismaClient } from '../src/generated/prisma/client';
-import { DUMMY_CATEGORY_SLUGS, DUMMY_SLUGS } from './dummy-catalog';
+import { DUMMY_CATEGORY_SLUGS, DUMMY_SLUGS, RETIRED_DUMMY_SLUGS } from './dummy-catalog';
 
 export const PUBLIC_DIR = resolve(import.meta.dirname, '../../web/public');
 
@@ -18,8 +18,8 @@ export const PUBLIC_DIR = resolve(import.meta.dirname, '../../web/public');
  * A product with no side photo gets no second photo, so the turn is never faked.
  */
 const VIEWS = ['front', 'side', 'back', 'detail'] as const;
-/** Real photos first; .svg is the labelled placeholder drawing (dummy-placeholders.ts). */
-const PHOTO_TYPES = ['.jpg', '.jpeg', '.png', '.webp', '.svg'];
+/** Real photos only: no drawings or placeholders. */
+const PHOTO_TYPES = ['.jpg', '.jpeg', '.png', '.webp'];
 
 const isDummyImage = (url: string) => url.includes('placehold.co') || url.startsWith('/dummy/');
 
@@ -30,14 +30,14 @@ function photosFor(publicDir: string, slug: string) {
   const found = VIEWS.flatMap((view) => {
     const type = PHOTO_TYPES.find((t) => files.some((f) => f.toLowerCase() === view + t));
     const file = type && files.find((f) => f.toLowerCase() === view + type);
-    return file ? [{ view, url: `/dummy/${slug}/${file}`, drawing: type === '.svg' }] : [];
+    return file ? [{ view, url: `/dummy/${slug}/${file}` }] : [];
   });
   // Without a side photo, a back or detail photo in second place would be shown as the side.
   return found[1]?.view === 'side' ? found : found.slice(0, 1);
 }
 
 /**
- * Puts the dummy photos that are present onto the seeded hoodies. Safe to run again, and
+ * Puts the dummy photos that are present onto the seeded products. Safe to run again, and
  * never replaces a photo added through Admin.
  */
 export async function attachDummyPhotos(prisma: PrismaClient, publicDir = PUBLIC_DIR) {
@@ -61,7 +61,7 @@ export async function attachDummyPhotos(prisma: PrismaClient, publicDir = PUBLIC
           colorId: product.colors[0]?.id ?? null,
           publicId: '',
           url: p.url,
-          alt: `${product.title}, ${p.view} (${p.drawing ? 'placeholder drawing' : 'dummy photo'})`,
+          alt: `${product.title}, ${p.view} (dummy photo)`,
           position,
         })),
       }),
@@ -72,13 +72,13 @@ export async function attachDummyPhotos(prisma: PrismaClient, publicDir = PUBLIC
 }
 
 /**
- * Removes the dummy hoodies and their photos. A hoodie that is part of an order cannot be
- * deleted (the order must keep its record), so it is archived instead: hidden from the shop.
+ * Removes the given dummy products. One that is part of an order cannot be deleted (the order
+ * must keep its record), so it is archived instead: hidden from the shop.
  */
-export async function clearDummy(prisma: PrismaClient, publicDir = PUBLIC_DIR) {
+async function removeProducts(prisma: PrismaClient, slugs: readonly string[]) {
   const deleted: string[] = [];
   const archived: string[] = [];
-  for (const slug of DUMMY_SLUGS) {
+  for (const slug of slugs) {
     const product = await prisma.product.findUnique({ where: { slug } });
     if (!product) continue;
     const ordered = await prisma.orderItem.count({ where: { productId: product.id } });
@@ -90,6 +90,19 @@ export async function clearDummy(prisma: PrismaClient, publicDir = PUBLIC_DIR) {
       deleted.push(product.title);
     }
   }
+  return { deleted, archived };
+}
+
+/** Removes dummy products that earlier seeds added with placeholder drawings only. */
+export const removeRetiredDummy = (prisma: PrismaClient) =>
+  removeProducts(prisma, RETIRED_DUMMY_SLUGS);
+
+/** Removes every dummy product, the emptied dummy categories, and the dummy photos. */
+export async function clearDummy(prisma: PrismaClient, publicDir = PUBLIC_DIR) {
+  const { deleted, archived } = await removeProducts(prisma, [
+    ...DUMMY_SLUGS,
+    ...RETIRED_DUMMY_SLUGS,
+  ]);
 
   for (const slug of DUMMY_CATEGORY_SLUGS) {
     const category = await prisma.category.findUnique({

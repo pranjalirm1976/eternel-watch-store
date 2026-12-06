@@ -166,9 +166,9 @@ Calm and physical. Nothing bounces, glows or flashes.
   with a gold edge light, running upright to upright; each hanger hook curls over it (the hook
   rises in front of the bar and its tip disappears behind it). A dark, softly lit panel stands
   behind the rack so dark garments still read.
-- **Garments:** 3 or 4 products of the current category (at most 4), each a separate transparent
+- **Garments:** up to 4 products of the current category, each a separate transparent
   photo from the API on a light wooden hanger (SVG), packed along the rail with a slight overlap.
-  Real photos go first; labelled placeholder drawings only fill the rest. Sorted by depth: the
+  Real photos only, never drawings or placeholders. Sorted by depth: the
   front one (right) is smallest, each one further back bigger and baggier and slightly darker
   (width 0.76 → 1, brightness 1 → 0.75). Every garment is shown whole, hook included.
 - **Text (left):** "Premium" / "Streetwear." in Cormorant Garamond 500, `clamp(48px, 6.6vw, 96px)`,

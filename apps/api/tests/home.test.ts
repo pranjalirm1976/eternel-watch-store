@@ -28,13 +28,12 @@ describe('homepage slides', () => {
     const res = await visitor.get('/home').expect(200);
     expect(names(res.body)).toEqual(['Hoodies', 'Jeans', 'Shirts', 'Jackets']);
     const [hoodies, jeans] = res.body.data;
-    expect(hoodies.products).toHaveLength(9);
-    expect(hoodies.products[0].slug).toBe('flame-hoodie');
+    expect(hoodies.products).toHaveLength(2);
+    expect(hoodies.products[0].slug).toBe('black-oversized-hoodie');
     expect(hoodies.products[0]).toMatchObject({ imageUrl: expect.any(String) });
     expect(jeans.products.map((p: { slug: string }) => p.slug)).toEqual([
+      'vintage-wash-wide-jeans',
       'straight-indigo-jeans',
-      'washed-black-jeans',
-      'grey-wash-jeans',
     ]);
   });
 

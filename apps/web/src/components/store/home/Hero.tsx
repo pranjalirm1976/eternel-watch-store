@@ -16,8 +16,6 @@ const LIGHT_IN_S = 0.6;
 const STEP_S = 0.08;
 const calm = [0.2, 0.8, 0.2, 1] as const;
 
-const isDrawing = (url: string) => /\.svg(\?|$)/i.test(url);
-
 const noSubscribe = () => () => {};
 const isTouchScreen = () => window.matchMedia('(pointer: coarse)').matches;
 
@@ -64,12 +62,7 @@ export function Hero({ slides }: { slides: HomeSlide[] }) {
   const total = slides.length;
   const slide = slides[index];
   const products = useMemo(
-    () =>
-      (slide?.products ?? [])
-        .filter((p) => p.imageUrl)
-        // Real photos first; labelled placeholder drawings (.svg) only fill the rest of the rail.
-        .sort((a, b) => Number(isDrawing(a.imageUrl!)) - Number(isDrawing(b.imageUrl!)))
-        .slice(0, MAX_ON_RAIL),
+    () => (slide?.products ?? []).filter((p) => p.imageUrl).slice(0, MAX_ON_RAIL),
     [slide],
   );
   const places = useMemo(() => placements(products.length), [products.length]);

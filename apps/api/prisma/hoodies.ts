@@ -1,5 +1,5 @@
 /**
- * The first collection: 10 hoodies, sizes XS to XL, 30 of each. Safe to run again: a hoodie
+ * The first collection: 2 hoodies, sizes XS to XL, 30 of each. Safe to run again: a hoodie
  * is created only when its slug is missing, so later edits in Admin are never overwritten.
  *
  * Copy is deliberately neutral: no claims about fabric weight, handwork or numbers made
@@ -25,67 +25,13 @@ export interface Hoodie {
 
 export const HOODIES: Hoodie[] = [
   {
-    code: 'FLAME',
-    title: 'Flame hoodie',
-    colour: 'Jet black',
-    hex: '#141414',
-    pricePaise: 299_900,
-    summary: 'Black hoodie with a flame pattern pressed tone on tone.',
-    features: ['Tonal flame pattern', 'Pullover'],
-  },
-  {
-    code: 'PIPED',
-    title: 'Piped zip hoodie',
-    colour: 'Bone',
-    hex: '#E9E4D8',
-    pricePaise: 279_900,
-    summary: 'Off-white zip-up with a fine black line down each sleeve.',
-    features: ['Black sleeve piping', 'Full zip'],
-  },
-  {
-    code: 'FLORAL',
-    title: 'Floral hoodie',
-    colour: 'Forest green',
-    hex: '#1F4530',
-    pricePaise: 349_900,
-    summary: 'Deep green with cream flowers embroidered along one sleeve.',
-    features: ['Cream flower embroidery', 'Pullover'],
-  },
-  {
-    code: 'ACID',
-    title: 'Acid wash hoodie',
-    colour: 'Stone grey',
-    hex: '#7A7A78',
-    pricePaise: 319_900,
-    summary: 'Grey acid wash with patchwork panels.',
-    features: ['Acid wash finish', 'Patchwork panels'],
-  },
-  {
-    code: 'MOTO',
-    title: 'Moto zip hoodie',
-    colour: 'Burgundy / cream',
-    hex: '#6D0F2A',
-    pricePaise: 399_900,
-    summary: 'Burgundy zip-up with cream panels and studs.',
-    features: ['Cream panels and studs', 'Full zip'],
-  },
-  {
-    code: 'STAR',
-    title: 'Star hoodie',
-    colour: 'Washed black',
-    hex: '#222225',
-    pricePaise: 379_900,
-    summary: 'Washed black with silver rhinestone stars.',
-    features: ['Rhinestone stars', 'Pullover'],
-  },
-  {
-    code: 'WAVE',
-    title: 'Wave hoodie',
-    colour: 'Chocolate / cream',
-    hex: '#432A21',
-    pricePaise: 289_900,
-    summary: 'Chocolate and cream colour block split by a curved seam.',
-    features: ['Curved colour block', 'Pullover'],
+    code: 'BLACK',
+    title: 'Black oversized hoodie',
+    colour: 'Black',
+    hex: '#1C1B19',
+    pricePaise: 249_900,
+    summary: 'A plain black pullover hoodie with dropped shoulders and a relaxed fit.',
+    features: ['Dropped shoulders', 'Pullover'],
   },
   {
     code: 'BLOSSOM',
@@ -95,24 +41,6 @@ export const HOODIES: Hoodie[] = [
     pricePaise: 359_900,
     summary: 'Light blue with cherry blossom embroidered on the sleeve.',
     features: ['Blossom sleeve embroidery', 'Pullover'],
-  },
-  {
-    code: 'TRACK',
-    title: 'Track hoodie',
-    colour: 'Navy',
-    hex: '#1A2442',
-    pricePaise: 249_900,
-    summary: 'Navy with contrast white stripes down the sleeves.',
-    features: ['White sleeve stripes', 'Pullover'],
-  },
-  {
-    code: 'PATCH',
-    title: 'Patchwork hoodie',
-    colour: 'Sand',
-    hex: '#CDBDA2',
-    pricePaise: 329_900,
-    summary: 'Sand beige with raw patchwork seams left on show.',
-    features: ['Raw patchwork seams', 'Pullover'],
   },
 ];
 

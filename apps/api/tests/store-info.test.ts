@@ -15,8 +15,8 @@ describe('storefront card fields', () => {
   it('gives each card its colour name and a side photo', async () => {
     const visitor = await createBrowser();
     const list = await visitor.get('/products?category=hoodies&limit=10').expect(200);
-    const card = list.body.data.find((p: { slug: string }) => p.slug === 'star-hoodie');
-    expect(card).toMatchObject({ colorName: 'Washed black' });
+    const card = list.body.data.find((p: { slug: string }) => p.slug === 'black-oversized-hoodie');
+    expect(card).toMatchObject({ colorName: 'Black' });
     expect(card.sideImageUrl).toContain('placehold.co');
     expect(card.sideImageUrl).not.toBe(card.imageUrl);
     expect(card).not.toHaveProperty('modelUrl');
@@ -25,7 +25,9 @@ describe('storefront card fields', () => {
   it('no longer has 3D model routes', async () => {
     const boss = await loggedIn('boss@example.com');
     await prisma.user.update({ where: { email: 'boss@example.com' }, data: { role: 'ADMIN' } });
-    const { id } = await prisma.product.findUniqueOrThrow({ where: { slug: 'star-hoodie' } });
+    const { id } = await prisma.product.findUniqueOrThrow({
+      where: { slug: 'black-oversized-hoodie' },
+    });
     await boss.patch(`/admin/products/${id}/model`, { url: null }).expect(404);
     await boss.post('/admin/uploads/model-signature').expect(404);
   });
@@ -44,10 +46,10 @@ describe('shipping information', () => {
 
   it('adds shipping to a small cart and tells how far free shipping is', async () => {
     await prisma.productVariant.update({
-      where: { sku: 'HD-STAR-M' },
+      where: { sku: 'HD-BLACK-M' },
       data: { pricePaise: 50_000 },
     });
-    const variant = await prisma.productVariant.findUniqueOrThrow({ where: { sku: 'HD-STAR-M' } });
+    const variant = await prisma.productVariant.findUniqueOrThrow({ where: { sku: 'HD-BLACK-M' } });
     const visitor = await createBrowser();
     const items = [{ variantId: variant.id, quantity: 1 }];
     const small = (await visitor.post('/cart/quote', { items }).expect(200)).body.data;
