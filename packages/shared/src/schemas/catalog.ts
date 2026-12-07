@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import {
+  CASE_MATERIALS,
   GST_RATES,
+  MOVEMENTS,
   PRODUCT_SORTS,
   PRODUCT_STATUSES,
   STOCK_ADJUST_REASONS,
+  STRAP_MATERIALS,
 } from '../constants/index';
 import { idSchema, optionalText, paginationQuerySchema, slugSchema } from './common';
 
@@ -54,6 +57,24 @@ export const collectionProductsSchema = z.object({
     .refine((ids) => new Set(ids).size === ids.length, 'A product is listed twice'),
 });
 
+/** One value from a list; a form's empty choice means "not given". */
+const optionalChoice = <T extends string>(values: readonly [T, ...T[]]) =>
+  z
+    .union([z.literal('').transform(() => null), z.enum(values)])
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null);
+
+const optionalCount = (max: number) =>
+  z
+    .number('Enter a whole number')
+    .int('Enter a whole number')
+    .positive('Enter a number above 0')
+    .max(max)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null);
+
 export const productSchema = z.object({
   title: name('title', 150),
   slug: optionalSlug,
@@ -77,6 +98,12 @@ export const productSchema = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? null),
+  movement: optionalChoice(MOVEMENTS),
+  caseMaterial: optionalChoice(CASE_MATERIALS),
+  strapMaterial: optionalChoice(STRAP_MATERIALS),
+  crystal: optionalText(40),
+  waterResistanceM: optionalCount(12_000),
+  warrantyMonths: optionalCount(600),
 });
 
 export const colorSchema = z.object({
@@ -165,6 +192,11 @@ export const productListQuerySchema = paginationQuerySchema.extend({
   brand: z.string().trim().max(80).optional(),
   size: z.string().trim().max(20).optional(),
   color: z.string().trim().max(40).optional(),
+  movement: z.enum(MOVEMENTS).optional(),
+  caseMaterial: z.enum(CASE_MATERIALS).optional(),
+  strapMaterial: z.enum(STRAP_MATERIALS).optional(),
+  /** At least this many metres. */
+  water: z.coerce.number().int().min(0).max(12_000).optional(),
   /** In paise, without GST. */
   minPrice: z.coerce.number().int().min(0).max(MAX_PAISE).optional(),
   maxPrice: z.coerce.number().int().min(0).max(MAX_PAISE).optional(),

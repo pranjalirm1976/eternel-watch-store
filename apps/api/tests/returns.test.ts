@@ -200,7 +200,7 @@ describe('returning for a refund (Cash on Delivery)', () => {
     expect(booking.body).toMatchObject({
       pickup_pincode: 560001,
       shipping_pincode: 411001,
-      shipping_customer_name: 'Genze Returns',
+      shipping_customer_name: 'Watch Returns',
       order_items: [expect.objectContaining({ units: 1, selling_price: 525 })],
     });
     expect(subjects().at(-1)).toContain('approved');
@@ -352,7 +352,7 @@ describe('size exchanges', () => {
 
     const seen = (await customer.get(`/me/orders/${order.id}`).expect(200)).body.data;
     expect(seen.shipments.map((s: { type: string }) => s.type)).toEqual(['FORWARD', 'FORWARD']);
-    expect(subjects().at(-1)).toContain('new size');
+    expect(subjects().at(-1)).toContain('replacement');
   });
 
   it('gives the held size back when the customer withdraws, or the shop refuses', async () => {

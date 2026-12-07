@@ -20,12 +20,12 @@ const STATUS_TEXT: Record<ReturnStatus, string> = {
   PICKED_UP: 'On its way back to the shop',
   RECEIVED: 'Received by the shop',
   REFUNDED: 'Refunded',
-  EXCHANGED: 'New size sent',
+  EXCHANGED: 'Replacement sent',
   REJECTED: 'Not accepted',
   CANCELLED: 'Withdrawn',
 };
 
-const KIND: Record<ReturnType, string> = { REFUND: 'Return for refund', EXCHANGE: 'Size exchange' };
+const KIND: Record<ReturnType, string> = { REFUND: 'Return for refund', EXCHANGE: 'Exchange' };
 
 /** Every return and exchange on an order. `actions` adds buttons under each one. */
 export function ReturnList({
@@ -104,7 +104,7 @@ interface Pick {
   size: string;
 }
 
-/** The customer's request: which items, why, and refund or another size. */
+/** The customer's request: which items, why, and refund or another case size. */
 export function ReturnForm({
   order,
   busy,
@@ -135,7 +135,7 @@ export function ReturnForm({
     const chosen = lines.filter((l) => l.pick.on);
     if (!chosen.length) return setProblem('Choose at least one item');
     if (type === 'EXCHANGE' && chosen.some((l) => !l.pick.size)) {
-      return setProblem('Choose the new size for each item');
+      return setProblem('Choose the new case size for each watch');
     }
     setProblem('');
     onSubmit({
@@ -162,7 +162,7 @@ export function ReturnForm({
         {(['REFUND', 'EXCHANGE'] as const).map((t) => (
           <label key={t} className="flex items-center gap-2">
             <input type="radio" name="type" checked={type === t} onChange={() => setType(t)} />
-            {t === 'REFUND' ? 'Refund' : 'Another size'}
+            {t === 'REFUND' ? 'Refund' : 'Another case size'}
           </label>
         ))}
       </fieldset>
@@ -194,7 +194,7 @@ export function ReturnForm({
             type === 'EXCHANGE' &&
             (sizes.length ? (
               <label className="flex items-center gap-2">
-                New size
+                New case size
                 <select
                   value={pick.size}
                   onChange={(e) => set(orderItemId, { size: e.target.value })}
@@ -210,11 +210,11 @@ export function ReturnForm({
                 </select>
               </label>
             ) : (
-              <span className="opacity-70">No other size to swap to</span>
+              <span className="opacity-70">No other case size to swap to</span>
             ))}
         </div>
       ))}
-      <Select label="Reason" name="reason" defaultValue="SIZE">
+      <Select label="Reason" name="reason" defaultValue="CHANGED_MIND">
         {Object.entries(RETURN_REASONS).map(([value, text]) => (
           <option key={value} value={value}>
             {text}

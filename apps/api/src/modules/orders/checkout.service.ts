@@ -7,7 +7,7 @@ import {
   type PaymentMethod,
   type PlaceOrderInput,
 } from '@shop/shared';
-import { env } from '../../config/env';
+import { checkoutRules, env, MAX_ORDER_PAISE } from '../../config/env';
 import { orderConfirmedEmail } from '../../emails/order.emails';
 import type { Prisma } from '../../generated/prisma/client';
 import { sendMail } from '../../lib/mailer';
@@ -21,16 +21,11 @@ import { recordStatus, releaseOrder, withOrderLock } from './order.state';
 import { getOrder } from './order.service';
 import { settleUnpaidOrder } from './payment.service';
 
-/** Razorpay's smallest payment is ₹1; our database columns hold up to about ₹2.1 crore. */
+/** Razorpay's smallest payment is ₹1. */
 const MIN_ONLINE_PAISE = 100;
-const MAX_ORDER_PAISE = 2_000_000_000;
 
 const totals = (cart: CartView, method: PaymentMethod) => {
-  const charges = deliveryCharges(cart.subtotalPaise - cart.discountPaise, method, {
-    shippingFeePaise: env.SHIPPING_FEE_PAISE,
-    freeShippingAbovePaise: env.FREE_SHIPPING_ABOVE_PAISE,
-    codFeePaise: env.COD_FEE_PAISE,
-  });
+  const charges = deliveryCharges(cart.subtotalPaise - cart.discountPaise, method, checkoutRules);
   return {
     ...charges,
     grandTotalPaise: cart.totalPaise + charges.shippingPaise + charges.codFeePaise,
@@ -45,9 +40,10 @@ export async function checkoutQuote(userId: string, method: PaymentMethod): Prom
   return {
     ...cart,
     ...totals(cart, method),
+    demo: env.DEMO_MODE,
     onlinePaymentAvailable: razorpay.onlinePaymentsEnabled(),
-    codAvailable: totals(cart, 'COD').grandTotalPaise <= env.COD_MAX_ORDER_PAISE,
-    codMaxPaise: env.COD_MAX_ORDER_PAISE,
+    codAvailable: totals(cart, 'COD').grandTotalPaise <= checkoutRules.codMaxPaise,
+    codMaxPaise: checkoutRules.codMaxPaise,
     pendingOrderId: pending?.id ?? null,
   };
 }
@@ -106,11 +102,11 @@ async function reserveOrder(userId: string, input: PlaceOrderInput) {
   const { shippingPaise, codFeePaise, grandTotalPaise } = totals(cart, input.paymentMethod);
   if (grandTotalPaise !== input.expectedTotalPaise) throw changed();
   if (grandTotalPaise > MAX_ORDER_PAISE) throw AppError.conflict('This order is too large');
-  if (!online && grandTotalPaise > env.COD_MAX_ORDER_PAISE) {
+  if (!online && grandTotalPaise > checkoutRules.codMaxPaise) {
     throw new AppError(
       409,
       'COD_LIMIT',
-      `Cash on Delivery is available up to ${formatPaise(env.COD_MAX_ORDER_PAISE)}. Please pay online.`,
+      `Cash on Delivery is available up to ${formatPaise(checkoutRules.codMaxPaise)}. Please pay online.`,
     );
   }
   if (online && grandTotalPaise < MIN_ONLINE_PAISE) {

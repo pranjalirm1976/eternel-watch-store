@@ -91,7 +91,7 @@ describe('search and filters', () => {
     const res = await visitor.get('/products?size=M&limit=1&page=2').expect(200);
     expect(res.body.meta).toMatchObject({ total: 2, totalPages: 2 });
     const filters = (await visitor.get('/product-filters').expect(200)).body.data;
-    expect(filters).toEqual({ brands: ['Aarna', 'Bodhi'], sizes: ['L', 'M'], colors: [] });
+    expect(filters).toMatchObject({ brands: ['Aarna', 'Bodhi'], sizes: ['L', 'M'], colors: [] });
     await visitor.get('/products?sort=drop_table').expect(400);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Creates (or promotes) the first admin from ADMIN_EMAIL / ADMIN_PASSWORD, then the sample hoodies.
+ * Creates (or promotes) the first admin from ADMIN_EMAIL / ADMIN_PASSWORD, then the sample watches.
  * Admins can never be created through signup. Run: npm run db:seed
  */
 import '../src/config/env';
@@ -8,9 +8,8 @@ import { emailSchema, newPasswordSchema } from '@shop/shared';
 import { logger } from '../src/lib/logger';
 import { hashPassword } from '../src/lib/password';
 import { prisma } from '../src/lib/prisma';
-import { attachDummyPhotos, removeRetiredDummy } from './dummy';
-import { DUMMY_CATEGORY_SLUGS, seedExtraRanges } from './dummy-catalog';
-import { seedHoodies } from './hoodies';
+import { removeGarments } from './samples';
+import { seedWatches } from './watches';
 
 const input = z
   .object({ ADMIN_EMAIL: emailSchema, ADMIN_PASSWORD: newPasswordSchema })
@@ -26,29 +25,19 @@ await prisma.user.upsert({
 });
 logger.info(`Admin ready: ${input.ADMIN_EMAIL}`);
 
-// DUMMY sample hoodies, with the dummy photos in apps/web/public/dummy when present
-// (docs/DUMMY_ASSETS.md). On the live site only when asked for, so real customers never see
-// them by accident; `npm run db:clear-dummy` removes them and sets SEED_HOODIES=false.
-const seedFlag = process.env.SEED_HOODIES;
+// SAMPLE watches (docs/SAMPLE_PHOTOS.md). On a live site only when asked for, so real customers
+// never see them by accident; `npm run db:clear-samples` removes them and sets SEED_SAMPLES=false.
+const seedFlag = process.env.SEED_SAMPLES;
 if (seedFlag === 'true' || (process.env.NODE_ENV !== 'production' && seedFlag !== 'false')) {
-  const created = await seedHoodies(prisma);
-  logger.info(created ? `Hoodies created: ${created}` : 'Hoodies already there');
-  logger.info(`Dummy jeans, shirts and jackets created: ${await seedExtraRanges(prisma)}`);
-  // Before "Show on homepage" existed nothing was ticked; give the homepage its 4 dummy slides.
-  if (!(await prisma.category.count({ where: { showOnHome: true } }))) {
-    await prisma.category.updateMany({
-      where: { slug: { in: DUMMY_CATEGORY_SLUGS } },
-      data: { showOnHome: true },
-    });
+  const garments = await removeGarments(prisma);
+  if (garments.deleted.length) {
+    logger.info(`Old sample clothing removed: ${garments.deleted.join(', ')}`);
   }
-  // Earlier seeds added products that only had placeholder drawings; take them out.
-  const retired = await removeRetiredDummy(prisma);
-  if (retired.deleted.length) logger.info(`Dummy products removed: ${retired.deleted.join(', ')}`);
-  if (retired.archived.length) {
-    logger.info(`Dummy products archived (in orders): ${retired.archived.join(', ')}`);
+  if (garments.archived.length) {
+    logger.info(`Old sample clothing archived (in orders): ${garments.archived.join(', ')}`);
   }
-  logger.info(`Dummy photos attached: ${await attachDummyPhotos(prisma)}`);
+  logger.info(`Sample watches created: ${await seedWatches(prisma)}`);
 } else {
-  logger.info('Dummy products skipped (SEED_HOODIES=true adds them)');
+  logger.info('Sample watches skipped (SEED_SAMPLES=true adds them)');
 }
 await prisma.$disconnect();

@@ -10,6 +10,8 @@ import type {
 import type { CartView } from './cart';
 
 export interface CheckoutQuote extends CartView {
+  /** A demo store: the order is placed without any payment. */
+  demo: boolean;
   shippingPaise: number;
   codFeePaise: number;
   /** Includes shipping and any Cash on Delivery fee. */
@@ -147,6 +149,8 @@ export interface ReturnableItems {
 }
 
 export interface OrderDetail extends OrderSummary {
+  /** The shop is a demo store: nothing is charged or sent. */
+  demo: boolean;
   subtotalPaise: number;
   discountPaise: number;
   shippingPaise: number;

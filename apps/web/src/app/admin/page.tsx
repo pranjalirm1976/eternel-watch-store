@@ -53,13 +53,13 @@ export default async function AdminHomePage() {
         {a.lowStock.length > 0 && (
           <details className="text-sm">
             <summary className="cursor-pointer">
-              {a.lowStock.length} size{a.lowStock.length === 1 ? '' : 's'} running low on stock
+              {a.lowStock.length} version{a.lowStock.length === 1 ? '' : 's'} running low on stock
             </summary>
             <table className="mt-2 w-full text-left">
               <thead>
                 <tr className="opacity-70">
                   <th className="font-normal">Product</th>
-                  <th className="font-normal">Size</th>
+                  <th className="font-normal">Version</th>
                   <th className="text-right font-normal">Left</th>
                 </tr>
               </thead>

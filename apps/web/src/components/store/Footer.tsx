@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { STORE_NAME, TAGLINE } from '@/config/store';
 
 const LINKS = [
-  ['Shop', '/products'],
+  ['Watches', '/products'],
   ['Cart', '/cart'],
   ['My account', '/account'],
   ['Orders', '/account/orders'],

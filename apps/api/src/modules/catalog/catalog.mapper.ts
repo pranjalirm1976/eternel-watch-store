@@ -7,11 +7,13 @@ import type {
   ProductColor as ColorDto,
   ProductImage as ImageDto,
   Variant,
+  WatchSpecs,
 } from '@shop/shared';
 import type {
   Category,
   Collection,
   Prisma,
+  Product,
   ProductColor,
   ProductImage,
   ProductVariant,
@@ -83,6 +85,15 @@ export const productRelations = {
 
 type FullProduct = Prisma.ProductGetPayload<{ include: typeof productRelations }>;
 
+export const toSpecs = (p: Product): WatchSpecs => ({
+  movement: p.movement,
+  caseMaterial: p.caseMaterial,
+  strapMaterial: p.strapMaterial,
+  crystal: p.crystal,
+  waterResistanceM: p.waterResistanceM,
+  warrantyMonths: p.warrantyMonths,
+});
+
 export const toAdminProduct = (p: FullProduct): AdminProduct => ({
   id: p.id,
   title: p.title,
@@ -94,6 +105,7 @@ export const toAdminProduct = (p: FullProduct): AdminProduct => ({
   isFeatured: p.isFeatured,
   gstRate: p.gstRate,
   hsnCode: p.hsnCode,
+  ...toSpecs(p),
   colors: p.colors.map(toColor),
   images: p.images.map(toImage),
   variants: p.variants.map(toAdminVariant),
@@ -124,7 +136,8 @@ export function toCard(
     imageUrl: p.images[0]?.url ?? null,
     colorHex: color?.hexCode ?? null,
     colorName: color?.name ?? null,
-    sideImageUrl: p.images[1]?.url ?? null,
+    movement: p.movement,
+    secondImageUrl: p.images[1]?.url ?? null,
     pricePaise: best?.pricePaise ?? null,
     compareAtPricePaise: best?.compareAtPricePaise ?? null,
     inStock: matched ? matched.stock > 0 : p.variants.some((v) => v.stock > 0),

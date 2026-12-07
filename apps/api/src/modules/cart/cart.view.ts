@@ -1,5 +1,5 @@
 import { LIMITS, type CartItemInput, type CartLine, type CartView } from '@shop/shared';
-import { env } from '../../config/env';
+import { checkoutRules } from '../../config/env';
 import { couponDiscount, couponProblem, deliveryCharges, priceLines } from '../../lib/pricing';
 import { prisma } from '../../lib/prisma';
 import { imageOrder } from '../catalog/catalog.mapper';
@@ -79,13 +79,9 @@ export async function buildCartView(
   const totals = priceLines(priced, discount);
   // Shipping for an online payment, by the same rule checkout uses. An empty cart ships nothing.
   const goods = totals.subtotalPaise - totals.discountPaise;
-  const free = env.FREE_SHIPPING_ABOVE_PAISE;
+  const free = checkoutRules.freeShippingAbovePaise;
   const { shippingPaise } = lines.length
-    ? deliveryCharges(goods, 'RAZORPAY', {
-        shippingFeePaise: env.SHIPPING_FEE_PAISE,
-        freeShippingAbovePaise: free,
-        codFeePaise: env.COD_FEE_PAISE,
-      })
+    ? deliveryCharges(goods, 'RAZORPAY', checkoutRules)
     : { shippingPaise: 0 };
 
   return {

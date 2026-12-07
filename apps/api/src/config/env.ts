@@ -67,6 +67,13 @@ export const envSchema = z
     RAZORPAY_KEY_SECRET: optionalString,
     RAZORPAY_WEBHOOK_SECRET: optionalString,
 
+    // A portfolio or demo store: every page says so, and orders of any value are placed
+    // without payment. Never turn it on for a shop that really sells.
+    DEMO_MODE: z
+      .enum(['true', 'false', ''])
+      .default('false')
+      .transform((v) => v === 'true'),
+
     // Delivery charges, in paise (4900 = ₹49).
     SHIPPING_FEE_PAISE: z.coerce.number().int().min(0).default(4900),
     FREE_SHIPPING_ABOVE_PAISE: z.coerce.number().int().min(0).default(99900),
@@ -121,6 +128,23 @@ export const envSchema = z
     RETURN_PINCODE: optionalString.refine((v) => !v || /^\d{6}$/.test(v), 'a 6-digit pincode'),
   })
   .superRefine((value, ctx) => {
+    if (value.DEMO_MODE) {
+      // Pretend orders must never meet a real payment account or a real courier.
+      if (value.RAZORPAY_KEY_ID && !value.RAZORPAY_KEY_ID.startsWith('rzp_test_')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['RAZORPAY_KEY_ID'],
+          message: 'must be a test key (rzp_test_…) while DEMO_MODE is true',
+        });
+      }
+      if (value.SHIPROCKET_EMAIL) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['SHIPROCKET_EMAIL'],
+          message: 'must be empty while DEMO_MODE is true: it books real couriers',
+        });
+      }
+    }
     const shiprocket = [
       value.SHIPROCKET_EMAIL,
       value.SHIPROCKET_PASSWORD,
@@ -193,5 +217,17 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/** The database columns hold up to about ₹2.1 crore, so orders stop at ₹2 crore. */
+export const MAX_ORDER_PAISE = 2_000_000_000;
+
+/** What checkout charges and allows. A demo order has no payment, so no fee and no COD limit. */
+export const checkoutRules = {
+  shippingFeePaise: env.SHIPPING_FEE_PAISE,
+  freeShippingAbovePaise: env.FREE_SHIPPING_ABOVE_PAISE,
+  codFeePaise: env.DEMO_MODE ? 0 : env.COD_FEE_PAISE,
+  codMaxPaise: env.DEMO_MODE ? MAX_ORDER_PAISE : env.COD_MAX_ORDER_PAISE,
+};
+
 export const isProduction = env.NODE_ENV === 'production';
 export const isTest = env.NODE_ENV === 'test';

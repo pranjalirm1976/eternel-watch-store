@@ -151,7 +151,11 @@ function VariantForm({
           ))}
         </Select>
       )}
-      <Field label="Size (optional)" name="size" defaultValue={variant?.size ?? ''} />
+      <Field
+        label="Case size, like 40 mm (optional)"
+        name="size"
+        defaultValue={variant?.size ?? ''}
+      />
       <Field
         label="SKU (your stock code)"
         name="sku"

@@ -1,6 +1,6 @@
 import Form from 'next/form';
 import Link from 'next/link';
-import type { ProductFilters, ProductSort } from '@shop/shared';
+import { WATER_RESISTANCE_STEPS, type ProductFilters, type ProductSort } from '@shop/shared';
 import { Button, Checkbox, Field, Select } from '@/components/ui/form';
 
 export interface Chosen {
@@ -10,6 +10,11 @@ export interface Chosen {
   brand?: string;
   size?: string;
   color?: string;
+  movement?: string;
+  caseMaterial?: string;
+  strapMaterial?: string;
+  /** At least this many metres. */
+  water?: string;
   /** In rupees, as typed. */
   min?: string;
   max?: string;
@@ -28,9 +33,13 @@ const SORT_LABELS: Record<ProductSort, string> = {
 export function SearchFilters({ chosen, filters }: { chosen: Chosen; filters: ProductFilters }) {
   const choices = [
     ['brand', 'Brand', filters.brands],
-    ['size', 'Size', filters.sizes],
-    ['color', 'Colour', filters.colors],
+    ['movement', 'Movement', filters.movements],
+    ['size', 'Case size', filters.sizes],
+    ['caseMaterial', 'Case', filters.caseMaterials],
+    ['strapMaterial', 'Strap', filters.strapMaterials],
+    ['color', 'Dial colour', filters.colors],
   ] as const;
+  const depths = WATER_RESISTANCE_STEPS.filter((m) => m <= filters.maxWaterResistanceM);
   const clear = new URLSearchParams();
   if (chosen.category) clear.set('category', chosen.category);
   if (chosen.collection) clear.set('collection', chosen.collection);
@@ -60,6 +69,16 @@ export function SearchFilters({ chosen, filters }: { chosen: Chosen; filters: Pr
               ))}
             </Select>
           ),
+      )}
+      {depths.length > 0 && (
+        <Select label="Water resistance" name="water" defaultValue={chosen.water ?? ''}>
+          <option value="">Any</option>
+          {depths.map((m) => (
+            <option key={m} value={m}>
+              {m} m or more
+            </option>
+          ))}
+        </Select>
       )}
       <Field label="Min price ₹" name="min" type="number" min={0} defaultValue={chosen.min} />
       <Field label="Max price ₹" name="max" type="number" min={0} defaultValue={chosen.max} />

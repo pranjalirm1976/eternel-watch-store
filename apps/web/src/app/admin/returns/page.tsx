@@ -41,7 +41,7 @@ export default function AdminReturnsPage() {
         >
           <div className="flex flex-col">
             <span className="font-medium">
-              {r.orderNumber} · {r.type === 'EXCHANGE' ? 'Size exchange' : 'Refund'}
+              {r.orderNumber} · {r.type === 'EXCHANGE' ? 'Exchange' : 'Refund'}
             </span>
             <span className="opacity-70">
               {r.customerName} · {when(r.createdAt)} · {r.itemCount} item

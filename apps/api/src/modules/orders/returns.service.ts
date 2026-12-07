@@ -186,7 +186,7 @@ export async function requestReturn(userId: string, orderId: string, input: Crea
         );
       } else {
         if (!exchangeOptions.get(item.id)?.has(pick.exchangeVariantId!)) {
-          throw AppError.badRequest(`That size can't be swapped for ${item.productTitle}`);
+          throw AppError.badRequest(`That version can't be swapped for ${item.productTitle}`);
         }
         // Hold the new size now, so it can't sell out while the parcel comes back.
         const { count } = await tx.productVariant.updateMany({
@@ -194,7 +194,7 @@ export async function requestReturn(userId: string, orderId: string, input: Crea
           data: { stock: { decrement: pick.quantity } },
         });
         if (!count)
-          throw AppError.conflict(`The size you chose for ${item.productTitle} is out of stock`);
+          throw AppError.conflict(`The version you chose for ${item.productTitle} is out of stock`);
         await tx.inventoryMovement.create({
           data: {
             variantId: pick.exchangeVariantId!,
@@ -202,7 +202,7 @@ export async function requestReturn(userId: string, orderId: string, input: Crea
             change: -pick.quantity,
             reason: 'ORDER_RESERVED',
             actorId: userId,
-            note: 'Held for a size exchange',
+            note: 'Held for an exchange',
           },
         });
       }
@@ -253,7 +253,7 @@ async function releaseHeldSizes(
         change: item.quantity,
         reason: 'ORDER_RELEASED',
         actorId,
-        note: 'Size exchange did not go ahead',
+        note: 'Exchange did not go ahead',
       },
     });
   }
@@ -608,7 +608,7 @@ export async function shipExchange(
 ) {
   const request = await loadRequest(orderId, returnId);
   if (request.type !== 'EXCHANGE' || request.status !== 'RECEIVED') {
-    throw AppError.conflict('The new size is sent once the returned items have been received');
+    throw AppError.conflict('The replacement is sent once the returned items have been received');
   }
   let data: Prisma.ShipmentUncheckedCreateInput;
   if (input.mode === 'SHIPROCKET') {
@@ -660,7 +660,7 @@ export async function shipExchange(
     await tx.shipment.create({ data });
     // The held sizes now leave the shop: the stock was taken when they were held.
     await tx.returnRequest.update({ where: { id: returnId }, data: { status: 'EXCHANGED' } });
-    await settleReturnStatus(tx, orderId, actor.id, 'New size sent');
+    await settleReturnStatus(tx, orderId, actor.id, 'Replacement sent');
     await audit(
       actor,
       'return.exchange.ship',

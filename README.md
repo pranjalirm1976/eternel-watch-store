@@ -1,4 +1,6 @@
-# E-commerce Platform
+# ÉTERNEL watch store
+
+A portfolio demo: sample watches, invented prices, no real payments.
 
 Storefront + admin panel (Next.js) and a REST API (Express) that share **one** PostgreSQL database.
 
@@ -26,27 +28,30 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 
 ## Everyday commands
 
-| Command                  | What it does                                              |
-| ------------------------ | --------------------------------------------------------- |
-| `npm run dev`            | Run API + web with auto-reload                            |
-| `npm test`               | Run all tests                                             |
-| `npm run typecheck`      | TypeScript checks in every package                        |
-| `npm run lint`           | ESLint                                                    |
-| `npm run format`         | Auto-format with Prettier                                 |
-| `npm run db:migrate`     | After editing `schema.prisma`: create + apply a migration |
-| `npm run db:studio`      | Browse the database in your browser                       |
-| `npm run db:down`        | Stop the Docker database (data is kept)                   |
-| `npm run db:clear-dummy` | Remove the dummy hoodies and their photos                 |
+| Command                    | What it does                                              |
+| -------------------------- | --------------------------------------------------------- |
+| `npm run dev`              | Run API + web with auto-reload                            |
+| `npm test`                 | Run all tests                                             |
+| `npm run typecheck`        | TypeScript checks in every package                        |
+| `npm run lint`             | ESLint                                                    |
+| `npm run format`           | Auto-format with Prettier                                 |
+| `npm run db:migrate`       | After editing `schema.prisma`: create + apply a migration |
+| `npm run db:studio`        | Browse the database in your browser                       |
+| `npm run db:down`          | Stop the Docker database (data is kept)                   |
+| `npm run db:clear-samples` | Remove the sample watches and their photos                |
 
-## Dummy products
+## Sample watches and demo mode
 
-In development, `npm run db:seed` adds **dummy** hoodies, jeans, shirts and jackets (the 4
-homepage slides) so the shop can be tested before real products exist, each with a real photo
-from `apps/web/public/dummy` (no drawings or placeholders). Sources and credits:
-[docs/DUMMY_ASSETS.md](docs/DUMMY_ASSETS.md). Admin → Categories → "Show on homepage" picks the
-homepage slides; their sort order sets the order. When real products are ready, run
-`npm run db:clear-dummy`: it deletes the dummy hoodies (archiving any already in an order),
-deletes their photos, and sets `SEED_HOODIES=false`.
+- `npm run db:seed` adds 8 sample watches in 4 categories, with real photos. Sources, licences and
+  what is invented: [docs/SAMPLE_PHOTOS.md](docs/SAMPLE_PHOTOS.md). Running it again never
+  overwrites edits made in Admin. `npm run db:clear-samples` removes them.
+- Admin → Categories → "Show on homepage" picks the homepage sections, in sort order.
+- **`DEMO_MODE=true`** (in `apps/api/.env`) makes this a demo store: a "Demo Store" notice on every
+  storefront page, and orders of any value (up to ₹2 crore) placed with no payment and no Cash on
+  Delivery fee. Everything else is the real checkout: server-side prices, GST, stock and order
+  emails. With it on, the API refuses to start with a live Razorpay key or a Shiprocket account.
+- To sell for real: clear the samples, start from an empty database (demo orders look like unpaid
+  Cash on Delivery orders) and set `DEMO_MODE=false`.
 
 ## Accounts and security
 
@@ -68,7 +73,7 @@ wishlist ✅ · 5 Cart and coupons ✅ · 6 Payments and orders ✅ · 7 Shippin
 operations and analytics ✅ · 9 Hardening and launch ✅ (see `docs/LAUNCH.md`).
 
 Decisions: GST added at checkout, Cash on Delivery supported, login required to check out,
-products have colour and size variants, API on Render. Each phase starts only after approval.
+watches have dial colour and case size variants, API on Render. Each phase starts only after approval.
 
 ## Catalog
 
@@ -76,12 +81,19 @@ products have colour and size variants, API on Render. Each phase starts only af
   **variant** (price and stock), then set its status to **active**.
 - Prices are typed in rupees without GST. Stock changes only through the **Stock** button, and
   every change is kept in a history.
+- Each product has optional watch **specifications**: movement, case, strap, crystal, water
+  resistance and warranty. The case size ("40 mm") is the variant's size, so one watch can come in
+  several. The choices for movement, case and strap are lists in
+  `packages/shared/src/constants/index.ts`; the shop's filters are built from the watches being shown.
+- New products start at 18% GST, the rate for watches (HSN 9102, or 9101 for precious metal
+  cases). Confirm it with your accountant before selling.
 - Photos: paste an `https://` image link, or set the three `CLOUDINARY_*` variables in
   `apps/api/.env` to upload files.
 
 ## Search, reviews and wishlist
 
-- Search looks for every word in the title, brand, description, category name and SKU.
+- Search looks for every word in the title, brand, description, category name,
+  SKU, movement, case and strap.
 - A customer's review (one per product) is hidden until approved in Admin → **Reviews**.
   Editing it sends it back for approval. "Verified purchase" is shown for buyers with a delivered order.
 
@@ -97,7 +109,7 @@ products have colour and size variants, API on Render. Each phase starts only af
 - Checkout needs a login and a saved address. Charges: ₹49 shipping, free once the goods (after
   discount, before GST) reach ₹999, plus ₹30 for Cash on Delivery. Change them with
   `SHIPPING_FEE_PAISE`, `FREE_SHIPPING_ABOVE_PAISE` and `COD_FEE_PAISE`. Cash on
-  Delivery stops at ₹50,000 (`COD_MAX_ORDER_PAISE`). No extra GST is added
+  Delivery stops at ₹50,000 (`COD_MAX_ORDER_PAISE`), except in demo mode. No extra GST is added
   on these fees; confirm that with your accountant.
 - Cash on Delivery works with no setup. For online payment put Razorpay **test mode** keys in
   `apps/api/.env` (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) and restart the API.
@@ -119,12 +131,12 @@ products have colour and size variants, API on Render. Each phase starts only af
   `https://<your-api>/api/v1/webhooks/courier` and the token in `SHIPROCKET_WEBHOOK_TOKEN`.
 - Cash on Delivery bookings ask the courier to collect the order total. Check the first real
   COD shipment in the Shiprocket panel shows the right amount to collect.
-- Customers can ask for a refund or another size within 7 days of delivery, from their order
+- Customers can ask for a refund or another case size within 7 days of delivery, from their order
   page; one request per order at a time. Requests are listed in Admin → **Returns**.
 - A refund gives back the items and their GST, less their share of any coupon. Shipping and the
   Cash on Delivery fee are kept. Online payments are refunded through Razorpay when the items
   arrive; for Cash on Delivery the admin sends a bank or UPI transfer and records its reference.
-- A size exchange is the same item and colour at the same price. The new size is held from
+- An exchange is the same watch and dial at the same price in another case size. It is held from
   stock as soon as it is asked for, and sent once the old one is back.
 - Return pickups through Shiprocket need the `RETURN_*` address settings; otherwise the admin
   arranges the courier, or the customer sends the parcel.
@@ -132,7 +144,7 @@ products have colour and size variants, API on Render. Each phase starts only af
 ## Admin operations
 
 - **Overview** lists what needs doing: orders to send, open returns, refunds to transfer or
-  retry, reviews to approve and sizes running low (at or below their low-stock alert).
+  retry, reviews to approve and watches running low (at or below their low-stock alert).
 - **Sales** shows net sales (after return refunds), orders, average order, new customers and
   the return rate for any period, compared with the period before, plus sales per day, best
   sellers, categories and payment methods. Days are India days. Cancelled and unpaid orders

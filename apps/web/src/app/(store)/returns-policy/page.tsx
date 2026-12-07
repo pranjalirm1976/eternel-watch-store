@@ -16,11 +16,11 @@ export default function ReturnsPolicyPage() {
               within 5 to 7 working days.
             </p>
           </Part>
-          <Part title="Returns and size exchanges">
+          <Part title="Returns and exchanges">
             <p>
               Within {info.returnWindowDays} days of delivery you can ask, from your order page, to
-              return items for a refund or to swap them for another size of the same item. Items
-              must be unused, unwashed and have their original tags.
+              return a watch for a refund or to swap it for another case size of the same model. It
+              must be unworn, with its protective film, box, papers and any spare links.
             </p>
             <p>
               We look at each request within 2 working days. Once it is approved, a courier collects
@@ -31,8 +31,10 @@ export default function ReturnsPolicyPage() {
           <Part title="Refunds">
             <p>
               A refund gives back what you paid for the returned items, including their GST, less
-              their share of any coupon discount. Shipping charges and the Cash on Delivery fee (
-              {formatPaise(info.codFeePaise)}) are not refunded.
+              their share of any coupon discount. Shipping charges
+              {info.codFeePaise > 0 &&
+                ` and the Cash on Delivery fee (${formatPaise(info.codFeePaise)})`}{' '}
+              are not refunded.
             </p>
             <p>
               If you paid online, the refund goes to the card or UPI account you paid with and
@@ -40,9 +42,9 @@ export default function ReturnsPolicyPage() {
               orders we send the refund by bank or UPI transfer and email you the reference.
             </p>
           </Part>
-          <Part title="Size exchanges">
+          <Part title="Exchanges">
             <p>
-              The new size is held for you as soon as you ask, and sent once the returned items
+              The replacement is held for you as soon as you ask, and sent once the returned items
               reach us. Exchanges have no extra charge.
             </p>
           </Part>

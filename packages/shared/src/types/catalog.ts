@@ -15,7 +15,7 @@ export interface Category extends Group {
   showOnHome: boolean;
 }
 
-/** One homepage hero slide: a category chosen in Admin and its newest products. */
+/** One homepage section: a category chosen in Admin and its newest products. */
 export interface HomeSlide {
   category: { name: string; slug: string };
   products: ProductCard[];
@@ -31,6 +31,17 @@ export interface AdminCollection extends Collection {
   productIds: string[];
 }
 
+/** Null where the shop has not given a value. The case size is the variant's `size`. */
+export interface WatchSpecs {
+  movement: string | null;
+  caseMaterial: string | null;
+  strapMaterial: string | null;
+  crystal: string | null;
+  /** In metres. */
+  waterResistanceM: number | null;
+  warrantyMonths: number | null;
+}
+
 /** What a shopper sees in a list. Prices are WITHOUT GST. */
 export interface ProductCard {
   id: string;
@@ -41,8 +52,9 @@ export interface ProductCard {
   /** The shown variant's colour, if the product has colours. */
   colorHex: string | null;
   colorName: string | null;
-  /** The second photo, used as the side view on the rack. */
-  sideImageUrl: string | null;
+  movement: string | null;
+  /** The second photo, shown when pointing at the card. */
+  secondImageUrl: string | null;
   pricePaise: number | null;
   compareAtPricePaise: number | null;
   inStock: boolean;
@@ -75,7 +87,7 @@ export interface Variant {
   inStock: boolean;
 }
 
-export interface ProductDetail {
+export interface ProductDetail extends WatchSpecs {
   id: string;
   title: string;
   slug: string;
@@ -108,7 +120,7 @@ export interface AdminProductRow {
   lowStock: boolean;
 }
 
-export interface AdminProduct {
+export interface AdminProduct extends WatchSpecs {
   id: string;
   title: string;
   slug: string;
@@ -141,6 +153,8 @@ export interface UploadSignature {
 
 /** Shop settings the storefront shows, read from the API's configuration. */
 export interface StoreInfo {
+  /** A demo store: orders are pretend, nothing is charged or sent. */
+  demo: boolean;
   shippingFeePaise: number;
   freeShippingAbovePaise: number;
   codFeePaise: number;

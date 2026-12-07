@@ -43,6 +43,10 @@ async function buildMatch(query: ProductListQuery) {
   ];
   if (query.featured) where.push(Prisma.sql`p."isFeatured" = ${query.featured === 'true'}`);
   if (query.brand) where.push(Prisma.sql`lower(p."brand") = lower(${query.brand})`);
+  if (query.movement) where.push(Prisma.sql`p."movement" = ${query.movement}`);
+  if (query.caseMaterial) where.push(Prisma.sql`p."caseMaterial" = ${query.caseMaterial}`);
+  if (query.strapMaterial) where.push(Prisma.sql`p."strapMaterial" = ${query.strapMaterial}`);
+  if (query.water) where.push(Prisma.sql`p."waterResistanceM" >= ${query.water}`);
   if (query.size) where.push(Prisma.sql`lower(v."size") = lower(${query.size})`);
   if (query.color) {
     where.push(Prisma.sql`EXISTS (SELECT 1 FROM "product_colors" pc
@@ -55,7 +59,9 @@ async function buildMatch(query: ProductListQuery) {
   for (const word of (query.q ?? '').split(/\s+/).filter(Boolean).slice(0, MAX_WORDS)) {
     const like = contains(word);
     where.push(Prisma.sql`(p."title" ILIKE ${like} OR p."brand" ILIKE ${like}
-      OR p."description" ILIKE ${like} OR c."name" ILIKE ${like} OR v."sku" ILIKE ${like})`);
+      OR p."description" ILIKE ${like} OR c."name" ILIKE ${like} OR v."sku" ILIKE ${like}
+      OR p."movement" ILIKE ${like} OR p."caseMaterial" ILIKE ${like}
+      OR p."strapMaterial" ILIKE ${like})`);
   }
 
   const collectionJoin = collectionId
@@ -132,6 +138,23 @@ export async function searchProducts(query: ProductListQuery) {
   return { data, meta: meta(counted[0]?.total ?? 0) };
 }
 
+interface FilterRow {
+  brand: string | null;
+  size: string | null;
+  color: string | null;
+  movement: string | null;
+  caseMaterial: string | null;
+  strapMaterial: string | null;
+  waterResistanceM: number | null;
+}
+
+const filterRows = (from: Prisma.Sql) => prisma.$queryRaw<FilterRow[]>`
+  SELECT DISTINCT p."brand", v."size", p."movement", p."caseMaterial", p."strapMaterial",
+    p."waterResistanceM",
+    (SELECT pc."name" FROM "product_colors" pc WHERE pc."id" = v."colorId") AS color
+  ${from}
+  LIMIT 2000`;
+
 export async function productFilters(query: ProductListQuery): Promise<ProductFilters> {
   // Offer every choice in this category/search, not only those left after filtering.
   const match = await buildMatch({
@@ -141,15 +164,7 @@ export async function productFilters(query: ProductListQuery): Promise<ProductFi
     category: query.category,
     collection: query.collection,
   });
-  if (!match) return { brands: [], sizes: [], colors: [] };
-
-  const rows = await prisma.$queryRaw<
-    { brand: string | null; size: string | null; color: string | null }[]
-  >`SELECT DISTINCT p."brand", v."size",
-      (SELECT pc."name" FROM "product_colors" pc WHERE pc."id" = v."colorId") AS color
-    ${match.from}
-    LIMIT 2000`;
-
+  const rows = match ? await filterRows(match.from) : [];
   const unique = (values: (string | null)[]) => {
     const seen = new Map(values.flatMap((v) => (v ? [[v.toLowerCase(), v] as const] : [])));
     return [...seen.values()].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
@@ -158,5 +173,9 @@ export async function productFilters(query: ProductListQuery): Promise<ProductFi
     brands: unique(rows.map((r) => r.brand)),
     sizes: unique(rows.map((r) => r.size)),
     colors: unique(rows.map((r) => r.color)),
+    movements: unique(rows.map((r) => r.movement)),
+    caseMaterials: unique(rows.map((r) => r.caseMaterial)),
+    strapMaterials: unique(rows.map((r) => r.strapMaterial)),
+    maxWaterResistanceM: Math.max(0, ...rows.map((r) => r.waterResistanceM ?? 0)),
   };
 }

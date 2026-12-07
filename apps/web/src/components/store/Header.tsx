@@ -32,8 +32,6 @@ function useDismiss(open: boolean, close: () => void) {
   return ref;
 }
 
-const COMING_SOON = ['About', 'Contact'];
-
 const isActive = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname.startsWith(href);
 
@@ -69,7 +67,7 @@ function Navbar() {
   const accountRef = useDismiss(menu === 'account', close);
   const count = cart?.itemCount ?? 0;
   const checkout = pathname.startsWith('/checkout');
-  // The homepage navbar sits inside the showroom hero, as in the mockup.
+  // The homepage navbar sits over the hero photo.
   const home = pathname === '/';
   const overHero = home && !scrolled && menu === null && !searching;
 
@@ -165,14 +163,6 @@ function Navbar() {
                 {l.label}
               </Link>
             ))}
-            {/* In the mockup; not links until their pages have text. */}
-            {home &&
-              COMING_SOON.map((label) => (
-                <span key={label} title="Coming soon" className="cursor-default text-warm-white/80">
-                  {label}
-                  <span className="sr-only"> (coming soon)</span>
-                </span>
-              ))}
           </nav>
         )}
 
@@ -279,8 +269,8 @@ function SearchBar({ inline = false }: { inline?: boolean }) {
         maxLength={80}
         // Opened on purpose by the shopper, so jumping straight to it helps.
         autoFocus={!inline}
-        placeholder="Search products"
-        aria-label="Search products"
+        placeholder="Search watches"
+        aria-label="Search watches"
         className="w-full border border-line-strong bg-ink-raised px-4 py-2.5 text-sm text-warm-white placeholder:text-mute"
       />
     </Form>

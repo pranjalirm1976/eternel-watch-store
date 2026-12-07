@@ -3,7 +3,7 @@ import { prisma } from '../../lib/prisma';
 import { cardRelations, toCard } from './catalog.mapper';
 import { visibleCategories, withDescendants } from './category.service';
 
-/** How many garments hang on the hero rack for one category. */
+/** How many watches the homepage shows for one category. */
 const PER_SLIDE = 9;
 
 /**

@@ -180,7 +180,7 @@ export function ReturnActions({
 
       {status === 'RECEIVED' && request.type === 'EXCHANGE' && (
         <span className="font-medium">
-          Send the new size (
+          Send the replacement (
           {request.items.map((i) => `${i.quantity} × ${i.exchangeLabel}`).join(', ')})
         </span>
       )}
@@ -188,7 +188,7 @@ export function ReturnActions({
         <ShipForm
           shiprocket={order.shipping.shiprocket}
           busy={busy}
-          button="Send the new size"
+          button="Send the replacement"
           onShip={(body) => run(`${path}/ship`, body)}
         />
       )}

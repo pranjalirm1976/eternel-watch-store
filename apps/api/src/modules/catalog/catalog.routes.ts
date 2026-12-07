@@ -9,7 +9,7 @@ import {
   type PaginationQuery,
   type ProductListQuery,
 } from '@shop/shared';
-import { env } from '../../config/env';
+import { checkoutRules, env } from '../../config/env';
 import { validate } from '../../middleware/validate';
 import { listProductReviews } from '../reviews/review.service';
 import { toCategory } from './catalog.mapper';
@@ -28,10 +28,8 @@ export function createCatalogRouter() {
   // Shop settings the storefront shows, e.g. "Free shipping over ₹999".
   router.get('/store-info', (_req, res) => {
     const info: StoreInfo = {
-      shippingFeePaise: env.SHIPPING_FEE_PAISE,
-      freeShippingAbovePaise: env.FREE_SHIPPING_ABOVE_PAISE,
-      codFeePaise: env.COD_FEE_PAISE,
-      codMaxPaise: env.COD_MAX_ORDER_PAISE,
+      demo: env.DEMO_MODE,
+      ...checkoutRules,
       returnWindowDays: LIMITS.returnWindowDays,
       business: {
         legalName: env.STORE_LEGAL_NAME ?? null,

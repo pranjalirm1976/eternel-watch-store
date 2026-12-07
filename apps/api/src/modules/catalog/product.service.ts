@@ -10,7 +10,14 @@ import { audit, type Actor } from '../../lib/audit';
 import { destroyUpload } from '../../lib/cloudinary';
 import { prisma } from '../../lib/prisma';
 import { AppError } from '../../utils/AppError';
-import { productRelations, toAdminProduct, toColor, toImage, toVariant } from './catalog.mapper';
+import {
+  productRelations,
+  toAdminProduct,
+  toColor,
+  toImage,
+  toSpecs,
+  toVariant,
+} from './catalog.mapper';
 import { visibleCategories } from './category.service';
 import { chooseSlug } from './slug';
 
@@ -48,6 +55,7 @@ export async function getPublicProduct(slug: string): Promise<ProductDetail> {
     description: p.description,
     brand: p.brand,
     gstRate: p.gstRate,
+    ...toSpecs(p),
     category: { name: p.category.name, slug: p.category.slug },
     ratingAvg: Number(p.ratingAvg),
     reviewCount: p.reviewCount,

@@ -24,7 +24,7 @@ export function Shipments({
         <article key={s.id} className={`${card} flex flex-col gap-2`}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="mr-auto font-medium">
-              {s.type === 'RETURN' ? 'Return pickup' : s.forExchange ? 'New size' : 'Parcel'}
+              {s.type === 'RETURN' ? 'Return pickup' : s.forExchange ? 'Replacement' : 'Parcel'}
               {s.courierName && <> · {s.courierName}</>}
             </span>
             <span>{s.status}</span>

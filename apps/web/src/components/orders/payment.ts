@@ -1,4 +1,5 @@
 import type { OrderDetail } from '@shop/shared';
+import { STORE_NAME } from '@/config/store';
 import { api } from '@/lib/api-client';
 
 const SCRIPT = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -40,7 +41,7 @@ export async function payForOrder(order: OrderDetail): Promise<void> {
       order_id: payment.razorpayOrderId,
       amount: payment.amountPaise,
       currency: 'INR',
-      name: 'Store',
+      name: STORE_NAME,
       description: order.orderNumber,
       prefill: { name: payment.name, email: payment.email, contact: payment.contact },
       // The browser's word is not enough: the server verifies the signature.

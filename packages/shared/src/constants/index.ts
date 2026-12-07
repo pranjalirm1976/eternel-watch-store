@@ -46,6 +46,38 @@ export const LIMITS = {
 /** GST slabs (percent) an admin can pick for a product. GST is added at checkout. */
 export const GST_RATES = [0, 5, 12, 18, 28, 40] as const;
 
+/** New products start with this rate: watches are taxed at 18%. */
+export const DEFAULT_GST_RATE = 18;
+
+/** Fixed lists, so the same thing is never spelled two ways in the filters. */
+export const MOVEMENTS = ['Automatic', 'Hand-wound', 'Quartz', 'Solar'] as const;
+export type Movement = (typeof MOVEMENTS)[number];
+
+export const CASE_MATERIALS = [
+  'Steel',
+  'Black steel',
+  'Gold tone',
+  'Rose-gold tone',
+  'Solid gold',
+  'Titanium',
+  'Ceramic',
+  'Wood',
+] as const;
+export type CaseMaterial = (typeof CASE_MATERIALS)[number];
+
+export const STRAP_MATERIALS = [
+  'Leather',
+  'Metal bracelet',
+  'Rubber',
+  'Fabric',
+  'Wood',
+  'Chain',
+] as const;
+export type StrapMaterial = (typeof STRAP_MATERIALS)[number];
+
+/** The "Water resistance" filter: at least this many metres. */
+export const WATER_RESISTANCE_STEPS = [30, 50, 100, 200] as const;
+
 export const PRODUCT_STATUSES = ['DRAFT', 'ACTIVE', 'ARCHIVED'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
@@ -89,7 +121,7 @@ export const RETURN_STATUSES = [
   'PICKED_UP', //  on its way back to the shop
   'RECEIVED', //   checked by the shop; refund or replacement next
   'REFUNDED',
-  'EXCHANGED', //  replacement size sent
+  'EXCHANGED', //  replacement sent
   'CANCELLED', //  withdrawn by the customer
 ] as const;
 export type ReturnStatus = (typeof RETURN_STATUSES)[number];
@@ -103,7 +135,7 @@ export const OPEN_RETURN_STATUSES: readonly ReturnStatus[] = [
 
 /** Why a customer sends something back; the label is what they see. */
 export const RETURN_REASONS = {
-  SIZE: "Doesn't fit",
+  SIZE: 'Wrong case size',
   DAMAGED: 'Damaged or defective',
   WRONG_ITEM: 'Wrong item sent',
   NOT_AS_DESCRIBED: 'Not as described',

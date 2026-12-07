@@ -61,8 +61,14 @@ export function OrderBody({ order }: { order: OrderDetail }) {
     <>
       <p className="text-sm">
         <strong>{label(order.status)}</strong> ·{' '}
-        {order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment'} · payment{' '}
-        {label(order.paymentStatus).toLowerCase()}
+        {order.demo && order.paymentMethod === 'COD' ? (
+          'Demo order, nothing is charged or sent'
+        ) : (
+          <>
+            {order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment'} · payment{' '}
+            {label(order.paymentStatus).toLowerCase()}
+          </>
+        )}
         {order.cancelReason && <> · reason: {order.cancelReason}</>}
       </p>
 

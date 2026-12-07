@@ -7,6 +7,7 @@ import type {
   ReturnReason,
   ReturnView,
 } from '@shop/shared';
+import { env } from '../../config/env';
 import type { Prisma } from '../../generated/prisma/client';
 import * as razorpay from '../../lib/razorpay';
 
@@ -111,6 +112,7 @@ export function toDetail(o: FullOrder, returnable: ReturnableItems | null = null
     o.reservedUntil > new Date();
   return {
     ...toSummary(o),
+    demo: env.DEMO_MODE,
     subtotalPaise: o.subtotalPaise,
     discountPaise: o.discountPaise,
     shippingPaise: o.shippingPaise,

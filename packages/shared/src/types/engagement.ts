@@ -5,6 +5,11 @@ export interface ProductFilters {
   brands: string[];
   sizes: string[];
   colors: string[];
+  movements: string[];
+  caseMaterials: string[];
+  strapMaterials: string[];
+  /** The best rating in the list, in metres; 0 when none is given. */
+  maxWaterResistanceM: number;
 }
 
 export interface PublicReview {

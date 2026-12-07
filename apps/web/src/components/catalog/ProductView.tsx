@@ -6,6 +6,7 @@ import { AddToCart } from '@/components/cart/AddToCart';
 import { Price } from './Price';
 import { ProductImg } from './ProductImg';
 import { Stars } from './Stars';
+import { WatchSpecs } from './WatchSpecs';
 import { WishlistButton } from './WishlistButton';
 
 const pill = (selected: boolean) =>
@@ -13,7 +14,7 @@ const pill = (selected: boolean) =>
     selected ? 'border-foreground font-semibold' : 'border-black/20 dark:border-white/25'
   }`;
 
-/** Photos plus the colour and size pickers. */
+/** Photos, the dial colour and case size pickers, and the specifications. */
 export function ProductView({ product }: { product: ProductDetail }) {
   const first = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(first?.id);
@@ -69,7 +70,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
         {product.colors.length > 0 && (
           <fieldset className="flex flex-wrap gap-2">
-            <legend className="mb-2 text-sm font-medium">Colour</legend>
+            <legend className="mb-2 text-sm font-medium">Dial colour</legend>
             {product.colors.map((c) => (
               <button
                 key={c.id}
@@ -92,7 +93,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
         {sizes.length > 0 && (
           <fieldset className="flex flex-wrap gap-2">
-            <legend className="mb-2 text-sm font-medium">Size</legend>
+            <legend className="mb-2 text-sm font-medium">Case size</legend>
             {sizes.map((v) => (
               <button
                 key={v.id}
@@ -113,6 +114,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
         {variant && <AddToCart key={variant.id} variantId={variant.id} inStock={variant.inStock} />}
         <WishlistButton productId={product.id} slug={product.slug} />
         <p className="text-sm whitespace-pre-line">{product.description}</p>
+        <WatchSpecs product={product} caseSize={variant?.size ?? null} />
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ describe('production settings', () => {
     JWT_ACCESS_SECRET: 'x'.repeat(40),
     RESEND_API_KEY: 're_123',
     INTERNAL_API_KEY: 'k'.repeat(40),
-    STORE_LEGAL_NAME: 'Genze Fashion Pvt Ltd',
+    STORE_LEGAL_NAME: 'Example Watches Pvt Ltd',
     STORE_ADDRESS: '1 Main Road, Pune 411001',
     STORE_EMAIL: 'hello@example.com',
   };
@@ -111,7 +111,7 @@ describe('store info', () => {
     const res = await request(createApp()).get('/api/v1/store-info').expect(200);
     expect(res.body.data).toMatchObject({
       returnWindowDays: 7,
-      business: { legalName: 'Genze Test Pvt Ltd', email: 'hello@example.com', gstin: null },
+      business: { legalName: 'Watch Test Pvt Ltd', email: 'hello@example.com', gstin: null },
     });
   });
 });

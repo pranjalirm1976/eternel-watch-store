@@ -12,7 +12,7 @@ export default function ContactPage() {
         return (
           <>
             <p>
-              Questions about an order, a return or a size? Write to us at{' '}
+              Questions about an order, a return or a watch? Write to us at{' '}
               <ContactLine info={info} />. We reply within 2 working days. Please include your order
               number if you have one.
             </p>

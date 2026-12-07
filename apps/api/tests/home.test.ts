@@ -1,13 +1,11 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { seedExtraRanges } from '../prisma/dummy-catalog';
-import { seedHoodies } from '../prisma/hoodies';
+import { seedWatches } from '../prisma/watches';
 import { prisma } from '../src/lib/prisma';
 import { createBrowser, loggedIn, resetDatabase } from './helpers';
 
 beforeEach(async () => {
   await resetDatabase();
-  await seedHoodies(prisma);
-  await seedExtraRanges(prisma);
+  await seedWatches(prisma);
 });
 afterAll(async () => {
   await prisma.$disconnect();
@@ -26,43 +24,51 @@ describe('homepage slides', () => {
   it('shows the categories ticked for the homepage, in sort order, newest first', async () => {
     const visitor = await createBrowser();
     const res = await visitor.get('/home').expect(200);
-    expect(names(res.body)).toEqual(['Hoodies', 'Jeans', 'Shirts', 'Jackets']);
-    const [hoodies, jeans] = res.body.data;
-    expect(hoodies.products).toHaveLength(2);
-    expect(hoodies.products[0].slug).toBe('black-oversized-hoodie');
-    expect(hoodies.products[0]).toMatchObject({ imageUrl: expect.any(String) });
-    expect(jeans.products.map((p: { slug: string }) => p.slug)).toEqual([
-      'vintage-wash-wide-jeans',
-      'straight-indigo-jeans',
+    expect(names(res.body)).toEqual([
+      'Chronographs and calendars',
+      'Dress watches',
+      'Sport and outdoor',
+      'Skeleton and pocket',
     ]);
+    const [chronographs, dress] = res.body.data;
+    expect(chronographs.products).toHaveLength(2);
+    expect(chronographs.products[0].slug).toBe('chronograph-noir');
+    expect(chronographs.products[0]).toMatchObject({ imageUrl: expect.any(String) });
+    expect(dress.products.map((p: { slug: string }) => p.slug)).toEqual(['rosee', 'monolith']);
   });
 
   it('lets an admin choose and reorder them, and leaves out hidden or empty ones', async () => {
     const boss = await admin();
-    const jackets = await prisma.category.findUniqueOrThrow({ where: { slug: 'jackets' } });
-    const shirts = await prisma.category.findUniqueOrThrow({ where: { slug: 'shirts' } });
+    const skeleton = await prisma.category.findUniqueOrThrow({
+      where: { slug: 'skeleton-and-pocket' },
+    });
+    const sport = await prisma.category.findUniqueOrThrow({ where: { slug: 'sport-and-outdoor' } });
     await boss
-      .patch(`/admin/categories/${jackets.id}`, { name: 'Jackets', sortOrder: 0, showOnHome: true })
+      .patch(`/admin/categories/${skeleton.id}`, {
+        name: 'Skeleton',
+        sortOrder: 0,
+        showOnHome: true,
+      })
       .expect(200);
     await boss
-      .patch(`/admin/categories/${shirts.id}`, { name: 'Shirts', sortOrder: 3, showOnHome: false })
+      .patch(`/admin/categories/${sport.id}`, { name: 'Sport', sortOrder: 3, showOnHome: false })
       .expect(200);
-    await prisma.category.update({ where: { slug: 'jeans' }, data: { isActive: false } });
+    await prisma.category.update({ where: { slug: 'dress-watches' }, data: { isActive: false } });
     await prisma.product.updateMany({
-      where: { category: { slug: 'hoodies' } },
+      where: { category: { slug: 'chronographs-and-calendars' } },
       data: { status: 'DRAFT' },
     });
-    await boss.post('/admin/categories', { name: 'Caps', showOnHome: true }).expect(201);
+    await boss.post('/admin/categories', { name: 'Straps', showOnHome: true }).expect(201);
 
     const visitor = await createBrowser();
-    expect(names((await visitor.get('/home').expect(200)).body)).toEqual(['Jackets']);
+    expect(names((await visitor.get('/home').expect(200)).body)).toEqual(['Skeleton']);
     const listed = (await boss.get('/admin/categories').expect(200)).body.data;
-    expect(listed.find((c: { slug: string }) => c.slug === 'caps').showOnHome).toBe(true);
+    expect(listed.find((c: { slug: string }) => c.slug === 'straps').showOnHome).toBe(true);
   });
 
   it('keeps "Show on homepage" off unless an admin ticks it', async () => {
     const boss = await admin();
-    const made = await boss.post('/admin/categories', { name: 'Socks' }).expect(201);
+    const made = await boss.post('/admin/categories', { name: 'Clocks' }).expect(201);
     expect(made.body.data.showOnHome).toBe(false);
   });
 });

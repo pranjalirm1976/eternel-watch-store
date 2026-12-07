@@ -1,4 +1,5 @@
 import { formatPaise, LIMITS } from '@shop/shared';
+import { env } from '../config/env';
 import { layout, pageUrl } from './auth.emails';
 
 interface OrderInfo {
@@ -14,7 +15,7 @@ export const orderConfirmedEmail = (to: string, name: string, order: OrderInfo) 
     to,
     `Order ${order.orderNumber} confirmed`,
     name,
-    `Thank you. Your order for ${formatPaise(order.totalPaise)} is confirmed.`,
+    `Thank you. Your order for ${formatPaise(order.totalPaise)} is confirmed.${env.DEMO_MODE ? ' This is a demo store: nothing is charged and no watch will be sent.' : ''}`,
     view(order),
   );
 
@@ -70,7 +71,7 @@ export const orderOutForDeliveryEmail = (
     to,
     `Order ${order.orderNumber} is out for delivery`,
     name,
-    `Your order will reach you today.${cod ? ` Please keep ${formatPaise(order.totalPaise)} ready for Cash on Delivery.` : ''}`,
+    `Your order will reach you today.${cod && !env.DEMO_MODE ? ` Please keep ${formatPaise(order.totalPaise)} ready for Cash on Delivery.` : ''}`,
     view(order),
   );
 
@@ -79,7 +80,7 @@ export const orderDeliveredEmail = (to: string, name: string, order: OrderInfo) 
     to,
     `Order ${order.orderNumber} delivered`,
     name,
-    `Your order has been delivered. We hope you love it. If something is not right, you can ask for a return or a size exchange within ${LIMITS.returnWindowDays} days from your order page.`,
+    `Your order has been delivered. We hope you love it. If something is not right, you can ask for a return or an exchange within ${LIMITS.returnWindowDays} days from your order page.`,
     view(order),
   );
 
@@ -116,7 +117,7 @@ export const returnApprovedEmail = (
         ? 'Please pack the items with their tags and send them to us; the details are on your order page.'
         : `A courier will collect the items from your delivery address. Please keep them packed with their tags.${trackingLine(tracking)}`,
       kind === 'EXCHANGE'
-        ? 'We will send the new size as soon as the items reach us.'
+        ? 'We will send the replacement as soon as the items reach us.'
         : 'Your refund will be started as soon as the items reach us.',
       note ?? '',
     ]
@@ -180,8 +181,8 @@ export const exchangeShippedEmail = (
 ) =>
   layout(
     to,
-    `Your new size for order ${order.orderNumber} is on its way`,
+    `Your replacement for order ${order.orderNumber} is on its way`,
     name,
-    `Your returned items reached us and the new size has been sent.${trackingLine(tracking)}`,
+    `Your returned items reached us and the replacement has been sent.${trackingLine(tracking)}`,
     view(order),
   );

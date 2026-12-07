@@ -16,7 +16,7 @@ import { AdminPage, card, useLoad } from './use-load';
 type Group = AdminCategory | AdminCollection;
 type Kind = 'categories' | 'collections';
 
-/** "Shirts" nested under "Men" shows as "Men › Shirts". */
+/** "Dive" nested under "Sport" shows as "Sport › Dive". */
 export function categoryPath(c: AdminCategory, all: AdminCategory[]): string {
   const parent = all.find((p) => p.id === c.parentId);
   return parent ? `${categoryPath(parent, all)} › ${c.name}` : c.name;

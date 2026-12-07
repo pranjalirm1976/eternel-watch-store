@@ -24,7 +24,7 @@
     "db:migrate": "npm run db:migrate -w @shop/api",
     "db:generate": "npm run db:generate -w @shop/api",
     "db:seed": "npm run db:seed -w @shop/api",
-    "db:clear-dummy": "npm run db:clear-dummy -w @shop/api",
+    "db:clear-samples": "npm run db:clear-samples -w @shop/api",
     "db:studio": "npm run db:studio -w @shop/api"
   },
   "devDependencies": {

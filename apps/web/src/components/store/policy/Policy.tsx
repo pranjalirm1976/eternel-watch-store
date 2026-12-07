@@ -33,7 +33,7 @@ export function Part({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-/** "Genze Fashion Pvt Ltd" or the shop name until the legal name is set. */
+/** The legal name, or the shop name until the legal name is set. */
 export const seller = (info: StoreInfo, fallback: string) => info.business.legalName ?? fallback;
 
 export function ContactLine({ info }: { info: StoreInfo }) {

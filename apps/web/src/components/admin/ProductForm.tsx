@@ -2,9 +2,13 @@
 
 import { useState, type FormEvent } from 'react';
 import {
+  CASE_MATERIALS,
+  DEFAULT_GST_RATE,
   GST_RATES,
+  MOVEMENTS,
   PRODUCT_STATUSES,
   productSchema,
+  STRAP_MATERIALS,
   type AdminCategory,
   type AdminProduct,
 } from '@shop/shared';
@@ -13,6 +17,12 @@ import { api } from '@/lib/api-client';
 import { formValues, useSubmit } from '@/lib/use-submit';
 import { categoryPath } from './GroupManager';
 import { useLoad } from './use-load';
+
+const SPEC_LISTS = [
+  ['movement', 'Movement', MOVEMENTS],
+  ['caseMaterial', 'Case material', CASE_MATERIALS],
+  ['strapMaterial', 'Strap', STRAP_MATERIALS],
+] as const;
 
 export function ProductForm({
   product,
@@ -32,6 +42,8 @@ export function ProductForm({
     const body = {
       ...values,
       gstRate: Number(values.gstRate),
+      waterResistanceM: values.waterResistanceM ? Number(values.waterResistanceM) : null,
+      warrantyMonths: values.warrantyMonths ? Number(values.warrantyMonths) : null,
       isFeatured: values.isFeatured === 'on',
     };
     void submit(body, async () => {
@@ -77,7 +89,7 @@ export function ProductForm({
           </option>
         ))}
       </Select>
-      <Select label="GST rate" name="gstRate" defaultValue={product?.gstRate ?? 5}>
+      <Select label="GST rate" name="gstRate" defaultValue={product?.gstRate ?? DEFAULT_GST_RATE}>
         {GST_RATES.map((rate) => (
           <option key={rate} value={rate}>
             {rate}%
@@ -85,11 +97,56 @@ export function ProductForm({
         ))}
       </Select>
       <Field
-        label="HSN code (optional)"
+        label="HSN code (watches: 9102, or 9101 for precious metal cases)"
         name="hsnCode"
         defaultValue={product?.hsnCode ?? ''}
         errors={fieldErrors.hsnCode}
       />
+      <fieldset className="grid gap-3 sm:grid-cols-2">
+        <legend className="mb-2 text-sm font-semibold">
+          Specifications (all optional; the case size goes on each variant)
+        </legend>
+        {SPEC_LISTS.map(([name, label, options]) => (
+          <Select
+            key={name}
+            label={label}
+            name={name}
+            defaultValue={product?.[name] ?? ''}
+            errors={fieldErrors[name]}
+          >
+            <option value="">Not given</option>
+            {options.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </Select>
+        ))}
+        <Field
+          label="Crystal"
+          name="crystal"
+          maxLength={40}
+          placeholder="Sapphire"
+          defaultValue={product?.crystal ?? ''}
+          errors={fieldErrors.crystal}
+        />
+        <Field
+          label="Water resistance (metres)"
+          name="waterResistanceM"
+          type="number"
+          min={1}
+          defaultValue={product?.waterResistanceM ?? ''}
+          errors={fieldErrors.waterResistanceM}
+        />
+        <Field
+          label="Warranty (months)"
+          name="warrantyMonths"
+          type="number"
+          min={1}
+          defaultValue={product?.warrantyMonths ?? ''}
+          errors={fieldErrors.warrantyMonths}
+        />
+      </fieldset>
       {product ? (
         <Select label="Status" name="status" defaultValue={product.status}>
           {PRODUCT_STATUSES.map((s) => (

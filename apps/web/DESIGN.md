@@ -1,3 +1,6 @@
+> **Out of date.** This describes the clothing shop this store grew from. The rack homepage is gone;
+> the colours, type and layout rules still apply until the watch restyle replaces this file.
+
 # Storefront restyle: Genze Fashion
 
 Status: **homepage revised on 2026-12-06** to copy the top-left screen of the owner's mockup: a

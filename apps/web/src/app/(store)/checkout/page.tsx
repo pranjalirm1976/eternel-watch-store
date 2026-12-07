@@ -105,7 +105,7 @@ export default function CheckoutPage() {
         <p>
           Your cart is empty.{' '}
           <Link href="/products" className="underline">
-            Browse products
+            Browse watches
           </Link>
         </p>
       )}
@@ -136,6 +136,12 @@ export default function CheckoutPage() {
 
           <fieldset className={`${section} text-sm`}>
             <legend className="font-semibold">Payment</legend>
+            {quote.demo && (
+              <p>
+                This is a demo store. Place the order to see how it works: no money is taken and no
+                watch is sent.
+              </p>
+            )}
             <label className="flex gap-3">
               <input
                 type="radio"
@@ -144,20 +150,23 @@ export default function CheckoutPage() {
                 disabled={!quote.codAvailable}
                 onChange={() => setMethod('COD')}
               />
-              Cash on Delivery
+              {quote.demo ? 'Demo order (no payment)' : 'Cash on Delivery'}
               {!quote.codAvailable && ` — only for orders up to ${formatPaise(quote.codMaxPaise)}`}
             </label>
-            <label className="flex gap-3">
-              <input
-                type="radio"
-                name="method"
-                checked={method === 'RAZORPAY'}
-                disabled={!quote.onlinePaymentAvailable}
-                onChange={() => setMethod('RAZORPAY')}
-              />
-              Pay online (UPI, card, net banking)
-              {!quote.onlinePaymentAvailable && ' — not available yet'}
-            </label>
+            {(quote.onlinePaymentAvailable || !quote.demo) && (
+              <label className="flex gap-3">
+                <input
+                  type="radio"
+                  name="method"
+                  checked={method === 'RAZORPAY'}
+                  disabled={!quote.onlinePaymentAvailable}
+                  onChange={() => setMethod('RAZORPAY')}
+                />
+                Pay online (UPI, card, net banking)
+                {quote.demo && ', test mode'}
+                {!quote.onlinePaymentAvailable && ' — not available yet'}
+              </label>
+            )}
           </fieldset>
 
           <div className={section}>
@@ -204,7 +213,13 @@ export default function CheckoutPage() {
             disabled={busy || blocked || !addressId || priced?.method !== method}
             onClick={() => void placeOrder()}
           >
-            {busy ? 'Please wait…' : method === 'COD' ? 'Place order' : 'Pay now'}
+            {busy
+              ? 'Please wait…'
+              : method === 'RAZORPAY'
+                ? 'Pay now'
+                : quote.demo
+                  ? 'Place demo order'
+                  : 'Place order'}
           </Button>
         </>
       )}

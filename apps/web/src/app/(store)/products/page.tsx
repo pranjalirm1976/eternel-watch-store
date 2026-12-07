@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { PRODUCT_SORTS, rupeesToPaise } from '@shop/shared';
+import {
+  CASE_MATERIALS,
+  MOVEMENTS,
+  PRODUCT_SORTS,
+  rupeesToPaise,
+  STRAP_MATERIALS,
+  WATER_RESISTANCE_STEPS,
+} from '@shop/shared';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
 import { SearchFilters, type Chosen } from '@/components/catalog/SearchFilters';
 import { getCategories, getCollections, getFilters, getProducts } from '@/lib/catalog';
 
-export const metadata: Metadata = { title: 'Products' };
+export const metadata: Metadata = { title: 'Watches' };
 
 type Query = PageProps<'/products'>['searchParams'];
 
@@ -20,7 +27,8 @@ function read(query: Awaited<Query>): Chosen & { page?: string } {
     const value = text(key, 7);
     return value && /^\d+$/.test(value) ? value : undefined;
   };
-  const sort = text('sort');
+  const oneOf = <T extends string | number>(key: string, values: readonly T[]) =>
+    values.find((v) => String(v) === text(key));
   return {
     q: text('q'),
     category: text('category', 120),
@@ -28,10 +36,14 @@ function read(query: Awaited<Query>): Chosen & { page?: string } {
     brand: text('brand'),
     size: text('size', 20),
     color: text('color', 40),
+    movement: oneOf('movement', MOVEMENTS),
+    caseMaterial: oneOf('caseMaterial', CASE_MATERIALS),
+    strapMaterial: oneOf('strapMaterial', STRAP_MATERIALS),
+    water: oneOf('water', WATER_RESISTANCE_STEPS)?.toString(),
     min: number('min'),
     max: number('max'),
     inStock: text('inStock') === 'true' ? 'true' : undefined,
-    sort: PRODUCT_SORTS.find((s) => s === sort),
+    sort: oneOf('sort', PRODUCT_SORTS),
     page: number('page') === '0' ? undefined : number('page'),
   };
 }
@@ -51,7 +63,7 @@ async function Listing({ searchParams }: { searchParams: Query }) {
 
   const current = categories.find((c) => c.slug === chosen.category);
   const heading =
-    current?.name ?? collections.find((c) => c.slug === chosen.collection)?.name ?? 'All products';
+    current?.name ?? collections.find((c) => c.slug === chosen.collection)?.name ?? 'All watches';
   const title = chosen.q ? `Results for “${chosen.q}”` : heading;
   const children = categories.filter((c) => c.parentId === (current?.id ?? null));
 
@@ -92,8 +104,8 @@ async function Listing({ searchParams }: { searchParams: Query }) {
 
 export default function ProductsPage({ searchParams }: PageProps<'/products'>) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-10">
-      <Suspense fallback={<p>Loading products…</p>}>
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
+      <Suspense fallback={<p>Loading watches…</p>}>
         <Listing searchParams={searchParams} />
       </Suspense>
     </main>

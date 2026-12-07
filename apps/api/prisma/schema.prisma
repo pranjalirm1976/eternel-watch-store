@@ -222,7 +222,7 @@ model Address {
 
 // ═════════════════════════════ Catalog ═════════════════════════════
 
-/// Nested: "Men" → "Shirts" → "Formal Shirts".
+/// Nested: "Watches" → "Sport" → "Dive".
 model Category {
   id          String   @id @default(uuid(7)) @db.Uuid
   name        String
@@ -273,7 +273,7 @@ model CollectionProduct {
   @@map("collection_products")
 }
 
-/// What the customer browses. The thing they actually BUY is a ProductVariant (colour + size).
+/// What the customer browses. The thing they actually BUY is a ProductVariant (dial colour + case size).
 model Product {
   id          String        @id @default(uuid(7)) @db.Uuid
   title       String
@@ -283,8 +283,16 @@ model Product {
   categoryId  String        @db.Uuid
   status      ProductStatus @default(DRAFT)
   isFeatured  Boolean       @default(false)
-  gstRate     Int           @default(5) // percent, added at checkout
-  hsnCode     String?       @db.VarChar(8) // tax code printed on GST invoices
+  gstRate     Int           @default(18) // percent, added at checkout (watches: 18)
+  hsnCode     String?       @db.VarChar(8) // tax code printed on GST invoices (watches: 9101, 9102)
+  // Watch specifications. The case size is the variant's "size". The allowed values for the
+  // first three are lists in packages/shared/src/constants.
+  movement         String?
+  caseMaterial     String?
+  strapMaterial    String?
+  crystal          String?
+  waterResistanceM Int? // metres
+  warrantyMonths   Int?
   ratingAvg   Decimal       @default(0) @db.Decimal(2, 1)
   reviewCount Int           @default(0)
   createdAt   DateTime      @default(now())
@@ -319,12 +327,12 @@ model ProductColor {
   @@map("product_colors")
 }
 
-/// One buyable combination: e.g. "Navy Blue / M". Holds its own SKU, price and stock.
+/// One buyable combination: e.g. "Black / 40 mm". Holds its own SKU, price and stock.
 model ProductVariant {
   id                  String   @id @default(uuid(7)) @db.Uuid
   productId           String   @db.Uuid
   colorId             String?  @db.Uuid
-  size                String? // "S", "M", "XL", "32"… free text so it works for shirts and shoes
+  size                String? // the case size: "40 mm". Free text.
   sku                 String   @unique
   pricePaise          Int // selling price, WITHOUT GST
   compareAtPricePaise Int? // original price, shown struck-through
@@ -547,7 +555,7 @@ model OrderItem {
   variantId         String @db.Uuid
   productId         String @db.Uuid // copied for fast analytics
   productTitle      String
-  variantLabel      String // "Navy Blue / M"
+  variantLabel      String // "Black / 40 mm"
   sku               String
   imageUrl          String?
   unitPricePaise    Int // without GST
