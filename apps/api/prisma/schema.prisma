@@ -28,6 +28,7 @@ enum Role {
 enum AuthTokenType {
   EMAIL_VERIFY
   PASSWORD_RESET
+  ADMIN_LOGIN // the emailed code, second step of an admin login
 }
 
 enum ProductStatus {
@@ -180,7 +181,7 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
-/// Single-use links: email verification and password reset.
+/// Single-use links (email verification, password reset) and admin login codes.
 model AuthToken {
   id        String        @id @default(uuid(7)) @db.Uuid
   userId    String        @db.Uuid
@@ -188,6 +189,7 @@ model AuthToken {
   tokenHash String        @unique
   expiresAt DateTime
   usedAt    DateTime?
+  attempts  Int           @default(0) // guesses made at a login code
   createdAt DateTime      @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

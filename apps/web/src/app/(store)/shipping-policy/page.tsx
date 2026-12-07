@@ -16,8 +16,9 @@ export default function ShippingPolicyPage() {
             <p>
               Shipping is {formatPaise(info.shippingFeePaise)} per order, and free when the items
               come to {formatPaise(info.freeShippingAbovePaise)} or more (after any discount, before
-              GST). Cash on Delivery orders have an extra fee of {formatPaise(info.codFeePaise)}.
-              You see every charge before you place the order.
+              GST). Cash on Delivery orders have an extra fee of {formatPaise(info.codFeePaise)}
+              and are available up to {formatPaise(info.codMaxPaise)}. You see every charge before
+              you place the order.
             </p>
           </Part>
           <Part title="When it arrives">

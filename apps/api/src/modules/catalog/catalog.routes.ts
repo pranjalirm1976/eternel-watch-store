@@ -31,6 +31,7 @@ export function createCatalogRouter() {
       shippingFeePaise: env.SHIPPING_FEE_PAISE,
       freeShippingAbovePaise: env.FREE_SHIPPING_ABOVE_PAISE,
       codFeePaise: env.COD_FEE_PAISE,
+      codMaxPaise: env.COD_MAX_ORDER_PAISE,
       returnWindowDays: LIMITS.returnWindowDays,
       business: {
         legalName: env.STORE_LEGAL_NAME ?? null,

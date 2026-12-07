@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgresql://shop:shop@localhost:5433/shop_test';
+const url = process.env.TEST_DATABASE_URL ?? 'postgresql://shop:shop@localhost:5434/shop_test';
 
 /** Brings the test database up to date once, before any test runs. */
 export default function setup() {

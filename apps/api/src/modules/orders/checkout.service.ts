@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import {
   LIMITS,
+  formatPaise,
   type CartView,
   type CheckoutQuote,
   type PaymentMethod,
@@ -45,6 +46,8 @@ export async function checkoutQuote(userId: string, method: PaymentMethod): Prom
     ...cart,
     ...totals(cart, method),
     onlinePaymentAvailable: razorpay.onlinePaymentsEnabled(),
+    codAvailable: totals(cart, 'COD').grandTotalPaise <= env.COD_MAX_ORDER_PAISE,
+    codMaxPaise: env.COD_MAX_ORDER_PAISE,
     pendingOrderId: pending?.id ?? null,
   };
 }
@@ -103,6 +106,13 @@ async function reserveOrder(userId: string, input: PlaceOrderInput) {
   const { shippingPaise, codFeePaise, grandTotalPaise } = totals(cart, input.paymentMethod);
   if (grandTotalPaise !== input.expectedTotalPaise) throw changed();
   if (grandTotalPaise > MAX_ORDER_PAISE) throw AppError.conflict('This order is too large');
+  if (!online && grandTotalPaise > env.COD_MAX_ORDER_PAISE) {
+    throw new AppError(
+      409,
+      'COD_LIMIT',
+      `Cash on Delivery is available up to ${formatPaise(env.COD_MAX_ORDER_PAISE)}. Please pay online.`,
+    );
+  }
   if (online && grandTotalPaise < MIN_ONLINE_PAISE) {
     throw AppError.conflict('This total is too small to pay online. Choose Cash on Delivery.');
   }

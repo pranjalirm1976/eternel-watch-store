@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 // Integration tests use a separate database so they can wipe it freely.
 const testDatabaseUrl =
-  process.env.TEST_DATABASE_URL ?? 'postgresql://shop:shop@localhost:5433/shop_test';
+  process.env.TEST_DATABASE_URL ?? 'postgresql://shop:shop@localhost:5434/shop_test';
 
 export default defineConfig({
   test: {
@@ -20,6 +20,7 @@ export default defineConfig({
       APP_URL: 'http://localhost:3000',
       JWT_ACCESS_SECRET: 'test-only-secret-test-only-secret-1234',
       COOKIE_DOMAIN: '',
+      COD_MAX_ORDER_PAISE: '5000000',
       RESEND_API_KEY: '',
       CLOUDINARY_CLOUD_NAME: 'testcloud',
       CLOUDINARY_API_KEY: '123456',

@@ -28,8 +28,17 @@ export const verificationEmail = (to: string, name: string, token: string) =>
     to,
     'Verify your email',
     name,
-    'Confirm your email to activate your account. The link works for 24 hours. If you did not sign up, ignore this email.',
+    'Confirm your email and choose your password to activate your account. The link works for 24 hours. If you did not sign up, ignore this email.',
     ['Verify email', pageUrl('/verify-email', token)],
+  );
+
+export const adminLoginCodeEmail = (to: string, name: string, code: string) =>
+  layout(
+    to,
+    'Your admin login code',
+    name,
+    `Your login code is ${code}. It works once, for 10 minutes. If you are not logging in, someone knows your password: change it now.`,
+    ['Change password', pageUrl('/forgot-password')],
   );
 
 export const accountExistsEmail = (to: string, name: string) =>

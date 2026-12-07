@@ -37,7 +37,9 @@ export const PASSWORD = 'Sup3rSecret!';
 export async function signupAndVerify(email: string) {
   const browser = await createBrowser();
   await browser.post('/auth/signup', { name: 'Test User', email, password: PASSWORD }).expect(202);
-  await browser.post('/auth/verify-email', { token: lastEmailToken(email) }).expect(200);
+  await browser
+    .post('/auth/verify-email', { token: lastEmailToken(email), password: PASSWORD })
+    .expect(200);
   return browser;
 }
 

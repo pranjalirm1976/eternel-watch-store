@@ -13,6 +13,7 @@ import { burnPasswordCheck, hashPassword, verifyPassword } from '../../lib/passw
 import { prisma } from '../../lib/prisma';
 import { REFRESH_TTL_MS, randomToken, sha256, signAccessToken } from '../../lib/tokens';
 import { AppError } from '../../utils/AppError';
+import { checkLoginCode, sendLoginCode } from './login-code';
 
 export interface ClientInfo {
   ip?: string;
@@ -20,12 +21,13 @@ export interface ClientInfo {
 }
 
 const HOUR = 60 * 60 * 1000;
-const LINK_TTL: Record<AuthTokenType, number> = { EMAIL_VERIFY: 24 * HOUR, PASSWORD_RESET: HOUR };
+type LinkType = Exclude<AuthTokenType, 'ADMIN_LOGIN'>;
+const LINK_TTL: Record<LinkType, number> = { EMAIL_VERIFY: 24 * HOUR, PASSWORD_RESET: HOUR };
 /** Two tabs refreshing at the same moment is normal, not theft. */
 const REFRESH_RACE_GRACE_MS = 10_000;
 
 /** Creates a single-use link token and cancels any older ones of the same type. */
-async function createLinkToken(userId: string, type: AuthTokenType) {
+async function createLinkToken(userId: string, type: LinkType) {
   const token = randomToken();
   await prisma.$transaction([
     prisma.authToken.updateMany({
@@ -45,7 +47,7 @@ async function createLinkToken(userId: string, type: AuthTokenType) {
 }
 
 /** Marks a link token as used. The conditional update means it can only ever succeed once. */
-async function consumeLinkToken(token: string, type: AuthTokenType) {
+async function consumeLinkToken(token: string, type: LinkType) {
   const tokenHash = sha256(token);
   const { count } = await prisma.authToken.updateMany({
     where: { tokenHash, type, usedAt: null, expiresAt: { gt: new Date() } },
@@ -108,21 +110,25 @@ export async function signup(input: SignupInput) {
     return;
   }
 
-  // Never verified: the newest signup wins.
+  // Signing up again only sends a new link. The password that counts is the one chosen when
+  // the link is opened, so nobody can plant theirs on an address they don't own.
   const user = await prisma.user.upsert({
     where: { email: input.email },
     create: { email: input.email, name: input.name, passwordHash },
-    update: { name: input.name, passwordHash },
+    update: {},
   });
   const token = await createLinkToken(user.id, 'EMAIL_VERIFY');
   sendMail(verificationEmail(user.email, user.name, token));
 }
 
-export async function verifyEmail(token: string) {
+/** Opening the link proves who owns the address, so this is where the password is set. */
+export async function verifyEmail(token: string, password: string) {
+  const passwordHash = await hashPassword(password);
   const user = await consumeLinkToken(token, 'EMAIL_VERIFY');
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { emailVerifiedAt: user.emailVerifiedAt ?? new Date() },
+  // An old link must not change the password of an account that is already active.
+  await prisma.user.updateMany({
+    where: { id: user.id, emailVerifiedAt: null },
+    data: { passwordHash, emailVerifiedAt: new Date() },
   });
 }
 
@@ -146,6 +152,17 @@ export async function login(input: LoginInput, client: ClientInfo) {
   if (user.isBlocked) throw new AppError(403, 'ACCOUNT_BLOCKED', 'This account has been blocked');
   if (!user.emailVerifiedAt) {
     throw new AppError(403, 'EMAIL_NOT_VERIFIED', 'Please verify your email before logging in');
+  }
+  if (user.role === 'ADMIN') {
+    if (!input.code) {
+      await sendLoginCode(user);
+      throw new AppError(
+        401,
+        'LOGIN_CODE_REQUIRED',
+        'We emailed you a 6-digit code. Enter it here.',
+      );
+    }
+    await checkLoginCode(user.id, input.code);
   }
   return issueSession(user, client);
 }

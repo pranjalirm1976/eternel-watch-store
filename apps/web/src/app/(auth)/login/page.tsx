@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { loginSchema, type PublicUser } from '@shop/shared';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { Alert, Button, Field, Page } from '@/components/ui/form';
-import { api } from '@/lib/api-client';
+import { ApiError, api } from '@/lib/api-client';
 import { safeNext } from '@/lib/safe-next';
 import { formValues, useSubmit } from '@/lib/use-submit';
 
@@ -17,12 +17,20 @@ export default function LoginPage() {
   const { submit, pending, error, fieldErrors } = useSubmit(loginSchema);
   const [email, setEmail] = useState('');
   const [resent, setResent] = useState('');
+  /** Admins get a second step: the code we email them. */
+  const [needsCode, setNeedsCode] = useState(false);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setResent('');
     void submit(formValues(event.currentTarget), async (values) => {
-      const { data } = await api<PublicUser>('/auth/login', { method: 'POST', body: values });
+      const { data } = await api<PublicUser>('/auth/login', {
+        method: 'POST',
+        body: values,
+      }).catch((err: unknown) => {
+        if (err instanceof ApiError && err.code === 'LOGIN_CODE_REQUIRED') setNeedsCode(true);
+        throw err;
+      });
       setUser(data);
       router.replace(safeNext(params.get('next'), data.role === 'ADMIN' ? '/admin' : '/account'));
       router.refresh();
@@ -56,7 +64,22 @@ export default function LoginPage() {
           autoComplete="current-password"
           errors={fieldErrors.password}
         />
-        {error && <Alert>{error.message}</Alert>}
+        {needsCode && (
+          <Field
+            label="6-digit code from your email"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            autoFocus
+            errors={fieldErrors.code}
+          />
+        )}
+        {error && (
+          <Alert tone={error.code === 'LOGIN_CODE_REQUIRED' ? 'success' : 'error'}>
+            {error.message}
+          </Alert>
+        )}
         {error?.code === 'EMAIL_NOT_VERIFIED' && (
           <Button type="button" variant="secondary" onClick={() => void resend()}>
             Resend verification email
@@ -64,6 +87,11 @@ export default function LoginPage() {
         )}
         {resent && <Alert tone="success">{resent}</Alert>}
         <Button disabled={pending}>{pending ? 'Logging in…' : 'Log in'}</Button>
+        {needsCode && (
+          <Button type="button" variant="secondary" onClick={() => setNeedsCode(false)}>
+            Start again to get a new code
+          </Button>
+        )}
       </form>
       <p className="flex justify-between text-sm underline underline-offset-4">
         <Link href="/forgot-password">Forgot password?</Link>

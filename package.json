@@ -40,5 +40,8 @@
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true,
     "bcrypt@6.0.0": true
+  },
+  "dependencies": {
+    "framer-motion": "^15.0.1"
   }
 }

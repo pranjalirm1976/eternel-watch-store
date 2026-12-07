@@ -1,7 +1,13 @@
 import type { NextConfig } from 'next';
+import { PUBLIC_API_URL } from './src/lib/config';
+import { contentSecurityPolicy } from './src/lib/csp';
 
 /** Browser security settings for every page. */
 const securityHeaders = [
+  {
+    key: 'Content-Security-Policy',
+    value: contentSecurityPolicy(PUBLIC_API_URL, process.env.NODE_ENV === 'development'),
+  },
   { key: 'X-Frame-Options', value: 'DENY' }, // no framing: stops click-jacking
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

@@ -14,7 +14,7 @@ Prerequisites: **Node 22+**, **Docker Desktop** (running).
 
 ```bash
 npm install                                    # installs everything + generates the Prisma client
-npm run db:up                                  # starts PostgreSQL in Docker (port 5433)
+npm run db:up                                  # starts PostgreSQL in Docker (port 5434)
 cp apps/api/.env.example apps/api/.env         # then set JWT_ACCESS_SECRET and ADMIN_PASSWORD
 cp apps/web/.env.example apps/web/.env.local
 npm run db:migrate                             # creates all tables
@@ -52,6 +52,11 @@ deletes their photos, and sets `SEED_HOODIES=false`.
 
 - Login uses two httpOnly cookies: a 15-minute access token and a 30-day rotating refresh token.
 - Every POST/PATCH/DELETE needs the `X-CSRF-Token` header (the web app's `api()` adds it).
+- Signup only sends a link; the password is chosen when the link is opened, so nobody can plant
+  one on an address they don't own.
+- Admin logins need a second step: a 6-digit code by email (10 minutes, 5 guesses).
+- Pages carry a Content-Security-Policy (`apps/web/src/lib/csp.ts`). A new outside script, image
+  host or API has to be added there.
 - Admins are created only by `npm run db:seed`. Every `/api/v1/admin` route requires the role.
 - Without `RESEND_API_KEY`, emails and their links are printed in the API terminal.
 - Tests use the `shop_test` database, so run `npm run db:up` before `npm test`.
@@ -91,7 +96,8 @@ products have colour and size variants, API on Render. Each phase starts only af
 
 - Checkout needs a login and a saved address. Charges: ₹49 shipping, free once the goods (after
   discount, before GST) reach ₹999, plus ₹30 for Cash on Delivery. Change them with
-  `SHIPPING_FEE_PAISE`, `FREE_SHIPPING_ABOVE_PAISE` and `COD_FEE_PAISE`. No extra GST is added
+  `SHIPPING_FEE_PAISE`, `FREE_SHIPPING_ABOVE_PAISE` and `COD_FEE_PAISE`. Cash on
+  Delivery stops at ₹50,000 (`COD_MAX_ORDER_PAISE`). No extra GST is added
   on these fees; confirm that with your accountant.
 - Cash on Delivery works with no setup. For online payment put Razorpay **test mode** keys in
   `apps/api/.env` (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) and restart the API.

@@ -46,7 +46,7 @@ export function createAuthRouter() {
     limit.token,
     validate({ body: verifyEmailSchema }),
     async (req, res) => {
-      await auth.verifyEmail(req.body.token);
+      await auth.verifyEmail(req.body.token, req.body.password);
       message(res, 'Email verified. You can log in now.');
     },
   );

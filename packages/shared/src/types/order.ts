@@ -15,6 +15,9 @@ export interface CheckoutQuote extends CartView {
   /** Includes shipping and any Cash on Delivery fee. */
   grandTotalPaise: number;
   onlinePaymentAvailable: boolean;
+  /** False when the order is above codMaxPaise. */
+  codAvailable: boolean;
+  codMaxPaise: number;
   /** An unpaid order still holding stock, if there is one. */
   pendingOrderId: string | null;
 }

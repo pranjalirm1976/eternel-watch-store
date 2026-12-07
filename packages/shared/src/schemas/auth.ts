@@ -31,9 +31,16 @@ export const signupSchema = z.object({
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, 'Enter your password').max(200),
+  /** Admins only: the code we emailed after the password was accepted. */
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the 6-digit code')
+    .optional(),
 });
 export const emailOnlySchema = z.object({ email: emailSchema });
-export const verifyEmailSchema = z.object({ token: tokenSchema });
+/** The password is set here, by whoever can read the mailbox, not by whoever filled in signup. */
+export const verifyEmailSchema = z.object({ token: tokenSchema, password: newPasswordSchema });
 export const resetPasswordSchema = z.object({ token: tokenSchema, password: newPasswordSchema });
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(200),

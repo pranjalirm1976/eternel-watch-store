@@ -2,35 +2,48 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { verifyEmailSchema } from '@shop/shared';
-import { Alert, Button, Page } from '@/components/ui/form';
+import { Alert, Button, Field, Page } from '@/components/ui/form';
 import { api } from '@/lib/api-client';
-import { useSubmit } from '@/lib/use-submit';
+import { formValues, useSubmit } from '@/lib/use-submit';
 
-// A button, not automatic: some email scanners open links and would use up the token.
+// A form, not automatic: some email scanners open links and would use up the token. Asking for
+// the password here means only the owner of the mailbox decides it.
 export default function VerifyEmailPage() {
   const token = useSearchParams().get('token') ?? '';
   const { submit, pending, error, fieldErrors } = useSubmit(verifyEmailSchema);
   const [done, setDone] = useState('');
 
-  const verify = () =>
-    submit({ token }, async (body) => {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submit({ ...formValues(event.currentTarget), token }, async (body) => {
       const { data } = await api<{ message: string }>('/auth/verify-email', {
         method: 'POST',
         body,
       });
       setDone(data.message);
     });
+  }
 
   return (
     <Page title="Verify your email">
       {done ? (
         <Alert tone="success">{done}</Alert>
       ) : (
-        <Button disabled={pending} onClick={() => void verify()}>
-          {pending ? 'Verifying…' : 'Verify my email'}
-        </Button>
+        <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+          <p className="text-sm">
+            Choose the password for your account. It can be the one you signed up with.
+          </p>
+          <Field
+            label="Password (8+ characters, with a letter and a number)"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            errors={fieldErrors.password}
+          />
+          <Button disabled={pending}>{pending ? 'Verifying…' : 'Verify my email'}</Button>
+        </form>
       )}
       {(error || fieldErrors.token) && (
         <Alert>{error?.message ?? 'This link is incomplete. Open it from your email again.'}</Alert>

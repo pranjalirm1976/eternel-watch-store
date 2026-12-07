@@ -35,8 +35,8 @@ describe('signup and verification', () => {
     const early = await browser.post('/auth/login', { email, password: PASSWORD });
     expect(early.body.error.code).toBe('EMAIL_NOT_VERIFIED');
 
-    await browser.post('/auth/verify-email', { token }).expect(200);
-    await browser.post('/auth/verify-email', { token }).expect(400); // single use
+    await browser.post('/auth/verify-email', { token, password: PASSWORD }).expect(200);
+    await browser.post('/auth/verify-email', { token, password: PASSWORD }).expect(400); // single use
     await browser.post('/auth/login', { email, password: PASSWORD }).expect(200);
   });
 
@@ -44,7 +44,9 @@ describe('signup and verification', () => {
     const browser = await createBrowser();
     await browser.post('/auth/signup', { name: 'Asha', email, password: PASSWORD });
     await prisma.authToken.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
-    await browser.post('/auth/verify-email', { token: lastEmailToken(email) }).expect(400);
+    await browser
+      .post('/auth/verify-email', { token: lastEmailToken(email), password: PASSWORD })
+      .expect(400);
   });
 
   it('resends a working verification link, only to unverified accounts', async () => {
@@ -53,7 +55,9 @@ describe('signup and verification', () => {
     testOutbox.length = 0;
 
     await browser.post('/auth/resend-verification', { email }).expect(200);
-    await browser.post('/auth/verify-email', { token: lastEmailToken(email) }).expect(200);
+    await browser
+      .post('/auth/verify-email', { token: lastEmailToken(email), password: PASSWORD })
+      .expect(200);
 
     testOutbox.length = 0;
     await browser.post('/auth/resend-verification', { email }).expect(200);
@@ -69,6 +73,34 @@ describe('signup and verification', () => {
     const after = await prisma.user.findUniqueOrThrow({ where: { email } });
     expect(after.passwordHash).toBe(before.passwordHash);
     expect(testOutbox.at(-1)?.subject).toBe('You already have an account');
+  });
+
+  it('never activates a password planted by someone else', async () => {
+    const thief = 'Planted1234';
+    const browser = await createBrowser();
+    const signup = (password: string) =>
+      browser.post('/auth/signup', { name: 'Asha', email, password }).expect(202);
+    const login = (password: string) => browser.post('/auth/login', { email, password });
+
+    // Before and after the real owner signs up: the owner opens the newest link either way.
+    await signup(thief);
+    await signup(PASSWORD);
+    await signup(thief);
+    const token = lastEmailToken(email);
+    await browser.post('/auth/verify-email', { token }).expect(400); // a password is required
+    await browser.post('/auth/verify-email', { token, password: PASSWORD }).expect(200);
+    await login(thief).expect(401);
+    await login(PASSWORD).expect(200);
+  });
+
+  it('does not let an old link change an active account', async () => {
+    const browser = await createBrowser();
+    await browser.post('/auth/signup', { name: 'Asha', email, password: PASSWORD });
+    const token = lastEmailToken(email);
+    await prisma.user.update({ where: { email }, data: { emailVerifiedAt: new Date() } });
+    await browser.post('/auth/verify-email', { token, password: 'Different123' });
+    await browser.post('/auth/login', { email, password: 'Different123' }).expect(401);
+    await browser.post('/auth/login', { email, password: PASSWORD }).expect(200);
   });
 
   it('ignores a sneaky role field and rejects weak passwords', async () => {
@@ -118,6 +150,64 @@ describe('login and cookies', () => {
     await prisma.user.update({ where: { email }, data: { isBlocked: true } });
     await browser.get('/auth/me').expect(401);
     await browser.post('/auth/refresh').expect(401);
+  });
+});
+
+describe('admin two-step login', () => {
+  async function adminBrowser() {
+    const browser = await signupAndVerify(email);
+    await prisma.user.update({ where: { email }, data: { role: 'ADMIN' } });
+    const login = async (code?: string) => {
+      // A fresh app each time, so the per-address limit doesn't hide the limits on the code.
+      const b = await createBrowser();
+      return b.post('/auth/login', { email, password: PASSWORD, ...(code ? { code } : {}) });
+    };
+    return { browser, login };
+  }
+  const emailedCode = () => testOutbox.at(-1)!.text.match(/code is (\d{6})/)![1]!;
+  const wrong = (code: string) => (code === '000000' ? '111111' : '000000');
+
+  it('needs the emailed code, which works once', async () => {
+    const { login } = await adminBrowser();
+    const first = await login();
+    expect([first.status, first.body.error.code]).toEqual([401, 'LOGIN_CODE_REQUIRED']);
+    expect(cookieValue(first, 'access_token')).toBeUndefined();
+    const code = emailedCode();
+    expect((await login(wrong(code))).body.error.code).toBe('INVALID_LOGIN_CODE');
+    expect((await login(code)).status).toBe(200);
+    expect((await login(code)).status).toBe(401);
+  });
+
+  it('sends no code for a wrong password', async () => {
+    const { browser } = await adminBrowser();
+    testOutbox.length = 0;
+    await browser.post('/auth/login', { email, password: 'nope12345' }).expect(401);
+    expect(testOutbox).toHaveLength(0);
+  });
+
+  it('refuses the right code after 5 wrong guesses, when expired, or when replaced', async () => {
+    const { login } = await adminBrowser();
+    await login();
+    const guessed = emailedCode();
+    for (let i = 0; i < 5; i++) await login(wrong(guessed));
+    expect((await login(guessed)).status).toBe(401);
+
+    await login();
+    const expired = emailedCode();
+    await prisma.authToken.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
+    expect((await login(expired)).status).toBe(401);
+
+    await login();
+    const replaced = emailedCode();
+    await login();
+    if (emailedCode() !== replaced) expect((await login(replaced)).status).toBe(401);
+    expect((await login(emailedCode())).status).toBe(200);
+  });
+
+  it('limits how many codes are sent, whatever address asks', async () => {
+    const { login } = await adminBrowser();
+    for (let i = 0; i < 5; i++) expect((await login()).status).toBe(401);
+    expect((await login()).status).toBe(429);
   });
 });
 

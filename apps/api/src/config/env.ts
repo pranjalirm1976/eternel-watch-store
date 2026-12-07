@@ -71,6 +71,8 @@ export const envSchema = z
     SHIPPING_FEE_PAISE: z.coerce.number().int().min(0).default(4900),
     FREE_SHIPPING_ABOVE_PAISE: z.coerce.number().int().min(0).default(99900),
     COD_FEE_PAISE: z.coerce.number().int().min(0).default(3000),
+    // Orders above this total must be paid online (5000000 = ₹50,000).
+    COD_MAX_ORDER_PAISE: z.coerce.number().int().min(0).default(5_000_000),
 
     // Shipping through Shiprocket (Settings → API → create an API user; Settings → Pickup
     // Addresses for the location name). Optional: without them, admins type the courier and

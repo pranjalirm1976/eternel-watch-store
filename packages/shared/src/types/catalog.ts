@@ -144,6 +144,8 @@ export interface StoreInfo {
   shippingFeePaise: number;
   freeShippingAbovePaise: number;
   codFeePaise: number;
+  /** The largest order total that can be paid by Cash on Delivery. */
+  codMaxPaise: number;
   returnWindowDays: number;
   /** The business behind the shop, for the contact and policy pages. Null until set. */
   business: {

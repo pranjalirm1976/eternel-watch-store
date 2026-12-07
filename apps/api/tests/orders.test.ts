@@ -161,6 +161,24 @@ describe('Cash on Delivery', () => {
     expect(await stockOf(id)).toBe(5);
   });
 
+  it('is refused above the limit, even if the browser asks anyway', async () => {
+    const id = await variant(5, 5_000_000); // ₹50,000 before GST
+    const { quote, browser, body, place } = await shopper('asha@example.com', id, 'COD');
+    expect(quote).toMatchObject({ codAvailable: false, codMaxPaise: 5_000_000 });
+    expect((await place().expect(409)).body.error.code).toBe('COD_LIMIT');
+    expect(await stockOf(id)).toBe(5);
+
+    const online = (await browser.post('/me/checkout/quote', { paymentMethod: 'RAZORPAY' })).body
+      .data;
+    await browser
+      .post('/me/orders', {
+        ...body,
+        paymentMethod: 'RAZORPAY',
+        expectedTotalPaise: online.grandTotalPaise,
+      })
+      .expect(201);
+  });
+
   it('never sells the last item twice', async () => {
     const id = await variant(1);
     const asha = await shopper('asha@example.com', id, 'COD');

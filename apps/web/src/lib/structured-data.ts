@@ -1,4 +1,4 @@
-import type { ProductDetail } from '@shop/shared';
+import { scriptJson, type ProductDetail } from '@shop/shared';
 import { STORE_NAME } from '@/config/store';
 import { SITE_URL } from './config';
 
@@ -44,5 +44,5 @@ export function productJsonLd(product: ProductDetail) {
         }
       : {}),
   };
-  return JSON.stringify(data).replaceAll('<', '\u003c');
+  return scriptJson(data);
 }

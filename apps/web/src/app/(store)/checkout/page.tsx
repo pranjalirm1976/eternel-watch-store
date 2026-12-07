@@ -53,6 +53,7 @@ export default function CheckoutPage() {
     addresses.data?.[0]?.id;
   const blocked =
     !quote ||
+    (method === 'COD' && !quote.codAvailable) ||
     quote.lines.some((l) => l.problem) ||
     (quote.coupon !== null && !quote.coupon.applied);
 
@@ -140,9 +141,11 @@ export default function CheckoutPage() {
                 type="radio"
                 name="method"
                 checked={method === 'COD'}
+                disabled={!quote.codAvailable}
                 onChange={() => setMethod('COD')}
               />
               Cash on Delivery
+              {!quote.codAvailable && ` — only for orders up to ${formatPaise(quote.codMaxPaise)}`}
             </label>
             <label className="flex gap-3">
               <input
@@ -189,7 +192,9 @@ export default function CheckoutPage() {
             <Alert>
               {quote.coupon && !quote.coupon.applied
                 ? quote.coupon.message
-                : 'Some items need a change.'}{' '}
+                : quote.lines.some((l) => l.problem)
+                  ? 'Some items need a change.'
+                  : 'Choose online payment, or make the order smaller.'}{' '}
               <Link href="/cart" className="underline">
                 Go to your cart
               </Link>

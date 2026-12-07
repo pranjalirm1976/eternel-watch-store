@@ -7,6 +7,7 @@ export * from './types/auth';
 export * from './schemas/catalog';
 export * from './types/catalog';
 export * from './utils/slug';
+export * from './utils/script-json';
 export * from './schemas/engagement';
 export * from './types/engagement';
 export * from './schemas/cart';
