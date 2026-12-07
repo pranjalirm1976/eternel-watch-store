@@ -31,8 +31,8 @@ describe('homepage slides', () => {
       'Skeleton and pocket',
     ]);
     const [chronographs, dress] = res.body.data;
-    expect(chronographs.products).toHaveLength(2);
-    expect(chronographs.products[0].slug).toBe('chronograph-noir');
+    expect(chronographs.products).toHaveLength(3);
+    expect(chronographs.products[0].slug).toBe('chronograph-x');
     expect(chronographs.products[0]).toMatchObject({ imageUrl: expect.any(String) });
     expect(dress.products.map((p: { slug: string }) => p.slug)).toEqual(['rosee', 'monolith']);
   });

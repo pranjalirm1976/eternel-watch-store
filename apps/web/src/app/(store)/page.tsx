@@ -1,46 +1,26 @@
-import Image from 'next/image';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
-import { ArrowRightIcon } from '@/components/store/icons';
-import { getCollections, getHomeSlides, getProducts } from '@/lib/catalog';
+import { SearchFilters } from '@/components/catalog/SearchFilters';
+import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
+import { ScrollStory } from '@/components/story/ScrollStory';
+import { Loader } from '@/components/ui/Loader';
+import { getCollections, getFilters, getHomeSlides, getProducts } from '@/lib/catalog';
 
 // (store) is a "route group": the folder name is NOT part of the URL, so this is "/".
 
-/** A photo hero. The scroll-driven 3D watch takes this place in the next step. */
-function Hero() {
-  return (
-    <section className="relative -mt-16 flex min-h-[min(88svh,820px)] items-end overflow-hidden md:items-center">
-      <Image
-        src="/watches/hero.webp"
-        alt="A black chronograph on a tan leather strap, lying on weathered wood"
-        fill
-        preload
-        sizes="100vw"
-        className="object-cover object-[30%_50%]"
-      />
-      <div className="absolute inset-0 bg-linear-to-t from-ink-black via-ink-black/55 to-ink-black/20 md:bg-linear-to-l md:via-ink-black/70 md:to-transparent" />
-      <div className="relative mx-auto flex w-full max-w-[1440px] px-5 pt-72 pb-14 md:justify-end md:px-14 md:py-24">
-        <div className="flex max-w-md flex-col items-start gap-5">
-          <h1 className="text-[clamp(44px,6vw,84px)] leading-none">Timeless horology.</h1>
-          <p className="text-warm-white/85">
-            Automatic chronographs, open-worked movements and quiet dress watches, made to be worn
-            for decades.
-          </p>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-3 rounded-sm bg-gold px-6 py-3 text-sm font-medium text-ink-black transition-colors hover:bg-champagne"
-          >
-            Browse the watches <ArrowRightIcon />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+export const metadata: Metadata = {
+  description:
+    'Take the ÉTERNEL Chronograph X apart as you scroll, then browse chronographs, dress, dive and skeleton watches.',
+};
 
 async function Shop() {
-  const [slides, collections] = await Promise.all([getHomeSlides(), getCollections()]);
+  const [slides, collections, filters] = await Promise.all([
+    getHomeSlides(),
+    getCollections(),
+    getFilters({}),
+  ]);
   // Until Admin ticks "Show on homepage" on a category, show the newest watches.
   const sections = slides.length
     ? slides.map((s) => ({
@@ -57,6 +37,17 @@ async function Shop() {
       ];
   return (
     <>
+      <details className="group border-y border-line">
+        <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-sm text-warm-white/85 hover:text-champagne">
+          Search and filter
+          <span aria-hidden="true" className="text-lg leading-none group-open:rotate-45">
+            +
+          </span>
+        </summary>
+        <div className="pb-6">
+          <SearchFilters chosen={{}} filters={filters} />
+        </div>
+      </details>
       {sections.map((s) => (
         <section key={s.href} className="flex flex-col gap-5">
           <div className="flex items-baseline justify-between gap-4">
@@ -89,15 +80,36 @@ async function Shop() {
   );
 }
 
+/**
+ * The 3D scroll story, then the shop. The story starts at the very top of the page, behind the
+ * demo line and the navbar, so its stage fills the screen.
+ */
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col">
-      <Hero />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-5 py-16">
-        <Suspense fallback={<p>Loading watches…</p>}>
-          <Shop />
-        </Suspense>
-      </div>
-    </main>
+    <SmoothScrollProvider>
+      <main className="-mt-[calc(4rem+1px+var(--notice))] flex flex-1 flex-col">
+        <Loader />
+        <ScrollStory />
+        <section
+          id="shop"
+          aria-labelledby="shop-title"
+          className="relative scroll-mt-16 bg-linear-to-b from-ink to-ink-black to-40%"
+        >
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-5 py-20 md:py-28">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+              <h2 id="shop-title" className="text-[clamp(40px,5vw,64px)] leading-none">
+                The watches
+              </h2>
+              <Link href="/products" className="text-sm underline underline-offset-4">
+                See all watches
+              </Link>
+            </div>
+            <Suspense fallback={<p className="min-h-[60vh]">Loading watches…</p>}>
+              <Shop />
+            </Suspense>
+          </div>
+        </section>
+      </main>
+    </SmoothScrollProvider>
   );
 }

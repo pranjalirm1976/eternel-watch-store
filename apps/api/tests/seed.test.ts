@@ -40,7 +40,7 @@ describe('sample watches', () => {
     });
   });
 
-  it('links every watch to real photo files, never a drawing or a placeholder', async () => {
+  it('links every watch to picture files that exist, never a drawing or a placeholder', async () => {
     await seedWatches(prisma);
     const images = await prisma.productImage.findMany();
     expect(images).toHaveLength(WATCHES.length * 2);
@@ -83,7 +83,7 @@ describe('sample watches', () => {
     try {
       mkdirSync(join(dir, 'watches/monolith'), { recursive: true });
       writeFileSync(join(dir, 'watches/monolith/main.webp'), 'x');
-      writeFileSync(join(dir, 'watches/hero.webp'), 'x');
+      writeFileSync(join(dir, 'watches/own-photo.webp'), 'x');
 
       const browser = await loggedIn('asha@example.com');
       const addressId = (
@@ -118,7 +118,7 @@ describe('sample watches', () => {
       ]);
       expect(await prisma.order.count()).toBe(1);
       expect(existsSync(join(dir, 'watches/monolith'))).toBe(false);
-      expect(existsSync(join(dir, 'watches/hero.webp'))).toBe(true);
+      expect(existsSync(join(dir, 'watches/own-photo.webp'))).toBe(true);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -234,6 +234,25 @@ describe('CSRF', () => {
   });
 });
 
+describe('who is here', () => {
+  it('answers null for a visitor, the user when logged in, and 401 for a dead session', async () => {
+    const visitor = await createBrowser();
+    expect((await visitor.get('/auth/session').expect(200)).body).toEqual({ data: null });
+
+    const browser = await loggedIn(email);
+    const { data } = (await browser.get('/auth/session').expect(200)).body;
+    expect(data).toEqual((await browser.get('/auth/me').expect(200)).body.data);
+    expect(data).toMatchObject({ email });
+    expect(data).not.toHaveProperty('passwordHash');
+
+    // Only a refresh cookie left: the web app must be told to refresh, not that nobody is here.
+    await request(browser.app)
+      .get('/api/v1/auth/session')
+      .set('Cookie', ['refresh_token=expired-or-made-up'])
+      .expect(401);
+  });
+});
+
 describe('refresh rotation', () => {
   async function loginAndGetRefresh() {
     const browser = await signupAndVerify(email);

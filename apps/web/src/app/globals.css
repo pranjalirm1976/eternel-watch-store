@@ -51,6 +51,15 @@
   --color-warm-white: var(--warm-white);
   --color-mute: var(--mute);
   --color-error: var(--error);
+
+  /* The 3D story and inspector (the live ÉTERNEL site's tokens). */
+  --color-ink: #080a0d;
+  --color-ivory: #ffffff;
+  --color-mist: #9aa0a6;
+  --color-hairline: rgb(255 255 255 / 0.08);
+  --font-display: var(--font-bodoni), 'Didot', 'Times New Roman', serif;
+  --tracking-luxe: 0.32em;
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -107,4 +116,40 @@ body {
     background: var(--gold);
     color: var(--ink-black);
   }
+}
+
+/* Height of the "Demo Store" line, when it is shown. */
+.store {
+  --notice: 0px;
+}
+.store:has([data-demo-notice]) {
+  --notice: 2.25rem;
+}
+
+/* The 3D story, inspector and product viewer keep the look of the original ÉTERNEL site. */
+.eternel {
+  --gold: #c6a46a;
+
+  font-family: var(--font-manrope), 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
+  color-scheme: dark;
+}
+
+@layer base {
+  .eternel :where(h1, h2, h3) {
+    font-weight: inherit;
+    letter-spacing: normal;
+  }
+}
+
+/* Lenis (smooth scrolling on the homepage) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }

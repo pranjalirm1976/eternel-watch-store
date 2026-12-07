@@ -103,7 +103,7 @@ function BagDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[100]">
+        <div className="fixed inset-0 z-[100]" data-lenis-prevent>
           <motion.div
             className="absolute inset-0 bg-black/60 backdrop-blur-[3px]"
             onClick={onClose}

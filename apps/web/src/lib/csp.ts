@@ -13,6 +13,7 @@ export function contentSecurityPolicy(apiUrl: string, isDev: boolean) {
     'script-src': [
       "'self'",
       "'unsafe-inline'",
+      "'wasm-unsafe-eval'", // unpacks the 3D model (WebAssembly only, not JavaScript eval)
       'https://checkout.razorpay.com',
       ...(isDev ? ["'unsafe-eval'"] : []),
     ],

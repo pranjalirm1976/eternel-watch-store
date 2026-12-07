@@ -70,7 +70,6 @@ export async function clearSamples(prisma: PrismaClient, publicDir = PUBLIC_DIR)
     [...WATCHES.map((w) => w.slug), ...GARMENT_SLUGS],
     [...WATCH_RANGES.map((r) => r.slug), ...GARMENT_CATEGORY_SLUGS],
   );
-  // Only the product photos: /watches/hero.webp belongs to the homepage.
   let removedPhotos = 0;
   for (const { slug } of WATCHES) {
     const dir = join(publicDir, 'watches', slug);

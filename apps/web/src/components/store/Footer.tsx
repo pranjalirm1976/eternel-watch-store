@@ -21,7 +21,10 @@ export function Footer() {
     <footer className="mt-auto border-t border-line">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-12 md:flex-row md:items-start md:justify-between md:px-14">
         <div className="flex flex-col gap-3">
-          <Link href="/" className="text-[15px] tracking-[0.32em] text-champagne uppercase">
+          <Link
+            href="/"
+            className="font-display text-lg font-normal tracking-luxe text-champagne uppercase"
+          >
             {STORE_NAME}
           </Link>
           <p className="font-heading text-xl text-warm-white/80 italic">{TAGLINE}</p>

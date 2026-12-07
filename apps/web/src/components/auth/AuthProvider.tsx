@@ -17,7 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null | undefined>(undefined);
 
   useEffect(() => {
-    api<PublicUser>('/auth/me')
+    api<PublicUser | null>('/auth/session')
       .then((res) => setUser(res.data))
       .catch(() => setUser(null));
   }, []);

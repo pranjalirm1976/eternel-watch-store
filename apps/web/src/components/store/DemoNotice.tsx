@@ -12,10 +12,13 @@ async function Notice() {
   return (
     <aside
       aria-label="Demo store"
-      className="relative z-50 bg-gold px-5 py-2 text-center text-[13px] leading-snug font-medium text-ink-black"
+      // One line of fixed height: the homepage story is laid out around it (--notice in globals.css).
+      data-demo-notice
+      className="relative z-50 flex h-9 items-center justify-center gap-1 overflow-hidden bg-gold px-4 text-[13px] font-medium whitespace-nowrap text-ink-black"
     >
-      <strong className="font-semibold">Demo Store.</strong> Sample watches and prices. No payment
-      is taken and nothing is shipped.
+      <strong className="font-semibold">Demo Store.</strong>
+      <span className="hidden sm:inline">Sample watches and prices.</span>
+      <span>No payment, nothing is shipped.</span>
     </aside>
   );
 }

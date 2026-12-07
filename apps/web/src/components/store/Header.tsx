@@ -42,7 +42,10 @@ export function Header() {
       fallback={
         <header className="sticky top-0 z-40 border-b border-transparent bg-ink-black/85">
           <div className="mx-auto flex h-16 max-w-[1440px] items-center px-5 md:px-14">
-            <Link href="/" className="text-[15px] tracking-[0.32em] text-champagne uppercase">
+            <Link
+              href="/"
+              className="font-display text-lg font-normal tracking-luxe text-champagne uppercase"
+            >
               {STORE_NAME}
             </Link>
           </div>
@@ -67,7 +70,7 @@ function Navbar() {
   const accountRef = useDismiss(menu === 'account', close);
   const count = cart?.itemCount ?? 0;
   const checkout = pathname.startsWith('/checkout');
-  // The homepage navbar sits over the hero photo.
+  // The homepage navbar sits over the 3D story.
   const home = pathname === '/';
   const overHero = home && !scrolled && menu === null && !searching;
 
@@ -79,11 +82,15 @@ function Navbar() {
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // On the homepage the bar stays clear over the 3D story and fills in at the shop below it.
+    const onScroll = () => {
+      const shop = home ? document.getElementById('shop') : null;
+      setScrolled(shop ? shop.getBoundingClientRect().top <= 64 : window.scrollY > 8);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [home]);
 
   const accountLinks: [string, string][] = user
     ? [
@@ -138,10 +145,8 @@ function Navbar() {
 
         <Link
           href="/"
-          className={`mr-auto text-[15px] uppercase md:mr-0 ${
-            home
-              ? 'font-light tracking-[0.42em] text-warm-white'
-              : 'font-normal tracking-[0.32em] text-champagne'
+          className={`mr-auto font-display text-lg font-normal tracking-luxe uppercase md:mr-0 ${
+            home ? 'text-warm-white' : 'text-champagne'
           }`}
         >
           {STORE_NAME}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono, Cormorant_Garamond } from 'next/font/google';
+import { Bodoni_Moda, Cormorant_Garamond, Geist, Geist_Mono, Manrope } from 'next/font/google';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { CartProvider } from '@/components/cart/CartProvider';
 import { STORE_NAME, TAGLINE } from '@/config/store';
@@ -24,6 +24,19 @@ const cormorant = Cormorant_Garamond({
   style: ['normal', 'italic'],
 });
 
+/** The 3D story and inspector, and the wordmark everywhere. */
+const bodoni = Bodoni_Moda({
+  variable: '--font-bodoni',
+  subsets: ['latin'],
+  weight: ['400', '500'],
+});
+
+const manrope = Manrope({
+  variable: '--font-manrope',
+  subsets: ['latin'],
+  weight: ['300', '400', '500'],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: STORE_NAME, template: `%s · ${STORE_NAME}` },
@@ -36,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en-IN"
-      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${bodoni.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <AuthProvider>

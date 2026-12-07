@@ -1,7 +1,8 @@
 /**
  * SAMPLE WATCHES for the demo store. ÉTERNEL is this shop's own label; Norvane, Aurivelle and
  * Kestrane are made up. Names, specifications and prices are invented. The photos are real and
- * free to use (docs/SAMPLE_PHOTOS.md), and each description matches what its photo shows.
+ * free to use (docs/SAMPLE_PHOTOS.md), and each description matches what its photo shows. The
+ * flagship Chronograph X exists only as our 3D model, so its pictures are stills of that model.
  *
  * Safe to run again: a watch is created only when its slug is missing, so edits made in Admin
  * are never overwritten.
@@ -47,6 +48,31 @@ export const WATCH_RANGES: readonly Range[] = [
     name: 'Chronographs and calendars',
     slug: 'chronographs-and-calendars',
     watches: [
+      {
+        slug: 'chronograph-x', // FLAGSHIP_SLUG in apps/web/src/config/store.ts
+        title: 'Chronograph X',
+        brand: 'ÉTERNEL',
+        code: 'ET-X',
+        dial: 'Forest green',
+        hex: '#123A26',
+        sizes: [41],
+        pricePaise: 38_500_000,
+        summary:
+          'Our flagship: a black titanium case, a deep forest green lacquered dial and an automatic movement on show through the caseback.',
+        features: [
+          'Domed sapphire crystal',
+          'Champagne gold hands and hour markers',
+          'Engraved minute scale on the bezel',
+          'Exhibition caseback',
+          'Black leather strap',
+        ],
+        movement: 'Automatic',
+        caseMaterial: 'Titanium',
+        strapMaterial: 'Leather',
+        crystal: 'Domed sapphire',
+        waterResistanceM: 50,
+        warrantyMonths: 60,
+      },
       {
         slug: 'chronograph-noir',
         title: 'Chronograph Noir',

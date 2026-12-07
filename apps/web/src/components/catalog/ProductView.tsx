@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import type { ProductDetail } from '@shop/shared';
 import { AddToCart } from '@/components/cart/AddToCart';
+import { ProductViewer } from '@/components/viewer/ProductViewer';
+import { FLAGSHIP_SLUG } from '@/config/store';
 import { Price } from './Price';
 import { ProductImg } from './ProductImg';
 import { Stars } from './Stars';
@@ -14,7 +16,7 @@ const pill = (selected: boolean) =>
     selected ? 'border-foreground font-semibold' : 'border-black/20 dark:border-white/25'
   }`;
 
-/** Photos, the dial colour and case size pickers, and the specifications. */
+/** Photos (or the 3D watch, for the flagship), the dial colour and case size pickers, and the specifications. */
 export function ProductView({ product }: { product: ProductDetail }) {
   const first = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(first?.id);
@@ -37,25 +39,29 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <div className="flex flex-col gap-3">
-        <ProductImg src={image?.url ?? null} alt={image?.alt ?? product.title} />
-        {images.length > 1 && (
-          <div className="flex flex-wrap gap-2">
-            {images.map((i, n) => (
-              <button
-                key={i.id}
-                type="button"
-                aria-label={`Photo ${n + 1}`}
-                aria-pressed={i.id === image?.id}
-                className="w-16 cursor-pointer rounded-lg aria-pressed:outline-2"
-                onClick={() => setImageId(i.id)}
-              >
-                <ProductImg src={i.url} alt="" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      {product.slug === FLAGSHIP_SLUG ? (
+        <ProductViewer title={product.title} />
+      ) : (
+        <div className="flex flex-col gap-3">
+          <ProductImg src={image?.url ?? null} alt={image?.alt ?? product.title} />
+          {images.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {images.map((i, n) => (
+                <button
+                  key={i.id}
+                  type="button"
+                  aria-label={`Photo ${n + 1}`}
+                  aria-pressed={i.id === image?.id}
+                  className="w-16 cursor-pointer rounded-lg aria-pressed:outline-2"
+                  onClick={() => setImageId(i.id)}
+                >
+                  <ProductImg src={i.url} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col gap-4">
         {product.brand && <p className="text-xs uppercase opacity-60">{product.brand}</p>}

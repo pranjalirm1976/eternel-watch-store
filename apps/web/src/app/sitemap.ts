@@ -7,6 +7,7 @@ import { SITE_URL } from '@/lib/config';
 const PAGES = [
   '',
   '/products',
+  '/viewer',
   '/contact',
   '/shipping-policy',
   '/returns-policy',

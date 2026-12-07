@@ -28,21 +28,22 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 
 ## Everyday commands
 
-| Command                    | What it does                                              |
-| -------------------------- | --------------------------------------------------------- |
-| `npm run dev`              | Run API + web with auto-reload                            |
-| `npm test`                 | Run all tests                                             |
-| `npm run typecheck`        | TypeScript checks in every package                        |
-| `npm run lint`             | ESLint                                                    |
-| `npm run format`           | Auto-format with Prettier                                 |
-| `npm run db:migrate`       | After editing `schema.prisma`: create + apply a migration |
-| `npm run db:studio`        | Browse the database in your browser                       |
-| `npm run db:down`          | Stop the Docker database (data is kept)                   |
-| `npm run db:clear-samples` | Remove the sample watches and their photos                |
+| Command                            | What it does                                              |
+| ---------------------------------- | --------------------------------------------------------- |
+| `npm run dev`                      | Run API + web with auto-reload                            |
+| `npm test`                         | Run all tests                                             |
+| `npm run typecheck`                | TypeScript checks in every package                        |
+| `npm run lint`                     | ESLint                                                    |
+| `npm run format`                   | Auto-format with Prettier                                 |
+| `npm run db:migrate`               | After editing `schema.prisma`: create + apply a migration |
+| `npm run db:studio`                | Browse the database in your browser                       |
+| `npm run db:down`                  | Stop the Docker database (data is kept)                   |
+| `npm run db:clear-samples`         | Remove the sample watches and their photos                |
+| `npm run verify:shop -w @shop/web` | Browser checks, see "The 3D watch"                        |
 
 ## Sample watches and demo mode
 
-- `npm run db:seed` adds 8 sample watches in 4 categories, with real photos. Sources, licences and
+- `npm run db:seed` adds 9 sample watches in 4 categories: the 3D flagship and 8 with real photos. Sources, licences and
   what is invented: [docs/SAMPLE_PHOTOS.md](docs/SAMPLE_PHOTOS.md). Running it again never
   overwrites edits made in Admin. `npm run db:clear-samples` removes them.
 - Admin → Categories → "Show on homepage" picks the homepage sections, in sort order.
@@ -52,6 +53,18 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
   emails. With it on, the API refuses to start with a live Razorpay key or a Shiprocket account.
 - To sell for real: clear the samples, start from an empty database (demo orders look like unpaid
   Cash on Delivery orders) and set `DEMO_MODE=false`.
+
+## The 3D watch
+
+- `/` opens with the scroll story (the watch comes apart and goes back together), then the shop.
+  `/viewer` is the 19-part inspector. The product page of `FLAGSHIP_SLUG`
+  (`apps/web/src/config/store.ts`) shows the model instead of photos.
+- The code comes from the `main` branch of the ÉTERNEL 3D site. Text: `src/content/story.ts`.
+  Movement: `src/lib/explode-choreography.ts`. Model: `public/models/eternel-chronograph-x.glb`.
+- Frames are drawn only while something moves and the watch is on screen. Without WebGL 2, with
+  data saving on, or if the model fails to load, a picture is shown and the page works as usual.
+- Browser checks use your installed Chrome, with the API and web app running and the samples
+  seeded: `npm run verify:story`, `verify:viewer` and `verify:shop`, each with `-w @shop/web`.
 
 ## Accounts and security
 

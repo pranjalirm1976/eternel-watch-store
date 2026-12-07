@@ -123,6 +123,19 @@ export function createAuthRouter() {
     },
   );
 
+  // Who is here? Null for a visitor with no login cookies, which is not an error.
+  router.get(
+    '/session',
+    (req, res, next) => {
+      if (req.cookies?.[COOKIE.access] || refreshCookie(req)) return next();
+      res.json({ data: null });
+    },
+    requireAuth,
+    (req, res) => {
+      res.json({ data: getAuth(req).user });
+    },
+  );
+
   router.get('/me', requireAuth, (req, res) => {
     res.json({ data: getAuth(req).user });
   });

@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import type { NextConfig } from 'next';
 import { PUBLIC_API_URL } from './src/lib/config';
 import { contentSecurityPolicy } from './src/lib/csp';
@@ -18,10 +19,18 @@ const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
 ];
 
+// Next compresses the 3D model on the fly, which removes Content-Length. three.js reads the size
+// from X-File-Size instead, so the loading bar can show real progress.
+const MODEL_PATH = '/models/eternel-chronograph-x.glb';
+const modelBytes = statSync(`public${MODEL_PATH}`).size;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: MODEL_PATH, headers: [{ key: 'X-File-Size', value: String(modelBytes) }] },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,
