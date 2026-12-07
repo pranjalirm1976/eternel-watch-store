@@ -75,11 +75,18 @@ async function Listing({ searchParams }: { searchParams: Query }) {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <div>
+        <p className="kicker mb-4">The collection</p>
+        <h1>{title}</h1>
+      </div>
       {!chosen.collection && children.length > 0 && (
-        <nav className="flex flex-wrap gap-4 text-sm underline underline-offset-4">
+        <nav className="flex flex-wrap gap-x-7 gap-y-3 text-sm">
           {children.map((c) => (
-            <Link key={c.id} href={`/products?category=${c.slug}`}>
+            <Link
+              key={c.id}
+              href={`/products?category=${c.slug}`}
+              className="text-mist transition-colors hover:text-gold"
+            >
               {c.name}
             </Link>
           ))}
@@ -87,12 +94,14 @@ async function Listing({ searchParams }: { searchParams: Query }) {
       )}
       {/* The key resets the inputs when the address changes. */}
       <SearchFilters key={JSON.stringify(chosen)} chosen={chosen} filters={filters} />
-      <p className="text-sm opacity-70">{meta?.total ?? 0} found</p>
+      <p className="text-sm text-mist">
+        {meta?.total ?? 0} {meta?.total === 1 ? 'watch' : 'watches'}
+      </p>
       <ProductGrid products={data} />
       {meta && meta.totalPages > 1 && (
         <nav className="flex items-center gap-4 text-sm" aria-label="Pages">
           {meta.page > 1 && <Link href={pageLink(meta.page - 1)}>← Previous</Link>}
-          <span className="opacity-70">
+          <span className="text-mist">
             Page {meta.page} of {meta.totalPages}
           </span>
           {meta.page < meta.totalPages && <Link href={pageLink(meta.page + 1)}>Next →</Link>}
@@ -104,7 +113,7 @@ async function Listing({ searchParams }: { searchParams: Query }) {
 
 export default function ProductsPage({ searchParams }: PageProps<'/products'>) {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
+    <main className="page gap-8">
       <Suspense fallback={<p>Loading watches…</p>}>
         <Listing searchParams={searchParams} />
       </Suspense>

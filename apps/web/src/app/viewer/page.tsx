@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DemoNotice } from '@/components/store/DemoNotice';
 import { ViewerApp } from '@/components/viewer/ViewerApp';
 
 export const metadata: Metadata = {
@@ -11,5 +12,10 @@ export const metadata: Metadata = {
  * each of the 19 parts by name. The nav bar links back to the scroll story at "/".
  */
 export default function ViewerPage() {
-  return <ViewerApp />;
+  return (
+    <>
+      <DemoNotice />
+      <ViewerApp />
+    </>
+  );
 }

@@ -42,8 +42,8 @@ function Activity() {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">Activity log</h1>
-      <p className="text-sm opacity-70">
+      <h1>Activity log</h1>
+      <p className="text-sm text-mist">
         Every change made in the admin panel: who, what and when.
         {entityId && ' Showing one record only.'}
       </p>
@@ -62,14 +62,14 @@ function Activity() {
       </Select>
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
-      {data?.length === 0 && <p className="text-sm opacity-70">Nothing recorded yet.</p>}
+      {data?.length === 0 && <p className="text-sm text-mist">Nothing recorded yet.</p>}
       {data?.map((a) => (
         <article key={a.id} className={`${card} flex flex-col gap-1`}>
           <div className="flex flex-wrap justify-between gap-2">
             <span className="font-medium">{words(a.action)}</span>
-            <span className="opacity-70">{when(a.at)}</span>
+            <span className="text-mist">{when(a.at)}</span>
           </div>
-          <span className="opacity-70">
+          <span className="text-mist">
             By {a.actorName ? `${a.actorName} (${a.actorEmail})` : 'a deleted account'}
             {linkFor(a.entity, a.entityId) && (
               <>

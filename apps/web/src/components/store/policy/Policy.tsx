@@ -11,8 +11,8 @@ export function Policy({
   children: (info: StoreInfo) => ReactNode;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-6 py-14 leading-relaxed">
-      <h1 className="text-4xl">{title}</h1>
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 py-12 text-[15px] leading-relaxed text-ivory/80 md:py-20">
+      <h1>{title}</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <Body>{children}</Body>
       </Suspense>
@@ -26,8 +26,8 @@ async function Body({ children }: { children: (info: StoreInfo) => ReactNode }) 
 
 export function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-2xl">{title}</h2>
+    <section className="flex flex-col gap-3">
+      <h2>{title}</h2>
       {children}
     </section>
   );

@@ -18,8 +18,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { formatPaise, LIMITS, type CartLine } from '@shop/shared';
+import { formatPaise, type CartLine } from '@shop/shared';
 import { useCart } from '@/components/cart/CartProvider';
+import { Quantity } from '@/components/cart/Quantity';
+import { buttonStyle } from '@/components/ui/form';
 import { ArrowRightIcon, BinIcon, CloseIcon } from '../icons';
 
 interface BagDrawerState {
@@ -119,7 +121,7 @@ function BagDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             aria-modal="true"
             aria-labelledby="bag-title"
             onKeyDown={trapTab}
-            className="absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-ink-raised text-warm-white shadow-2xl sm:w-[420px]"
+            className="absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-ink-raised text-ivory shadow-2xl sm:w-[420px]"
             initial={reduced ? { opacity: 0 } : { x: '100%' }}
             animate={reduced ? { opacity: 1 } : { x: 0 }}
             exit={reduced ? { opacity: 0 } : { x: '100%' }}
@@ -157,15 +159,13 @@ function BagContents({
   return (
     <>
       <header className="flex items-center justify-between border-b border-line px-6 py-5">
-        <h2 id="bag-title" className="font-heading text-2xl text-champagne">
-          Your Cart ({count})
-        </h2>
+        <h2 id="bag-title">Your cart ({count})</h2>
         <button
           ref={closeButton}
           type="button"
           onClick={onClose}
           aria-label="Close cart"
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-warm-white/80 transition-colors hover:text-champagne"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ivory/80 transition-colors hover:text-gold"
         >
           <CloseIcon />
         </button>
@@ -173,21 +173,18 @@ function BagContents({
 
       <div className="flex-1 overflow-y-auto px-6 py-4">
         {(failure || problem) && (
-          <p
-            role="alert"
-            className="mb-3 rounded-[4px] border border-error/40 px-3 py-2 text-sm text-error"
-          >
+          <p role="alert" className="mb-3 border border-error/40 px-3 py-2 text-sm text-error">
             {failure || problem}
           </p>
         )}
-        {cart === null && !problem && <p className="text-sm text-mute">Loading…</p>}
+        {cart === null && !problem && <p className="text-sm text-mist">Loading…</p>}
         {cart?.lines.length === 0 && (
           <div className="flex flex-col items-start gap-4 py-10">
-            <p className="text-warm-white/85">Your cart is empty.</p>
+            <p className="text-ivory/85">Your cart is empty.</p>
             <Link
               href="/products"
               onClick={onClose}
-              className="text-sm text-champagne underline underline-offset-4"
+              className="text-sm text-ivory underline underline-offset-4"
             >
               Browse the collection
             </Link>
@@ -217,7 +214,7 @@ function BagContents({
             <Row label="GST" value={formatPaise(cart.taxPaise)} />
             <Row label="Total" value={formatPaise(cart.totalPaise)} strong />
           </dl>
-          <p className="mt-2 text-xs text-mute">
+          <p className="mt-2 text-xs text-mist">
             {delivery && delivery.remainingForFreeShippingPaise > 0
               ? `Shipping is added at checkout. Add ${formatPaise(delivery.remainingForFreeShippingPaise)} more for free shipping.`
               : delivery
@@ -231,16 +228,16 @@ function BagContents({
             href="/checkout"
             aria-disabled={blocked}
             onClick={(e) => blocked && e.preventDefault()}
-            className={`mt-4 flex w-full items-center justify-center gap-3 rounded-[4px] bg-gold px-6 py-3 text-sm font-medium text-ink-black transition-colors hover:bg-champagne ${blocked ? 'pointer-events-none opacity-50' : ''}`}
+            className={`${buttonStyle()} mt-5 w-full ${blocked ? 'pointer-events-none opacity-50' : ''}`}
           >
             Checkout <ArrowRightIcon />
           </Link>
           <button
             type="button"
             onClick={onClose}
-            className="mt-3 w-full cursor-pointer py-2 text-sm text-warm-white/80 transition-colors hover:text-champagne"
+            className="mt-3 w-full cursor-pointer py-2 text-sm text-ivory/80 transition-colors hover:text-gold"
           >
-            Continue Shopping
+            Continue shopping
           </button>
         </footer>
       )}
@@ -251,7 +248,7 @@ function BagContents({
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div
-      className={`flex justify-between ${strong ? 'mt-1 border-t border-line pt-2 text-base font-medium text-champagne' : 'text-warm-white/85'}`}
+      className={`flex justify-between ${strong ? 'mt-1 border-t border-line pt-2 text-base font-medium text-ivory' : 'text-ivory/85'}`}
     >
       <dt>{label}</dt>
       <dd className="tabular-nums">{value}</dd>
@@ -272,21 +269,19 @@ function Line({
   onQuantity: (quantity: number) => void;
   onRemove: () => void;
 }) {
-  const stepper =
-    'flex h-8 w-8 cursor-pointer items-center justify-center text-warm-white/85 transition-colors hover:text-champagne disabled:cursor-default disabled:opacity-35';
   return (
     <li className="flex gap-4 py-4">
       <Link
         href={`/products/${line.productSlug}`}
         onClick={onOpen}
-        className="h-24 w-20 shrink-0 overflow-hidden rounded-[4px] bg-ink-black"
+        className="h-24 w-20 shrink-0 overflow-hidden border border-line bg-ink"
         tabIndex={-1}
         aria-hidden="true"
       >
         {line.imageUrl && (
           // A plain <img>: product photos may come from any link an admin pastes.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={line.imageUrl} alt="" className="h-full w-full object-contain p-1" />
+          <img src={line.imageUrl} alt="" className="h-full w-full object-cover" />
         )}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
@@ -294,42 +289,20 @@ function Line({
           <Link
             href={`/products/${line.productSlug}`}
             onClick={onOpen}
-            className="font-medium text-warm-white hover:text-champagne"
+            className="font-display text-lg leading-tight text-ivory hover:text-gold"
           >
             {line.title}
           </Link>
           <span className="shrink-0 tabular-nums">{formatPaise(line.lineSubtotalPaise)}</span>
         </div>
-        {line.variantLabel && <span className="text-mute">{line.variantLabel}</span>}
-        <span className="text-mute">{formatPaise(line.unitPricePaise)} each</span>
+        {line.variantLabel && <span className="text-mist">{line.variantLabel}</span>}
+        <span className="text-mist">{formatPaise(line.unitPricePaise)} each</span>
         {line.problem && <span className="text-error">{line.problem}</span>}
         <div className="mt-1 flex items-center justify-between">
-          <div className="flex items-center rounded-full border border-line">
-            <button
-              type="button"
-              className={stepper}
-              aria-label={`One less ${line.title}`}
-              disabled={busy || line.quantity <= 1}
-              onClick={() => onQuantity(line.quantity - 1)}
-            >
-              −
-            </button>
-            <span className="w-6 text-center tabular-nums" aria-live="polite">
-              {line.quantity}
-            </span>
-            <button
-              type="button"
-              className={stepper}
-              aria-label={`One more ${line.title}`}
-              disabled={busy || line.quantity >= LIMITS.maxCartQuantityPerItem}
-              onClick={() => onQuantity(line.quantity + 1)}
-            >
-              +
-            </button>
-          </div>
+          <Quantity line={line} busy={busy} onChange={onQuantity} />
           <button
             type="button"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center text-warm-white/70 transition-colors hover:text-error disabled:opacity-35"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center text-ivory/70 transition-colors hover:text-error disabled:opacity-35"
             aria-label={`Remove ${line.title}`}
             disabled={busy}
             onClick={onRemove}

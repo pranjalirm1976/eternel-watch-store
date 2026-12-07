@@ -32,22 +32,22 @@ export default function AddressesPage() {
     <Page title="My addresses">
       {problem && <Alert>{problem}</Alert>}
       {addresses === null && !problem && <p>Loading…</p>}
-      {addresses?.length === 0 && <p className="text-sm opacity-70">No saved addresses yet.</p>}
+      {addresses?.length === 0 && <p className="text-sm text-mist">No saved addresses yet.</p>}
 
       {addresses?.map((a) => (
         <article
           key={a.id}
-          className="rounded-lg border border-black/10 p-4 text-sm dark:border-white/15"
+          className="border border-line bg-ink-raised p-5 leading-relaxed text-sm"
         >
           <p className="font-medium">
-            {a.fullName} {a.isDefault && <span className="opacity-60">(default)</span>}
+            {a.fullName} {a.isDefault && <span className="text-mist">(default)</span>}
           </p>
           <p>{[a.line1, a.line2, a.landmark].filter(Boolean).join(', ')}</p>
           <p>
             {a.city}, {a.state} {a.pincode}
           </p>
           <p>{a.phone}</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setEditing(a)}>
               Edit
             </Button>
@@ -123,12 +123,8 @@ function AddressForm({
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="flex flex-col gap-3 border-t border-black/10 pt-5 dark:border-white/15"
-      noValidate
-    >
-      <h2 className="text-lg font-semibold">{address ? 'Edit address' : 'New address'}</h2>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4 border-t border-line pt-8" noValidate>
+      <h2>{address ? 'Edit address' : 'New address'}</h2>
       {FIELDS.map(([name, label, autoComplete]) => (
         <Field
           key={name}

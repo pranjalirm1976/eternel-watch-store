@@ -10,7 +10,7 @@ import {
   type OrderDetail,
   type PaymentMethod,
 } from '@shop/shared';
-import { card, section, useLoad } from '@/components/admin/use-load';
+import { card, useLoad } from '@/components/admin/use-load';
 import { useCart } from '@/components/cart/CartProvider';
 import { Amounts } from '@/components/orders/OrderParts';
 import { payForOrder } from '@/components/orders/payment';
@@ -88,8 +88,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Checkout</h1>
+    <main className="page gap-8">
+      <h1>Checkout</h1>
       {(problem || addresses.problem) && <Alert>{problem || addresses.problem}</Alert>}
       {!quote && !problem && <p>Loading…</p>}
       {quote?.pendingOrderId && (
@@ -111,71 +111,81 @@ export default function CheckoutPage() {
       )}
 
       {quote && quote.lines.length > 0 && (
-        <>
-          <fieldset className="flex flex-col gap-2 text-sm">
-            <legend className="mb-2 font-semibold">Deliver to</legend>
-            {addresses.data?.map((a) => (
-              <label key={a.id} className={`${card} flex gap-3`}>
-                <input
-                  type="radio"
-                  name="address"
-                  checked={a.id === addressId}
-                  onChange={() => setChosen(a.id)}
-                />
-                <span>
-                  <strong>{a.fullName}</strong>, {a.phone}
-                  <br />
-                  {a.line1}, {a.city}, {a.state} {a.pincode}
-                </span>
-              </label>
-            ))}
-            <Link href="/account/addresses" className="underline">
-              {addresses.data?.length === 0 ? 'Add a delivery address first' : 'Manage addresses'}
-            </Link>
-          </fieldset>
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-20">
+          <div className="flex flex-col gap-10">
+            <fieldset className="flex flex-col gap-3 text-sm">
+              <legend className="mb-4 font-display text-(length:--h2) text-ivory">
+                Deliver to
+              </legend>
+              {addresses.data?.map((a) => (
+                <label
+                  key={a.id}
+                  className={`${card} flex cursor-pointer gap-4 transition-colors has-checked:border-gold`}
+                >
+                  <input
+                    type="radio"
+                    name="address"
+                    checked={a.id === addressId}
+                    onChange={() => setChosen(a.id)}
+                  />
+                  <span>
+                    <strong>{a.fullName}</strong>, {a.phone}
+                    <br />
+                    {a.line1}, {a.city}, {a.state} {a.pincode}
+                  </span>
+                </label>
+              ))}
+              <Link href="/account/addresses" className="underline">
+                {addresses.data?.length === 0 ? 'Add a delivery address first' : 'Manage addresses'}
+              </Link>
+            </fieldset>
 
-          <fieldset className={`${section} text-sm`}>
-            <legend className="font-semibold">Payment</legend>
-            {quote.demo && (
-              <p>
-                This is a demo store. Place the order to see how it works: no money is taken and no
-                watch is sent.
-              </p>
-            )}
-            <label className="flex gap-3">
-              <input
-                type="radio"
-                name="method"
-                checked={method === 'COD'}
-                disabled={!quote.codAvailable}
-                onChange={() => setMethod('COD')}
-              />
-              {quote.demo ? 'Demo order (no payment)' : 'Cash on Delivery'}
-              {!quote.codAvailable && ` — only for orders up to ${formatPaise(quote.codMaxPaise)}`}
-            </label>
-            {(quote.onlinePaymentAvailable || !quote.demo) && (
+            <fieldset className="flex flex-col gap-4 text-sm">
+              <legend className="mb-4 font-display text-(length:--h2) text-ivory">Payment</legend>
+              {quote.demo && (
+                <p>
+                  This is a demo store. Place the order to see how it works: no money is taken and
+                  no watch is sent.
+                </p>
+              )}
               <label className="flex gap-3">
                 <input
                   type="radio"
                   name="method"
-                  checked={method === 'RAZORPAY'}
-                  disabled={!quote.onlinePaymentAvailable}
-                  onChange={() => setMethod('RAZORPAY')}
+                  checked={method === 'COD'}
+                  disabled={!quote.codAvailable}
+                  onChange={() => setMethod('COD')}
                 />
-                Pay online (UPI, card, net banking)
-                {quote.demo && ', test mode'}
-                {!quote.onlinePaymentAvailable && ' — not available yet'}
+                {quote.demo ? 'Demo order (no payment)' : 'Cash on Delivery'}
+                {!quote.codAvailable && `, only for orders up to ${formatPaise(quote.codMaxPaise)}`}
               </label>
-            )}
-          </fieldset>
-
-          <div className={section}>
-            <ul className="text-sm">
+              {(quote.onlinePaymentAvailable || !quote.demo) && (
+                <label className="flex gap-3">
+                  <input
+                    type="radio"
+                    name="method"
+                    checked={method === 'RAZORPAY'}
+                    disabled={!quote.onlinePaymentAvailable}
+                    onChange={() => setMethod('RAZORPAY')}
+                  />
+                  Pay online (UPI, card, net banking)
+                  {quote.demo && ', test mode'}
+                  {!quote.onlinePaymentAvailable && ', not available yet'}
+                </label>
+              )}
+            </fieldset>
+          </div>
+          <aside
+            aria-label="Order summary"
+            className="flex flex-col gap-6 border border-line bg-ink-raised p-6 md:p-8 lg:sticky lg:top-24"
+          >
+            <h2>Your order</h2>
+            <ul className="flex flex-col gap-3 border-b border-line pb-6 text-sm">
               {quote.lines.map((l) => (
                 <li key={l.variantId} className="flex justify-between gap-3">
                   <span>
                     {l.quantity} × {l.title} {l.variantLabel}
-                    {l.problem && <span className="text-red-600"> — {l.problem}</span>}
+                    {l.problem && <span className="text-error">: {l.problem}</span>}
                   </span>
                   <span>{formatPaise(l.lineSubtotalPaise)}</span>
                 </li>
@@ -195,33 +205,33 @@ export default function CheckoutPage() {
               ]}
               total={quote.grandTotalPaise}
             />
-          </div>
 
-          {blocked && (
-            <Alert>
-              {quote.coupon && !quote.coupon.applied
-                ? quote.coupon.message
-                : quote.lines.some((l) => l.problem)
-                  ? 'Some items need a change.'
-                  : 'Choose online payment, or make the order smaller.'}{' '}
-              <Link href="/cart" className="underline">
-                Go to your cart
-              </Link>
-            </Alert>
-          )}
-          <Button
-            disabled={busy || blocked || !addressId || priced?.method !== method}
-            onClick={() => void placeOrder()}
-          >
-            {busy
-              ? 'Please wait…'
-              : method === 'RAZORPAY'
-                ? 'Pay now'
-                : quote.demo
-                  ? 'Place demo order'
-                  : 'Place order'}
-          </Button>
-        </>
+            {blocked && (
+              <Alert>
+                {quote.coupon && !quote.coupon.applied
+                  ? quote.coupon.message
+                  : quote.lines.some((l) => l.problem)
+                    ? 'Some items need a change.'
+                    : 'Choose online payment, or make the order smaller.'}{' '}
+                <Link href="/cart" className="underline">
+                  Go to your cart
+                </Link>
+              </Alert>
+            )}
+            <Button
+              disabled={busy || blocked || !addressId || priced?.method !== method}
+              onClick={() => void placeOrder()}
+            >
+              {busy
+                ? 'Please wait…'
+                : method === 'RAZORPAY'
+                  ? 'Pay now'
+                  : quote.demo
+                    ? 'Place demo order'
+                    : 'Place order'}
+            </Button>
+          </aside>
+        </div>
       )}
     </main>
   );

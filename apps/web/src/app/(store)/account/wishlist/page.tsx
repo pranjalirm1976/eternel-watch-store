@@ -19,7 +19,7 @@ export default function WishlistPage() {
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
       {data?.length === 0 && (
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-mist">
           Nothing saved yet.{' '}
           <Link href="/products" className="underline">
             Browse products
@@ -29,17 +29,17 @@ export default function WishlistPage() {
       {data?.map((p) => (
         <article
           key={p.id}
-          className="flex items-center gap-4 rounded-lg border border-black/10 p-3 text-sm dark:border-white/15"
+          className="flex items-center gap-5 border border-line bg-ink-raised p-4 text-sm"
         >
-          <div className="w-16">
+          <div className="w-20 shrink-0">
             <ProductImg src={p.imageUrl} alt="" />
           </div>
           <Link href={`/products/${p.slug}`} className="mr-auto flex flex-col">
-            <span className="font-medium">{p.title}</span>
+            <span className="font-display text-lg text-ivory">{p.title}</span>
             {p.pricePaise !== null && (
               <Price paise={p.pricePaise} compareAt={p.compareAtPricePaise} />
             )}
-            {!p.inStock && <span className="text-red-600">Sold out</span>}
+            {!p.inStock && <span className="text-error">Sold out</span>}
           </Link>
           <Button variant="secondary" onClick={() => void remove(p.id)}>
             Remove

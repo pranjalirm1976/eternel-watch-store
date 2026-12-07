@@ -45,7 +45,7 @@ export function PartsPanel({ rig }: { rig: WatchRig }) {
 
   return (
     <aside
-      className="absolute bottom-0 left-0 right-0 max-h-[45svh] overflow-hidden border-t border-hairline bg-ink/85 backdrop-blur-md md:bottom-auto md:left-auto md:right-6 md:top-24 md:max-h-[calc(100svh-8rem)] md:w-80 md:border md:border-hairline"
+      className="absolute bottom-0 left-0 right-0 max-h-[45svh] overflow-hidden border-t border-line bg-ink/85 backdrop-blur-md md:bottom-auto md:left-auto md:right-6 md:top-24 md:max-h-[calc(100svh-8rem-var(--notice))] md:w-80 md:border md:border-line"
       data-lenis-prevent
       aria-label="Watch components"
     >
@@ -74,20 +74,20 @@ export function PartsPanel({ rig }: { rig: WatchRig }) {
             <button
               type="button"
               onClick={() => liftAll(false)}
-              className="h-9 flex-1 border border-hairline text-xs text-mist hover:text-ivory"
+              className="h-9 flex-1 border border-line text-xs text-mist hover:text-ivory"
             >
               Reassemble
             </button>
           </div>
           <ul
-            className="max-h-[calc(45svh-7rem)] overflow-y-auto pb-2 md:max-h-[calc(100svh-16rem)]"
+            className="max-h-[calc(45svh-7rem)] overflow-y-auto pb-2 md:max-h-[calc(100svh-16rem-var(--notice))]"
             data-lenis-prevent
           >
             {parts.map((part) => (
               <li
                 key={part.name}
                 data-part={part.name}
-                className="flex items-center gap-2 border-t border-hairline px-4 py-2"
+                className="flex items-center gap-2 border-t border-line px-4 py-2"
               >
                 <div className="min-w-0 flex-1">
                   <p
@@ -100,7 +100,7 @@ export function PartsPanel({ rig }: { rig: WatchRig }) {
                 <button
                   type="button"
                   onClick={() => toggleLift(part)}
-                  className={`h-8 w-14 border text-[11px] ${lifted.has(part.name) ? 'border-gold bg-gold text-ink' : 'border-hairline text-mist hover:text-ivory'}`}
+                  className={`h-8 w-14 border text-[11px] ${lifted.has(part.name) ? 'border-gold bg-gold text-ink' : 'border-line text-mist hover:text-ivory'}`}
                   aria-pressed={lifted.has(part.name)}
                 >
                   Lift
@@ -108,7 +108,7 @@ export function PartsPanel({ rig }: { rig: WatchRig }) {
                 <button
                   type="button"
                   onClick={() => toggleHidden(part)}
-                  className="h-8 w-14 border border-hairline text-[11px] text-mist hover:text-ivory"
+                  className="h-8 w-14 border border-line text-[11px] text-mist hover:text-ivory"
                   aria-pressed={hidden.has(part.name)}
                 >
                   {hidden.has(part.name) ? 'Show' : 'Hide'}

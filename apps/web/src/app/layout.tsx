@@ -1,40 +1,30 @@
 import type { Metadata } from 'next';
-import { Bodoni_Moda, Cormorant_Garamond, Geist, Geist_Mono, Manrope } from 'next/font/google';
+import { Bodoni_Moda, Geist_Mono, Manrope } from 'next/font/google';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { CartProvider } from '@/components/cart/CartProvider';
 import { STORE_NAME, TAGLINE } from '@/config/store';
 import { SITE_URL } from '@/lib/config';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
-
-/** Storefront headings. */
-const cormorant = Cormorant_Garamond({
-  variable: '--font-cormorant',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-});
-
-/** The 3D story and inspector, and the wordmark everywhere. */
+/** Headings and the wordmark. */
 const bodoni = Bodoni_Moda({
   variable: '--font-bodoni',
   subsets: ['latin'],
   weight: ['400', '500'],
 });
 
+/** Everything else. */
 const manrope = Manrope({
   variable: '--font-manrope',
   subsets: ['latin'],
   weight: ['300', '400', '500'],
+});
+
+/** Part names in the 3D inspector. */
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -49,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en-IN"
-      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${bodoni.variable} ${manrope.variable} h-full antialiased`}
+      className={`${bodoni.variable} ${manrope.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <AuthProvider>

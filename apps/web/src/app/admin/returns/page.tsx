@@ -16,7 +16,7 @@ export default function AdminReturnsPage() {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">Returns and exchanges</h1>
+      <h1>Returns and exchanges</h1>
       <Select
         label="Status"
         name="status"
@@ -32,7 +32,7 @@ export default function AdminReturnsPage() {
       </Select>
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
-      {data?.length === 0 && <p className="text-sm opacity-70">Nothing here.</p>}
+      {data?.length === 0 && <p className="text-sm text-mist">Nothing here.</p>}
       {data?.map((r) => (
         <Link
           key={r.id}
@@ -43,14 +43,14 @@ export default function AdminReturnsPage() {
             <span className="font-medium">
               {r.orderNumber} · {r.type === 'EXCHANGE' ? 'Exchange' : 'Refund'}
             </span>
-            <span className="opacity-70">
+            <span className="text-mist">
               {r.customerName} · {when(r.createdAt)} · {r.itemCount} item
               {r.itemCount === 1 ? '' : 's'} · {RETURN_REASONS[r.reason] ?? r.reason}
             </span>
           </div>
           <div className="flex flex-col items-end">
             {r.refundAmountPaise !== null && (
-              <span className="font-semibold">{formatPaise(r.refundAmountPaise)}</span>
+              <span className="font-medium">{formatPaise(r.refundAmountPaise)}</span>
             )}
             <span>{label(r.status)}</span>
           </div>

@@ -23,28 +23,24 @@ export function Footer() {
         <div className="flex flex-col gap-3">
           <Link
             href="/"
-            className="font-display text-lg font-normal tracking-luxe text-champagne uppercase"
+            className="font-display text-lg font-normal tracking-luxe text-ivory uppercase"
           >
             {STORE_NAME}
           </Link>
-          <p className="font-heading text-xl text-warm-white/80 italic">{TAGLINE}</p>
+          <p className="text-sm text-mist">{TAGLINE}</p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
           {LINKS.map(([label, href]) => (
-            <Link
-              key={href}
-              href={href}
-              className="text-mute transition-colors hover:text-champagne"
-            >
+            <Link key={href} href={href} className="text-mist transition-colors hover:text-gold">
               {label}
             </Link>
           ))}
         </nav>
       </div>
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-1 border-t border-line px-5 py-5 text-xs text-mute md:flex-row md:justify-between md:px-14">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-1 border-t border-line px-5 py-5 text-xs text-mist md:flex-row md:justify-between md:px-14">
         <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-2">
           {POLICIES.map(([label, href]) => (
-            <Link key={href} href={href} className="transition-colors hover:text-champagne">
+            <Link key={href} href={href} className="transition-colors hover:text-gold">
               {label}
             </Link>
           ))}

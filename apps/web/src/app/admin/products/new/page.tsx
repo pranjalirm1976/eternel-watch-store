@@ -8,7 +8,7 @@ export default function NewProductPage() {
   const router = useRouter();
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">New product</h1>
+      <h1>New product</h1>
       <ProductForm product={null} onSaved={(p) => router.push(`/admin/products/${p.id}`)} />
     </main>
   );

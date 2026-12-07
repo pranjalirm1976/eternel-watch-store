@@ -42,17 +42,25 @@ const idOf = (res: Response) => (res.locals.params as z.infer<typeof one>).id;
 /** The customer's own checkout and orders. Mounted under /me. */
 export function createMyOrderRouter() {
   const router = Router();
-  const limit = rateLimit({
-    windowMs: 15 * 60_000,
-    limit: 30,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    handler: (_req, _res, next) => next(AppError.tooManyRequests()),
-  });
+  const perQuarterHour = (max: number) =>
+    rateLimit({
+      windowMs: 15 * 60_000,
+      limit: max,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      handler: (_req, _res, next) => next(AppError.tooManyRequests()),
+    });
+  const limit = perQuarterHour(30);
+  const quoteLimit = perQuarterHour(120);
 
-  router.post('/checkout/quote', validate({ body: checkoutQuoteSchema }), async (req, res) => {
-    res.json({ data: await checkoutQuote(getAuth(req).user.id, req.body.paymentMethod) });
-  });
+  router.post(
+    '/checkout/quote',
+    quoteLimit,
+    validate({ body: checkoutQuoteSchema }),
+    async (req, res) => {
+      res.json({ data: await checkoutQuote(getAuth(req).user.id, req.body.paymentMethod) });
+    },
+  );
 
   router.get('/orders', validate({ query: paginationQuerySchema }), async (req, res) => {
     res.json(await orders.listOrders(getAuth(req).user.id, res.locals.query as PaginationQuery));

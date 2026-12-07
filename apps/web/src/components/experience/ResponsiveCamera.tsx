@@ -25,22 +25,24 @@ export function ResponsiveCamera({
   reducedMotion?: boolean;
 }) {
   const get = useThree((s) => s.get);
-  const size = useThree((s) => s.size);
+  // Not `size` itself: that also changes when the page scrolls.
+  const width = useThree((s) => s.size.width);
+  const height = useThree((s) => s.size.height);
   const factor = useRef(standBack); // where the glide is now
 
   useEffect(() => {
     // Read the camera inside the effect: three.js objects are mutable by design.
     const camera = get().camera as PerspectiveCamera;
-    const aspect = size.width / size.height;
+    const aspect = width / height;
     const halfFov = (camera.fov * Math.PI) / 360;
     const neededHeight = Math.max(FRAME_HEIGHT, FRAME_WIDTH / aspect);
     const distance = (neededHeight / 2 / Math.tan(halfFov)) * factor.current;
-    camera.position.set(0, 0, distance);
+    camera.position.setLength(distance); // keeps the angle the visitor has turned it to
     camera.near = distance / 50;
     camera.far = distance * 10;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
-  }, [get, size]);
+  }, [get, width, height]);
 
   useEffect(() => {
     if (factor.current === standBack) return;

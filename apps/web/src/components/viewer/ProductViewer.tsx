@@ -26,11 +26,11 @@ export function ProductViewer({ title }: { title: string }) {
   }, []);
 
   return (
-    <div className="eternel flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <div
         ref={box}
         data-product-viewer={rig ? 'ready' : 'loading'}
-        className="relative aspect-[4/5] w-full overflow-hidden bg-ink"
+        className="relative aspect-[4/5] max-h-[calc(100svh-19.5rem)] min-h-80 w-full overflow-hidden border border-line bg-ink"
       >
         {/* Sideways drags turn the watch; up and down swipes still scroll the page. */}
         <div

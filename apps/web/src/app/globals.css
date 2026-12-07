@@ -1,145 +1,121 @@
 @import 'tailwindcss';
 
 /*
- * "dark:" styles: always inside the storefront (it is dark by design), and elsewhere only
- * when the computer is set to dark mode.
+ * One look for the whole site, set by the 3D scroll story: obsidian, ivory, champagne gold,
+ * Bodoni headings, Manrope text, thin lines and square corners. See DESIGN.md.
  */
-@custom-variant dark {
-  &:where(.store, .store *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:not(:where(.store, .store *)) {
-      @slot;
-    }
-  }
-}
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --primary: var(--foreground);
-  --on-primary: var(--background);
-
-  /* Storefront tokens (see DESIGN.md). */
-  --ink-black: #080808;
-  --ink-raised: #171717;
-  --line: rgb(245 241 233 / 0.12);
-  --line-strong: rgb(245 241 233 / 0.24);
-  --gold: #c9a568;
-  --champagne: #e8d8b8;
-  --warm-white: #f5f1e9;
-  --mute: rgb(245 241 233 / 0.62);
-  --error: #f87171;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-on-primary: var(--on-primary);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-cormorant), Georgia, serif;
-
-  --color-ink-black: var(--ink-black);
-  --color-ink-raised: var(--ink-raised);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-gold: var(--gold);
-  --color-champagne: var(--champagne);
-  --color-warm-white: var(--warm-white);
-  --color-mute: var(--mute);
-  --color-error: var(--error);
-
-  /* The 3D story and inspector (the live ÉTERNEL site's tokens). */
+@theme static {
   --color-ink: #080a0d;
+  --color-ink-raised: #0f1217;
   --color-ivory: #ffffff;
   --color-mist: #9aa0a6;
-  --color-hairline: rgb(255 255 255 / 0.08);
+  --color-gold: #d4af37;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.24);
+  --color-error: #f58d85;
+  --color-success: #8fc7a3;
+
+  --font-sans: var(--font-manrope), 'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-bodoni), 'Didot', 'Times New Roman', serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --tracking-luxe: 0.32em;
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-/*
- * The storefront: black, warm white and gold. Scoped to this class so the admin panel keeps
- * its own look.
- */
-.store {
-  --background: var(--ink-black);
-  --foreground: var(--warm-white);
-  --primary: var(--gold);
-  --on-primary: var(--ink-black);
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 100dvh;
-  background: var(--ink-black);
-  color: var(--warm-white);
+:root {
   color-scheme: dark;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-weight: 300;
-}
+  accent-color: var(--color-gold);
 
-@layer base {
-  .store :where(h1, h2, h3) {
-    font-family: var(--font-cormorant), Georgia, serif;
-    font-weight: 500;
-    color: var(--champagne);
-    letter-spacing: -0.01em;
-  }
-
-  .store :where(:focus-visible) {
-    outline: 2px solid var(--gold);
-    outline-offset: 2px;
-  }
-
-  .store ::selection {
-    background: var(--gold);
-    color: var(--ink-black);
-  }
-}
-
-/* Height of the "Demo Store" line, when it is shown. */
-.store {
+  /* Height of the "Demo Store" line, when it is shown. */
   --notice: 0px;
+  /* Buttons and inputs. The admin panel uses a tighter size. */
+  --control: 2.75rem;
+  --control-pad: 1.5rem;
+  --h1: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  --h2: 1.625rem;
 }
-.store:has([data-demo-notice]) {
+:root:has([data-demo-notice]) {
   --notice: 2.25rem;
 }
-
-/* The 3D story, inspector and product viewer keep the look of the original ÉTERNEL site. */
-.eternel {
-  --gold: #c6a46a;
-
-  font-family: var(--font-manrope), 'Helvetica Neue', Arial, sans-serif;
-  font-weight: 400;
-  color-scheme: dark;
+.admin {
+  --control: 2.375rem;
+  --control-pad: 1rem;
+  --h1: 2rem;
+  --h2: 1.3rem;
 }
 
 @layer base {
-  .eternel :where(h1, h2, h3) {
-    font-weight: inherit;
-    letter-spacing: normal;
+  body {
+    background: var(--color-ink);
+    color: rgb(255 255 255 / 0.88);
+    font-family: var(--font-manrope), 'Helvetica Neue', Arial, sans-serif;
   }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-bodoni), 'Didot', 'Times New Roman', serif;
+    font-weight: 400;
+    line-height: 1.12;
+    color: var(--color-ivory);
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--h1);
+  }
+  h2 {
+    font-size: var(--h2);
+  }
+  h3 {
+    font-size: 1.2rem;
+  }
+
+  strong {
+    font-weight: 500;
+    color: var(--color-ivory);
+  }
+
+  a,
+  summary {
+    text-decoration-color: rgb(212 175 55 / 0.7);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  a.underline:hover {
+    color: var(--color-gold);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+}
+
+/* A shop page: same side margins as the navbar. */
+@utility page {
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  max-width: 1440px;
+  flex: 1;
+  flex-direction: column;
+  padding: 3rem 1.25rem 5rem;
+  @variant md {
+    padding: 4.5rem 3.5rem 7rem;
+  }
+}
+
+/* The small gold line above a title. */
+@utility kicker {
+  font-size: 11px;
+  letter-spacing: var(--tracking-luxe);
+  text-transform: uppercase;
+  color: var(--color-gold);
 }
 
 /* Lenis (smooth scrolling on the homepage) */

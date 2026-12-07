@@ -39,19 +39,19 @@ export function VariantsSection({ product, onChange }: SectionProps) {
 
   return (
     <section className={section}>
-      <h2 className="text-lg font-semibold">Variants, prices and stock</h2>
+      <h2>Variants, prices and stock</h2>
       {product.variants.length === 0 && (
-        <p className="text-sm opacity-70">Add at least one variant before publishing.</p>
+        <p className="text-sm text-mist">Add at least one variant before publishing.</p>
       )}
       {product.variants.map((v) => (
         <div key={v.id} className={`${card} flex flex-wrap items-center gap-3`}>
           <div className="mr-auto">
             <p className="font-medium">
-              {label(v, product)} {!v.isActive && <span className="opacity-60">(off)</span>}
+              {label(v, product)} {!v.isActive && <span className="text-mist">(off)</span>}
             </p>
-            <p className="opacity-70">
+            <p className="text-mist">
               {v.sku} · {formatPaise(v.pricePaise)} ·{' '}
-              <span className={v.stock <= v.lowStockThreshold ? 'text-red-600' : ''}>
+              <span className={v.stock <= v.lowStockThreshold ? 'text-error' : ''}>
                 {v.stock} in stock
               </span>
             </p>
@@ -140,7 +140,7 @@ function VariantForm({
 
   return (
     <form onSubmit={onSubmit} className={`${card} flex flex-col gap-3`} noValidate>
-      <h3 className="font-semibold">{variant ? `Edit ${variant.sku}` : 'New variant'}</h3>
+      <h3>{variant ? `Edit ${variant.sku}` : 'New variant'}</h3>
       {product.colors.length > 0 && (
         <Select label="Colour" name="colorId" defaultValue={variant?.colorId ?? ''}>
           <option value="">(none)</option>
@@ -254,7 +254,7 @@ function StockPanel({
 
   return (
     <div className={`${card} flex flex-col gap-3`}>
-      <h3 className="font-semibold">
+      <h3>
         Stock of {title}: {variant.stock}
       </h3>
       <form onSubmit={onSubmit} className="flex flex-col gap-3" noValidate>
@@ -278,7 +278,7 @@ function StockPanel({
         </div>
       </form>
       {history.problem && <Alert>{history.problem}</Alert>}
-      <ul className="opacity-70">
+      <ul className="text-mist">
         {history.data?.map((m) => (
           <li key={m.id}>
             {new Date(m.createdAt).toLocaleString('en-IN')}: {m.change > 0 ? '+' : ''}

@@ -26,6 +26,8 @@ export const globalRateLimiter = rateLimit({
   limit: 600, // requests per IP per window
   standardHeaders: 'draft-8', // tells clients their remaining quota
   legacyHeaders: false,
-  skip: (req) => req.path.startsWith('/api/v1/webhooks/') || isInternalCall(req),
+  // A call passed on for one visitor (X-Client-IP) counts for that visitor.
+  skip: (req) =>
+    req.path.startsWith('/api/v1/webhooks/') || (isInternalCall(req) && !req.get('X-Client-IP')),
   handler: (_req, _res, next) => next(AppError.tooManyRequests()),
 });

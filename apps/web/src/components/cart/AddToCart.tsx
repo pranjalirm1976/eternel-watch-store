@@ -28,7 +28,7 @@ export function AddToCart({ variantId, inStock }: { variantId: string; inStock: 
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col gap-3">
       <Button disabled={!inStock || busy || cart === null} onClick={onClick}>
         {inStock ? 'Add to cart' : 'Sold out'}
       </Button>

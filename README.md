@@ -24,7 +24,8 @@ npm run db:seed                                # creates the admin from ADMIN_EM
 npm run dev                                    # API on :4000, web on :3000
 ```
 
-Open http://localhost:3000. The page should show **API: ok / Database: ok**.
+Open http://localhost:3000. The 3D watch loads, then the shop follows below it. If the shop is empty,
+check http://localhost:4000/api/v1/health/ready.
 
 ## Everyday commands
 
@@ -54,6 +55,10 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 - To sell for real: clear the samples, start from an empty database (demo orders look like unpaid
   Cash on Delivery orders) and set `DEMO_MODE=false`.
 
+## Design
+
+Colours, fonts and rules for every page: [apps/web/DESIGN.md](apps/web/DESIGN.md).
+
 ## The 3D watch
 
 - `/` opens with the scroll story (the watch comes apart and goes back together), then the shop.
@@ -73,6 +78,8 @@ Open http://localhost:3000. The page should show **API: ok / Database: ok**.
 - Signup only sends a link; the password is chosen when the link is opened, so nobody can plant
   one on an address they don't own.
 - Admin logins need a second step: a 6-digit code by email (10 minutes, 5 guesses).
+- Rate limits: everything per visitor, with stricter ones on login, sign-up, emailed links, session
+  renewal, coupons, checkout and orders. Keys, cookies and passwords are left out of the logs.
 - Pages carry a Content-Security-Policy (`apps/web/src/lib/csp.ts`). A new outside script, image
   host or API has to be added there.
 - Admins are created only by `npm run db:seed`. Every `/api/v1/admin` route requires the role.
@@ -178,6 +185,9 @@ watches have dial colour and case size variants, API on Render. Each phase start
   e.g. negative stock.
 
 ## Deployment
+
+**A live link for the demo, without a domain: [docs/DEPLOY_DEMO.md](docs/DEPLOY_DEMO.md).** For a real
+shop on its own domain:
 
 - **API → Render**: New → Blueprint → this repo (uses `render.yaml`). Set `DATABASE_URL`,
   `DIRECT_URL` and `CORS_ORIGINS` in the dashboard.

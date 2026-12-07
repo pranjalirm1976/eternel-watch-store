@@ -1,11 +1,26 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { SiteHeader } from '@/components/SiteHeader';
+import { AdminHeader } from '@/components/admin/AdminHeader';
+import { DemoNotice } from '@/components/store/DemoNotice';
+import { NavTabs } from '@/components/ui/NavTabs';
 import { requireUser } from '@/lib/server-auth';
 
 export const metadata: Metadata = { title: 'Admin', robots: { index: false } };
+
+const LINKS = [
+  ['Overview', '/admin'],
+  ['Sales', '/admin/analytics'],
+  ['Orders', '/admin/orders'],
+  ['Returns', '/admin/returns'],
+  ['Customers', '/admin/customers'],
+  ['Products', '/admin/products'],
+  ['Categories', '/admin/categories'],
+  ['Collections', '/admin/collections'],
+  ['Reviews', '/admin/reviews'],
+  ['Coupons', '/admin/coupons'],
+  ['Activity', '/admin/activity'],
+] as const;
 
 async function AdminOnly({ children }: { children: React.ReactNode }) {
   const user = await requireUser('/admin');
@@ -15,24 +30,15 @@ async function AdminOnly({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <SiteHeader />
-      <nav className="mx-auto flex w-full max-w-3xl gap-5 px-6 pt-6 text-sm underline underline-offset-4">
-        <Link href="/admin">Overview</Link>
-        <Link href="/admin/analytics">Sales</Link>
-        <Link href="/admin/orders">Orders</Link>
-        <Link href="/admin/returns">Returns</Link>
-        <Link href="/admin/customers">Customers</Link>
-        <Link href="/admin/products">Products</Link>
-        <Link href="/admin/categories">Categories</Link>
-        <Link href="/admin/collections">Collections</Link>
-        <Link href="/admin/reviews">Reviews</Link>
-        <Link href="/admin/coupons">Coupons</Link>
-        <Link href="/admin/activity">Activity</Link>
-      </nav>
-      <Suspense fallback={<p className="mx-auto w-full max-w-2xl px-6 py-16">Checking access…</p>}>
+    <div className="admin flex min-h-dvh flex-1 flex-col">
+      <DemoNotice />
+      <AdminHeader />
+      <div className="mx-auto w-full max-w-5xl px-5 pt-2">
+        <NavTabs label="Admin" links={LINKS} />
+      </div>
+      <Suspense fallback={<p className="mx-auto w-full max-w-5xl px-5 py-10">Checking access…</p>}>
         <AdminOnly>{children}</AdminOnly>
       </Suspense>
-    </>
+    </div>
   );
 }

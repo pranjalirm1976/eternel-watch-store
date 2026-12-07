@@ -86,7 +86,7 @@ export function ScrollStory() {
   return (
     <section
       ref={root}
-      className="eternel relative h-[600vh]"
+      className="relative h-[600vh]"
       aria-label="The ÉTERNEL Chronograph X, part by part"
     >
       {/* lvh: the stage doesn't resize (and re-render) when a phone's toolbar slides away. */}

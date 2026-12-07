@@ -103,7 +103,7 @@ export function ProductForm({
         errors={fieldErrors.hsnCode}
       />
       <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-2 text-sm font-semibold">
+        <legend className="mb-2 text-sm font-medium">
           Specifications (all optional; the case size goes on each variant)
         </legend>
         {SPEC_LISTS.map(([name, label, options]) => (
@@ -156,7 +156,7 @@ export function ProductForm({
           ))}
         </Select>
       ) : (
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-mist">
           Saved as a draft. Add a variant, then change the status to publish it.
         </p>
       )}

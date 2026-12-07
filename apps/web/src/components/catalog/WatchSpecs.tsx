@@ -20,15 +20,12 @@ export function WatchSpecs({ product, caseSize }: { product: Specs; caseSize: st
   ).filter(([, value]) => value);
   if (rows.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-xl">Specifications</h2>
+    <section className="flex flex-col gap-4">
+      <h2>Specifications</h2>
       <dl className="text-sm">
         {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="flex justify-between gap-4 border-t border-black/10 py-2 dark:border-white/15"
-          >
-            <dt className="opacity-70">{label}</dt>
+          <div key={label} className="flex justify-between gap-4 border-t border-line py-3">
+            <dt className="text-mist">{label}</dt>
             <dd className="text-right">{value}</dd>
           </div>
         ))}

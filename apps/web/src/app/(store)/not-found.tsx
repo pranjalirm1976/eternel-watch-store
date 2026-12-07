@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-start gap-4 px-6 py-24">
+    <main className="page items-start gap-6">
       <h1>Not found</h1>
       <p>This page or product isn&apos;t here. It may have sold out or moved.</p>
       <div className="flex gap-4">

@@ -26,7 +26,7 @@ export default function AdminReviewsPage() {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">Reviews</h1>
+      <h1>Reviews</h1>
       <Select
         label="Show"
         name="status"
@@ -42,7 +42,7 @@ export default function AdminReviewsPage() {
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
       {data?.length === 0 && (
-        <p className="text-sm opacity-70">No {status.toLowerCase()} reviews.</p>
+        <p className="text-sm text-mist">No {status.toLowerCase()} reviews.</p>
       )}
       {data?.map((r) => (
         <article key={r.id} className={`${card} flex flex-col gap-1`}>
@@ -50,7 +50,7 @@ export default function AdminReviewsPage() {
           <Stars value={r.rating} />
           {r.title && <p className="font-medium">{r.title}</p>}
           {r.body && <p className="whitespace-pre-line">{r.body}</p>}
-          <p className="opacity-60">
+          <p className="text-mist">
             {r.authorName} ({r.authorEmail})
             {r.isVerifiedPurchase ? ' · bought it' : ' · no purchase on record'}
           </p>

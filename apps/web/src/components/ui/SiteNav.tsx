@@ -8,7 +8,7 @@ import Link from 'next/link';
  */
 export function SiteNav() {
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-4 md:px-12 md:py-5">
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-4 md:px-12 md:py-5">
       <Link
         href="/"
         aria-label="ÉTERNEL, scroll story"

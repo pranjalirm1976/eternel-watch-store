@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { AdminOverview } from '@shop/shared';
+import { AdminPage } from '@/components/admin/styles';
 import { requireUser, serverApi } from '@/lib/server-auth';
 
 // Same Next.js app, same API as the storefront. The API rejects non-admins with 403.
@@ -20,8 +21,8 @@ export default async function AdminHomePage() {
 
   const a = data.attention;
   const todo = [
-    [a.toShip, 'order', 'orders to send', '/admin/orders'],
-    [a.openReturns, 'return or exchange', 'returns or exchanges open', '/admin/returns'],
+    [a.toShip, 'order to send', 'orders to send', '/admin/orders'],
+    [a.openReturns, 'return or exchange open', 'returns or exchanges open', '/admin/returns'],
     [
       a.manualRefunds,
       'Cash on Delivery refund to transfer',
@@ -34,12 +35,12 @@ export default async function AdminHomePage() {
   const waiting = todo.filter(([count]) => count > 0);
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Admin panel</h1>
+    <main className={AdminPage}>
+      <h1>Admin panel</h1>
       <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Needs attention</h2>
+        <h2>Needs attention</h2>
         {waiting.length === 0 && a.lowStock.length === 0 && (
-          <p className="text-sm opacity-70">Nothing waiting. All caught up.</p>
+          <p className="text-sm text-mist">Nothing waiting. All caught up.</p>
         )}
         <ul className="flex flex-col gap-1 text-sm">
           {waiting.map(([count, one, many, href]) => (
@@ -57,7 +58,7 @@ export default async function AdminHomePage() {
             </summary>
             <table className="mt-2 w-full text-left">
               <thead>
-                <tr className="opacity-70">
+                <tr className="text-mist">
                   <th className="font-normal">Product</th>
                   <th className="font-normal">Version</th>
                   <th className="text-right font-normal">Left</th>
@@ -88,11 +89,11 @@ export default async function AdminHomePage() {
           Sales and downloads →
         </Link>
       </section>
-      <dl className="grid grid-cols-2 gap-3">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-black/10 p-4 dark:border-white/15">
-            <dt className="text-sm opacity-70">{label}</dt>
-            <dd className="text-2xl font-semibold">{value}</dd>
+          <div key={label} className="border border-line bg-ink-raised p-5">
+            <dt className="text-sm text-mist">{label}</dt>
+            <dd className="mt-1 font-display text-3xl text-ivory">{value}</dd>
           </div>
         ))}
       </dl>

@@ -13,7 +13,7 @@ export function ProductImg({
   alt: string;
 }) {
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-black/5 dark:bg-white/10">
+    <div className="relative aspect-[4/5] w-full overflow-hidden bg-ink-raised">
       {src ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}

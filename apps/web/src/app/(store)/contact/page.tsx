@@ -17,29 +17,29 @@ export default function ContactPage() {
               number if you have one.
             </p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-              <dt className="opacity-70">Business</dt>
+              <dt className="text-mist">Business</dt>
               <dd>{b.legalName ?? STORE_NAME}</dd>
               {b.address && (
                 <>
-                  <dt className="opacity-70">Address</dt>
+                  <dt className="text-mist">Address</dt>
                   <dd className="whitespace-pre-line">{b.address}</dd>
                 </>
               )}
               {b.email && (
                 <>
-                  <dt className="opacity-70">Email</dt>
+                  <dt className="text-mist">Email</dt>
                   <dd>{b.email}</dd>
                 </>
               )}
               {b.phone && (
                 <>
-                  <dt className="opacity-70">Phone</dt>
+                  <dt className="text-mist">Phone</dt>
                   <dd>{b.phone}</dd>
                 </>
               )}
               {b.gstin && (
                 <>
-                  <dt className="opacity-70">GSTIN</dt>
+                  <dt className="text-mist">GSTIN</dt>
                   <dd>{b.gstin}</dd>
                 </>
               )}

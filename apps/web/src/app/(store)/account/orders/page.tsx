@@ -17,7 +17,7 @@ export default function OrdersPage() {
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
       {data?.length === 0 && (
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-mist">
           No orders yet.{' '}
           <Link href="/products" className="underline">
             Browse products

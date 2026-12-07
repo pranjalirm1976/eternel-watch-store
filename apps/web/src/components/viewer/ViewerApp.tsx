@@ -14,7 +14,7 @@ export function ViewerApp() {
   const handleReady = useCallback((r: WatchRig) => setRig(r), []);
 
   return (
-    <main className="eternel fixed inset-0 bg-ink text-ivory">
+    <main className="fixed inset-x-0 top-(--notice) bottom-0 bg-ink text-ivory">
       <Loader />
       <div className="absolute inset-0 touch-none">
         <SafeWatchCanvas interactive onReady={handleReady} />

@@ -48,26 +48,26 @@ export default function AdminCustomerPage() {
       {!data && !problem && <p>Loading…</p>}
       {data && (
         <>
-          <h1 className="text-2xl font-semibold">{data.name}</h1>
+          <h1>{data.name}</h1>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="opacity-70">Email</dt>
+            <dt className="text-mist">Email</dt>
             <dd>
               {data.email}
               {!data.verified && ' (not confirmed)'}
             </dd>
-            <dt className="opacity-70">Phone</dt>
+            <dt className="text-mist">Phone</dt>
             <dd>{data.phone ?? '—'}</dd>
-            <dt className="opacity-70">Joined</dt>
+            <dt className="text-mist">Joined</dt>
             <dd>{when(data.joinedAt)}</dd>
-            <dt className="opacity-70">Orders</dt>
+            <dt className="text-mist">Orders</dt>
             <dd>
               {data.orders}, {formatPaise(data.spentPaise)} in all
             </dd>
-            <dt className="opacity-70">Saved addresses</dt>
+            <dt className="text-mist">Saved addresses</dt>
             <dd>{data.addresses}</dd>
-            <dt className="opacity-70">Reviews</dt>
+            <dt className="text-mist">Reviews</dt>
             <dd>{data.reviews}</dd>
-            <dt className="opacity-70">Account</dt>
+            <dt className="text-mist">Account</dt>
             <dd>{data.role === 'ADMIN' ? 'Admin' : data.blocked ? 'Blocked' : 'Active'}</dd>
           </dl>
 
@@ -95,8 +95,8 @@ export default function AdminCustomerPage() {
             ))}
 
           <div className={section}>
-            <h2 className="font-semibold">Latest orders</h2>
-            {data.recentOrders.length === 0 && <p className="text-sm opacity-70">No orders yet.</p>}
+            <h2>Latest orders</h2>
+            {data.recentOrders.length === 0 && <p className="text-sm text-mist">No orders yet.</p>}
             {data.recentOrders.map((o) => (
               <Link key={o.id} href={`/admin/orders/${o.id}`}>
                 <OrderRow order={o} />

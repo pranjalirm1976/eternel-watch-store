@@ -40,7 +40,7 @@ export default function OrderPage() {
   }
 
   return (
-    <Page title={data ? `Order ${data.orderNumber}` : 'Order'}>
+    <Page kicker={data?.orderNumber} title="Your order">
       <Link href="/account/orders" className="text-sm underline underline-offset-4">
         ← My orders
       </Link>

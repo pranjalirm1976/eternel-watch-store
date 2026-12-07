@@ -24,7 +24,7 @@ export default function AdminCustomersPage() {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">Customers</h1>
+      <h1>Customers</h1>
       <form onSubmit={search} className="flex items-end gap-3">
         <Field label="Name, email or phone" name="q" maxLength={80} />
         <Button variant="secondary">Search</Button>
@@ -41,7 +41,7 @@ export default function AdminCustomersPage() {
       </Select>
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
-      {data?.length === 0 && <p className="text-sm opacity-70">No customers found.</p>}
+      {data?.length === 0 && <p className="text-sm text-mist">No customers found.</p>}
       {data?.map((c) => (
         <Link
           key={c.id}
@@ -52,14 +52,14 @@ export default function AdminCustomersPage() {
             <span className="font-medium">
               {c.name}
               {c.blocked && <> · Blocked</>}
-              {!c.verified && <span className="opacity-70"> · email not confirmed</span>}
+              {!c.verified && <span className="text-mist"> · email not confirmed</span>}
             </span>
-            <span className="opacity-70">
+            <span className="text-mist">
               {c.email} · joined {when(c.joinedAt)}
             </span>
           </div>
           <div className="flex flex-col items-end">
-            <span className="font-semibold">{formatPaise(c.spentPaise)}</span>
+            <span className="font-medium">{formatPaise(c.spentPaise)}</span>
             <span>
               {c.orders} order{c.orders === 1 ? '' : 's'}
             </span>

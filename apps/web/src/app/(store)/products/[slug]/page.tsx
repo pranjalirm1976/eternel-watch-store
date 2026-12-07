@@ -36,7 +36,7 @@ async function Details({ params }: Pick<Props, 'params'>) {
       />
       <Link
         href={`/products?category=${product.category.slug}`}
-        className="text-sm underline underline-offset-4"
+        className="self-start text-[13px] text-mist transition-colors hover:text-gold"
       >
         ← {product.category.name}
       </Link>
@@ -48,7 +48,7 @@ async function Details({ params }: Pick<Props, 'params'>) {
 
 export default function ProductPage({ params }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-6 py-10">
+    <main className="page gap-8">
       <Suspense fallback={<p>Loading…</p>}>
         <Details params={params} />
       </Suspense>

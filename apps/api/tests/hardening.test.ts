@@ -1,10 +1,12 @@
+import { pino } from 'pino';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { envSchema } from '../src/config/env';
 import { housekeeping } from '../src/jobs/housekeeping';
+import { redactedPaths } from '../src/lib/logger';
 import { prisma } from '../src/lib/prisma';
-import { resetDatabase, signupAndVerify } from './helpers';
+import { createBrowser, loggedIn, resetDatabase, signupAndVerify } from './helpers';
 
 beforeEach(resetDatabase);
 afterAll(async () => {
@@ -24,6 +26,69 @@ describe('rate limits', () => {
     expect(forged.headers.ratelimit).toBeDefined();
     const webhook = await request(app).post('/api/v1/webhooks/courier').send({});
     expect(webhook.headers.ratelimit).toBeUndefined();
+  });
+
+  it('count each visitor the website passes on, and ignore an address without the key', async () => {
+    const fresh = createApp();
+    const left = async (headers: Record<string, string>) => {
+      const res = await request(fresh).get('/api/v1/health').set(headers);
+      return Number(/r=(\d+)/.exec(String(res.headers.ratelimit))?.[1]);
+    };
+    const key = { 'X-Internal-Key': 'test-internal-key-test-internal-key-1234' };
+    expect(await left({ ...key, 'X-Client-IP': '203.0.113.1' })).toBe(599);
+    expect(await left({ ...key, 'X-Client-IP': '203.0.113.1' })).toBe(598);
+    expect(await left({ ...key, 'X-Client-IP': '203.0.113.2' })).toBe(599);
+    // Without the key, inventing addresses does not give a fresh allowance.
+    const first = await left({ 'X-Client-IP': '203.0.113.3' });
+    expect(await left({ 'X-Client-IP': '203.0.113.4' })).toBe(first - 1);
+    expect(await left({ ...key, 'X-Client-IP': 'unknown' })).toBe(first - 2);
+  });
+
+  it('guard the checkout price and renewing a session', async () => {
+    const buyer = await loggedIn('asha@example.com');
+    const quote = () => buyer.post('/me/checkout/quote', { paymentMethod: 'COD' });
+    for (let i = 0; i < 120; i++) await quote().expect(200);
+    await quote().expect(429);
+
+    const visitor = await createBrowser();
+    for (let i = 0; i < 100; i++) await visitor.post('/auth/refresh').expect(401);
+    await visitor.post('/auth/refresh').expect(429);
+  });
+});
+
+describe('what leaves the server', () => {
+  it('answers with strict security headers', async () => {
+    const { headers } = await request(createApp()).get('/api/v1/health');
+    expect(headers['content-security-policy']).toBe("default-src 'none';frame-ancestors 'none'");
+    expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['referrer-policy']).toBe('no-referrer');
+    expect(headers['strict-transport-security']).toContain('max-age=');
+    expect(headers).not.toHaveProperty('x-powered-by');
+  });
+
+  it('lets only our own website read answers', async () => {
+    const from = (origin: string) =>
+      request(createApp()).get('/api/v1/health').set('Origin', origin);
+    expect((await from('https://evil.example')).headers).not.toHaveProperty(
+      'access-control-allow-origin',
+    );
+    expect((await from('http://localhost:3000')).headers['access-control-allow-origin']).toBe(
+      'http://localhost:3000',
+    );
+  });
+
+  it('never writes keys, cookies or passwords to the log', () => {
+    let line = '';
+    const log = pino({ redact: redactedPaths }, { write: (text: string) => void (line += text) });
+    const names = ['authorization', 'cookie', 'x-csrf-token', 'x-internal-key', 'x-api-key'];
+    log.info({
+      req: { headers: Object.fromEntries(names.map((n) => [n, 'top-secret'])) },
+      res: { headers: { 'set-cookie': ['top-secret'] } },
+      body: { password: 'top-secret', token: 'top-secret' },
+    });
+    expect(line).toContain('x-internal-key');
+    expect(line).not.toContain('top-secret');
   });
 });
 

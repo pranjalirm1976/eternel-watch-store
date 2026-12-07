@@ -45,7 +45,7 @@ export default function AdminOrderPage() {
       {!data && !problem && <p>Loading…</p>}
       {data && (
         <>
-          <h1 className="text-2xl font-semibold">{data.orderNumber}</h1>
+          <h1>{data.orderNumber}</h1>
           <p className="text-sm">
             {data.customer.name} ({data.customer.email})
           </p>
@@ -65,7 +65,7 @@ export default function AdminOrderPage() {
           )}
           {data.shipping.canShip && (
             <div className={section}>
-              <h2 className="font-semibold">Send the order</h2>
+              <h2>Send the order</h2>
               <ShipForm
                 shiprocket={data.shipping.shiprocket}
                 busy={busy}
@@ -97,7 +97,7 @@ export default function AdminOrderPage() {
           )}
           {data.refunds.length > 0 && (
             <div className={section}>
-              <h2 className="font-semibold">Refunds</h2>
+              <h2>Refunds</h2>
               {data.refunds.map((r) => (
                 <article key={r.id} className={`${card} flex items-center gap-3`}>
                   <span className="mr-auto">

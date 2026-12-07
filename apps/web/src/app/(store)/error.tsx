@@ -11,10 +11,10 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-start gap-4 px-6 py-24">
+    <main className="page items-start gap-6">
       <h1>Something went wrong</h1>
       <p>We couldn&apos;t load this page. Please try again in a moment.</p>
-      {error.digest && <p className="text-sm opacity-70">Reference: {error.digest}</p>}
+      {error.digest && <p className="text-sm text-mist">Reference: {error.digest}</p>}
       <div className="flex gap-4">
         <button
           type="button"

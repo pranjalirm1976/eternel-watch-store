@@ -46,7 +46,7 @@ export function Loader() {
       {!done && (
         <motion.div
           key="loader"
-          className="eternel fixed inset-0 z-50 flex flex-col items-center justify-center bg-ink"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-ink"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] } }}
           role="progressbar"
@@ -58,7 +58,7 @@ export function Loader() {
           <span className="font-display text-xl tracking-[var(--tracking-luxe)] text-ivory">
             ÉTERNEL
           </span>
-          <div className="mt-8 h-px w-40 overflow-hidden bg-hairline">
+          <div className="mt-8 h-px w-40 overflow-hidden bg-line">
             <div
               className="h-full origin-left bg-gold transition-transform duration-300 ease-[var(--ease-luxe)]"
               style={{ transform: `scaleX(${progress / 100})` }}

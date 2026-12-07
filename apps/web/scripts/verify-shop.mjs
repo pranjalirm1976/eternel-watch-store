@@ -127,9 +127,25 @@ try {
     await page.mouse.move(mid.x + 150, mid.y, { steps: 10 });
     await page.mouse.up();
     await page.waitForTimeout(1500);
-    const turned = await settled(page, viewer);
+    let turned = await settled(page, viewer);
     let d = await diff(page, still, turned);
     check('Product page: dragging turns the watch', d > 0.02, percent(d));
+    // Scrolling the page must not turn it back.
+    await page.evaluate(() => scrollTo(0, 120));
+    const scrolled = await settled(page, page.locator('[data-product-viewer] canvas'));
+    await page.evaluate(() => scrollTo(0, 0));
+    d = await diff(
+      page,
+      scrolled,
+      await settled(page, page.locator('[data-product-viewer] canvas')),
+    );
+    const kept = await diff(page, turned, await settled(page, viewer));
+    check(
+      'Product page: scrolling keeps the angle',
+      d < 0.02 && kept < 0.02,
+      `${percent(d)}, ${percent(kept)}`,
+    );
+    turned = await settled(page, viewer);
     await page.getByRole('button', { name: 'Take it apart' }).click();
     await page.waitForTimeout(SETTLE_MS);
     await save(page, 'product-3d-apart');

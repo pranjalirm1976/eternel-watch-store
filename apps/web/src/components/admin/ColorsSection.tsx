@@ -44,11 +44,11 @@ export function ColorsSection({ product, onChange }: SectionProps) {
 
   return (
     <section className={section}>
-      <h2 className="text-lg font-semibold">Colours (optional)</h2>
+      <h2>Colours (optional)</h2>
       {product.colors.map((c) => (
         <div key={c.id} className={`${card} flex items-center gap-3`}>
           <span
-            className="h-4 w-4 rounded-full border border-black/20"
+            className="h-4 w-4 rounded-full border border-line-strong"
             style={{ background: c.hexCode ?? 'transparent' }}
           />
           <span className="mr-auto">{c.name}</span>

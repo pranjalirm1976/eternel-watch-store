@@ -33,7 +33,7 @@ export default function EditProductPage() {
       {!data && !problem && <p>Loading…</p>}
       {data && (
         <>
-          <h1 className="text-2xl font-semibold">{data.title}</h1>
+          <h1>{data.title}</h1>
           {data.status === 'ACTIVE' && (
             <Link href={`/products/${data.slug}`} className="text-sm underline underline-offset-4">
               View in store

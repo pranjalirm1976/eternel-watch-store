@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
+import { clientIp } from './middleware/clientIp';
 import { corsMiddleware } from './middleware/cors';
 import { csrfProtection } from './middleware/csrf';
 import { errorHandler } from './middleware/errorHandler';
@@ -30,13 +31,23 @@ export function createApp() {
   // 1. Request id + logging (first, so even rejected requests get logged).
   app.use(requestLogger);
 
-  // 2. Security headers (HSTS, no-sniff, frame-deny, etc.).
-  app.use(helmet());
+  // 2. Security headers (HSTS, no-sniff, no-referrer, etc.). We only ever answer with data, so
+  // a browser that opens an answer as a page may load nothing and frame it nowhere.
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      },
+      frameguard: { action: 'deny' },
+    }),
+  );
 
   // 3. CORS allowlist — which websites may call us from a browser.
   app.use(corsMiddleware);
 
-  // 4. Rate limiting.
+  // 4. Rate limiting, per visitor.
+  app.use(clientIp);
   app.use(globalRateLimiter);
 
   // Payment webhooks come BEFORE the JSON parser and CSRF check: Razorpay proves itself

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { formatPaise, type AdminAnalytics, type SalesTotals } from '@shop/shared';
 import { AdminPage, card, section, useLoad } from '@/components/admin/use-load';
 import { SalesChart } from '@/components/admin/SalesChart';
-import { Alert, Button } from '@/components/ui/form';
+import { Alert, Button, control } from '@/components/ui/form';
 import { downloadFile } from '@/lib/api-client';
 
 const DAY_MS = 86_400_000;
@@ -67,10 +67,10 @@ function Tiles({ now, before }: { now: SalesTotals; before: SalesTotals }) {
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {tiles.map(([name, value, a, b, note]) => (
         <div key={name} className={`${card} flex flex-col gap-1`}>
-          <dt className="opacity-70">{name}</dt>
-          <dd className="text-2xl font-semibold">{value}</dd>
+          <dt className="text-mist">{name}</dt>
+          <dd className="font-display text-2xl text-ivory">{value}</dd>
           <dd className="text-xs">{change(a, b)}</dd>
-          {note && <dd className="text-xs opacity-70">{note}</dd>}
+          {note && <dd className="text-xs text-mist">{note}</dd>}
         </div>
       ))}
     </dl>
@@ -81,9 +81,9 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
   return (
     <table className="w-full text-left text-sm">
       <thead>
-        <tr className="opacity-70">
+        <tr className="text-mist">
           {head.map((h, i) => (
-            <th key={h} className={`font-normal ${i ? 'text-right' : ''}`}>
+            <th key={h} className={`pb-2 font-normal ${i ? 'text-right' : ''}`}>
               {h}
             </th>
           ))}
@@ -93,7 +93,7 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
         {rows.map((r) => (
           <tr key={String(r[0])}>
             {r.map((c, i) => (
-              <td key={i} className={`py-1 ${i ? 'text-right' : ''}`}>
+              <td key={i} className={`border-t border-line py-2 ${i ? 'text-right' : ''}`}>
                 {c}
               </td>
             ))}
@@ -126,7 +126,7 @@ export default function AnalyticsPage() {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">Sales</h1>
+      <h1>Sales</h1>
 
       <div className="flex flex-wrap items-end gap-2">
         {presets().map((p) => (
@@ -147,7 +147,7 @@ export default function AnalyticsPage() {
             onChange={(e) =>
               e.target.value && setRange((r) => ({ ...r, name: '', from: e.target.value }))
             }
-            className="rounded-md border border-black/20 bg-transparent px-2 py-1.5 dark:border-white/25"
+            className={control}
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -160,7 +160,7 @@ export default function AnalyticsPage() {
             onChange={(e) =>
               e.target.value && setRange((r) => ({ ...r, name: '', to: e.target.value }))
             }
-            className="rounded-md border border-black/20 bg-transparent px-2 py-1.5 dark:border-white/25"
+            className={control}
           />
         </label>
       </div>
@@ -169,7 +169,7 @@ export default function AnalyticsPage() {
       {!data && !problem && <p>Loading…</p>}
       {data && (
         <>
-          <p className="text-sm opacity-70">
+          <p className="text-sm text-mist">
             Orders placed {data.range.from} to {data.range.to} (India time), compared with{' '}
             {data.previous.from} to {data.previous.to}. Sales include GST, shipping and fees;
             cancelled and unpaid orders are left out.
@@ -178,9 +178,9 @@ export default function AnalyticsPage() {
           <SalesChart days={data.daily} />
 
           <div className={section}>
-            <h2 className="font-semibold">Best sellers</h2>
+            <h2>Best sellers</h2>
             {data.topProducts.length === 0 ? (
-              <p className="text-sm opacity-70">No sales in this period.</p>
+              <p className="text-sm text-mist">No sales in this period.</p>
             ) : (
               <Table
                 head={['Product', 'Sold', 'Returned', 'Sales']}
@@ -195,12 +195,12 @@ export default function AnalyticsPage() {
           </div>
 
           <div className={section}>
-            <h2 className="font-semibold">By category</h2>
+            <h2>By category</h2>
             <Table
               head={['Category', 'Sold', 'Sales']}
               rows={data.categories.map((c) => [c.name, c.units, formatPaise(c.salesPaise)])}
             />
-            <h2 className="font-semibold">By payment</h2>
+            <h2>By payment</h2>
             <Table
               head={['Payment', 'Orders', 'Sales']}
               rows={data.payments.map((p) => [
@@ -209,7 +209,7 @@ export default function AnalyticsPage() {
                 formatPaise(p.salesPaise),
               ])}
             />
-            <p className="text-xs opacity-70">
+            <p className="text-xs text-mist">
               Product and category sales are the items as paid: GST in, coupon share out, without
               shipping.
             </p>
@@ -218,7 +218,7 @@ export default function AnalyticsPage() {
       )}
 
       <div className={section}>
-        <h2 className="font-semibold">Downloads for this period</h2>
+        <h2>Downloads for this period</h2>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" disabled={busy} onClick={() => void download('orders')}>
             Orders (CSV)
@@ -227,7 +227,7 @@ export default function AnalyticsPage() {
             GST per item (CSV)
           </Button>
         </div>
-        <p className="text-xs opacity-70">
+        <p className="text-xs text-mist">
           The GST file lists each item&apos;s taxable value and GST with the customer&apos;s state,
           for your accountant.{' '}
           <Link href="/admin/activity" className="underline">

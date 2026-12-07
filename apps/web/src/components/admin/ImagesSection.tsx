@@ -102,12 +102,12 @@ export function ImagesSection({ product, onChange }: SectionProps) {
 
   return (
     <section className={section}>
-      <h2 className="text-lg font-semibold">Photos</h2>
+      <h2>Photos</h2>
       <ul className="grid grid-cols-3 gap-3">
         {product.images.map((image, n) => (
           <li key={image.id} className="flex flex-col gap-1 text-sm">
             <ProductImg src={image.url} alt={image.alt ?? product.title} />
-            <span className="opacity-70">
+            <span className="text-mist">
               {product.colors.find((c) => c.id === image.colorId)?.name ?? 'All colours'}
               {n === 0 && ' · cover'}
             </span>

@@ -18,8 +18,8 @@ export function Reviews({ productId, slug }: { productId: string; slug: string }
   const { data, problem } = useLoad<ProductReviews>(`/products/${slug}/reviews?limit=${limit}`);
 
   return (
-    <section className="flex flex-col gap-4 border-t border-black/10 pt-6 dark:border-white/15">
-      <h2 className="text-xl font-semibold">Reviews</h2>
+    <section className="flex flex-col mt-8 max-w-3xl gap-5 border-t border-line pt-10">
+      <h2>Reviews</h2>
       {problem && <Alert>{problem}</Alert>}
       {data && data.count > 0 && (
         <p className="flex items-center gap-2">
@@ -27,13 +27,13 @@ export function Reviews({ productId, slug }: { productId: string; slug: string }
           <Stars value={data.average} count={data.count} />
         </p>
       )}
-      {data?.count === 0 && <p className="text-sm opacity-70">No reviews yet.</p>}
+      {data?.count === 0 && <p className="text-sm text-mist">No reviews yet.</p>}
       {data?.reviews.map((r) => (
         <article key={r.id} className="text-sm">
           <Stars value={r.rating} />
           {r.title && <p className="font-medium">{r.title}</p>}
           {r.body && <p className="whitespace-pre-line">{r.body}</p>}
-          <p className="opacity-60">
+          <p className="text-mist">
             {r.authorName} · {new Date(r.createdAt).toLocaleDateString('en-IN')}
             {r.isVerifiedPurchase && ' · Verified purchase'}
           </p>
@@ -97,7 +97,7 @@ function MyReviewForm({ productId }: { productId: string }) {
 
   return (
     <form key={version} onSubmit={onSubmit} className="flex max-w-md flex-col gap-3" noValidate>
-      <h3 className="font-semibold">{mine ? 'Your review' : 'Write a review'}</h3>
+      <h3>{mine ? 'Your review' : 'Write a review'}</h3>
       {mine?.status === 'PENDING' && (
         <Alert tone="success">Thanks. It will appear once it has been approved.</Alert>
       )}

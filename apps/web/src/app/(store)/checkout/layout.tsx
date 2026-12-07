@@ -11,7 +11,7 @@ async function SignedIn({ children }: { children: React.ReactNode }) {
 
 export default function CheckoutLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="mx-auto w-full max-w-2xl px-6 py-10">Loading…</p>}>
+    <Suspense fallback={<p className="page">Loading…</p>}>
       <SignedIn>{children}</SignedIn>
     </Suspense>
   );

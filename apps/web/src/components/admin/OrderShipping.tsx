@@ -122,7 +122,7 @@ export function ReturnActions({
     request.refund.status === 'PENDING';
 
   return (
-    <div className="flex flex-col gap-4 border-t border-black/10 pt-3 dark:border-white/15">
+    <div className="flex flex-col gap-4 border-t border-line pt-3">
       {status === 'REQUESTED' && (
         <form onSubmit={approve} className="flex flex-col gap-3">
           <Select

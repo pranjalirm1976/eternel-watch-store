@@ -5,8 +5,6 @@ import { formatPaise } from '@shop/shared';
 
 type Day = { date: string; orders: number; salesPaise: number };
 
-/** Checked against white and #0a0a0a surfaces with the palette validator. */
-const BAR = '#3B82F6';
 const H = 200;
 const AXIS = 56; // room for the y labels
 const W = 720;
@@ -88,7 +86,7 @@ export function SalesChart({ days }: { days: Day[] }) {
                 {h > 0 && (
                   <path
                     d={`M${x},${H} V${H - h + r} Q${x},${H - h} ${x + r},${H - h} H${x + barWidth - r} Q${x + barWidth},${H - h} ${x + barWidth},${H - h + r} V${H} Z`}
-                    fill={BAR}
+                    className="fill-gold"
                     fillOpacity={hover === null || hover === i ? 1 : 0.45}
                   />
                 )}
@@ -119,7 +117,7 @@ export function SalesChart({ days }: { days: Day[] }) {
         </svg>
         {shown && (
           <div
-            className="pointer-events-none absolute top-0 rounded-md whitespace-nowrap border border-black/15 bg-background px-3 py-2 text-xs shadow dark:border-white/20"
+            className="pointer-events-none absolute top-0 whitespace-nowrap border border-line bg-ink-raised px-3 py-2 text-xs shadow"
             style={{
               left: `${((AXIS + hover! * slot + slot / 2) / W) * 100}%`,
               transform:
@@ -128,7 +126,7 @@ export function SalesChart({ days }: { days: Day[] }) {
           >
             <div className="font-medium">{dayName(shown.date, true)}</div>
             <div>{formatPaise(shown.salesPaise)}</div>
-            <div className="opacity-70">
+            <div className="text-mist">
               {shown.orders} order{shown.orders === 1 ? '' : 's'}
             </div>
           </div>
@@ -138,7 +136,7 @@ export function SalesChart({ days }: { days: Day[] }) {
         <summary className="cursor-pointer">Show as a table</summary>
         <table className="mt-2 w-full text-left">
           <thead>
-            <tr className="opacity-70">
+            <tr className="text-mist">
               <th className="font-normal">Day</th>
               <th className="text-right font-normal">Orders</th>
               <th className="text-right font-normal">Sales</th>

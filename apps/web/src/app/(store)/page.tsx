@@ -37,25 +37,15 @@ async function Shop() {
       ];
   return (
     <>
-      <details className="group border-y border-line">
-        <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-sm text-warm-white/85 hover:text-champagne">
-          Search and filter
-          <span aria-hidden="true" className="text-lg leading-none group-open:rotate-45">
-            +
-          </span>
-        </summary>
-        <div className="pb-6">
-          <SearchFilters chosen={{}} filters={filters} />
-        </div>
-      </details>
+      <SearchFilters chosen={{}} filters={filters} />
       {sections.map((s) => (
-        <section key={s.href} className="flex flex-col gap-5">
+        <section key={s.href} className="flex flex-col gap-8">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-3xl">{s.title}</h2>
+            <h2>{s.title}</h2>
             <Link
               href={s.href}
               aria-label={`See all: ${s.title}`}
-              className="shrink-0 text-sm text-mute transition-colors hover:text-champagne"
+              className="shrink-0 text-sm text-mist transition-colors hover:text-gold"
             >
               See all
             </Link>
@@ -90,16 +80,15 @@ export default function HomePage() {
       <main className="-mt-[calc(4rem+1px+var(--notice))] flex flex-1 flex-col">
         <Loader />
         <ScrollStory />
-        <section
-          id="shop"
-          aria-labelledby="shop-title"
-          className="relative scroll-mt-16 bg-linear-to-b from-ink to-ink-black to-40%"
-        >
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-5 py-20 md:py-28">
+        <section id="shop" aria-labelledby="shop-title" className="relative scroll-mt-16 bg-ink">
+          <div className="page gap-16 md:gap-24">
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-              <h2 id="shop-title" className="text-[clamp(40px,5vw,64px)] leading-none">
-                The watches
-              </h2>
+              <div>
+                <p className="kicker mb-4">The collection</p>
+                <h2 id="shop-title" className="text-(length:--h1)">
+                  The watches
+                </h2>
+              </div>
               <Link href="/products" className="text-sm underline underline-offset-4">
                 See all watches
               </Link>

@@ -24,7 +24,7 @@ export default function AdminOrdersPage() {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">Orders</h1>
+      <h1>Orders</h1>
       <Select
         label="Status"
         name="status"
@@ -38,17 +38,17 @@ export default function AdminOrdersPage() {
           </option>
         ))}
       </Select>
-      <form onSubmit={search} className="flex items-end gap-3">
+      <form onSubmit={search} className="flex max-w-xl items-end gap-3 [&>label]:flex-1">
         <Field label="Order number or customer email" name="q" maxLength={80} />
         <Button variant="secondary">Search</Button>
       </form>
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
-      {data?.length === 0 && <p className="text-sm opacity-70">No orders found.</p>}
+      {data?.length === 0 && <p className="text-sm text-mist">No orders found.</p>}
       {data?.map((order) => (
         <Link key={order.id} href={`/admin/orders/${order.id}`} className="flex flex-col gap-1">
           <OrderRow order={order} />
-          <span className="text-xs opacity-60">
+          <span className="text-xs text-mist">
             {order.customerName} ({order.customerEmail})
           </span>
         </Link>

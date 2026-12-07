@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { applyCouponSchema, formatPaise, LIMITS, type CartLine } from '@shop/shared';
+import { applyCouponSchema, formatPaise, type CartLine } from '@shop/shared';
 import { useCart } from '@/components/cart/CartProvider';
+import { Quantity } from '@/components/cart/Quantity';
 import { ProductImg } from '@/components/catalog/ProductImg';
-import { Alert, Button, Field } from '@/components/ui/form';
+import { Amounts } from '@/components/orders/OrderParts';
+import { Alert, Button, buttonStyle, Field } from '@/components/ui/form';
 import { formValues, useSubmit } from '@/lib/use-submit';
 
 export default function CartPage() {
@@ -20,57 +22,56 @@ export default function CartPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-6 py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">Your cart</h1>
+    <main className="page gap-8">
+      <h1>Your cart</h1>
       {(problem || failure) && <Alert>{failure || problem}</Alert>}
       {cart === null && !problem && <p>Loading…</p>}
       {cart?.lines.length === 0 && (
-        <p>
-          Your cart is empty.{' '}
-          <Link href="/products" className="underline">
-            Browse products
+        <div className="flex flex-col items-start gap-6">
+          <p className="text-mist">Your cart is empty.</p>
+          <Link href="/products" className={buttonStyle()}>
+            Browse the watches
           </Link>
-        </p>
+        </div>
       )}
-      {cart?.lines.map((line) => (
-        <Line
-          key={line.variantId}
-          line={line}
-          busy={busy}
-          onQuantity={(n) => run(setQuantity(line.variantId, n))}
-          onRemove={() => run(remove(line.variantId))}
-        />
-      ))}
 
       {cart && cart.lines.length > 0 && (
-        <>
-          <CouponBox />
-          <dl className="flex flex-col gap-1 border-t border-black/10 pt-4 text-sm dark:border-white/15">
-            <Row label="Subtotal" value={formatPaise(cart.subtotalPaise)} />
-            {cart.discountPaise > 0 && (
-              <Row label="Discount" value={`- ${formatPaise(cart.discountPaise)}`} />
-            )}
-            <Row label="GST" value={formatPaise(cart.taxPaise)} />
-            <Row label="Total (before shipping)" value={formatPaise(cart.totalPaise)} strong />
-          </dl>
-          <Link
-            href="/checkout"
-            className="rounded-md bg-foreground px-4 py-2 text-center text-sm font-medium text-background"
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-20">
+          <div className="flex flex-col divide-y divide-line border-y border-line">
+            {cart.lines.map((line) => (
+              <Line
+                key={line.variantId}
+                line={line}
+                busy={busy}
+                onQuantity={(n) => run(setQuantity(line.variantId, n))}
+                onRemove={() => run(remove(line.variantId))}
+              />
+            ))}
+          </div>
+          <aside
+            aria-label="Summary"
+            className="flex flex-col gap-6 border border-line bg-ink-raised p-6 md:p-8 lg:sticky lg:top-24"
           >
-            Checkout
-          </Link>
-        </>
+            <h2>Summary</h2>
+            <CouponBox />
+            <Amounts
+              rows={[
+                ['Subtotal', cart.subtotalPaise],
+                ...(cart.discountPaise > 0
+                  ? [['Discount', -cart.discountPaise] as [string, number]]
+                  : []),
+                ['GST', cart.taxPaise],
+              ]}
+              total={cart.totalPaise}
+              totalLabel="Total before shipping"
+            />
+            <Link href="/checkout" className={buttonStyle()}>
+              Checkout
+            </Link>
+          </aside>
+        </div>
       )}
     </main>
-  );
-}
-
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className={`flex justify-between ${strong ? 'text-base font-semibold' : ''}`}>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
   );
 }
 
@@ -86,41 +87,36 @@ function Line({
   onRemove: () => void;
 }) {
   return (
-    <article className="flex items-start gap-4 rounded-lg border border-black/10 p-3 text-sm dark:border-white/15">
-      <div className="w-16 shrink-0">
+    <article className="flex items-start gap-5 py-6 text-sm">
+      <div className="w-24 shrink-0 border border-line md:w-32">
         <ProductImg src={line.imageUrl} alt="" />
       </div>
-      <div className="mr-auto flex flex-col gap-1">
-        <Link href={`/products/${line.productSlug}`} className="font-medium">
-          {line.title}
-        </Link>
-        {line.variantLabel && <span className="opacity-70">{line.variantLabel}</span>}
-        <span>{formatPaise(line.unitPricePaise)} each</span>
-        {line.problem && <span className="text-red-600">{line.problem}</span>}
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            aria-label="One less"
-            disabled={busy || line.quantity <= 1}
-            onClick={() => onQuantity(line.quantity - 1)}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <Link
+            href={`/products/${line.productSlug}`}
+            className="font-display text-xl text-ivory transition-colors hover:text-gold"
           >
-            −
-          </Button>
-          <span aria-live="polite">{line.quantity}</span>
-          <Button
-            variant="secondary"
-            aria-label="One more"
-            disabled={busy || line.quantity >= LIMITS.maxCartQuantityPerItem}
-            onClick={() => onQuantity(line.quantity + 1)}
+            {line.title}
+          </Link>
+          <span className="text-ivory tabular-nums">{formatPaise(line.lineSubtotalPaise)}</span>
+        </div>
+        {line.variantLabel && <span className="text-mist">{line.variantLabel}</span>}
+        <span className="text-mist">{formatPaise(line.unitPricePaise)} each</span>
+        {line.problem && <span className="text-error">{line.problem}</span>}
+        <div className="mt-3 flex items-center gap-5">
+          <Quantity line={line} busy={busy} onChange={onQuantity} />
+          <button
+            type="button"
+            aria-label={`Remove ${line.title}`}
+            className="cursor-pointer py-2 text-[13px] text-mist underline underline-offset-4 transition-colors hover:text-error"
+            disabled={busy}
+            onClick={onRemove}
           >
-            +
-          </Button>
-          <Button variant="secondary" disabled={busy} onClick={onRemove}>
             Remove
-          </Button>
+          </button>
         </div>
       </div>
-      <span className="font-semibold">{formatPaise(line.lineSubtotalPaise)}</span>
     </article>
   );
 }
@@ -151,9 +147,9 @@ function CouponBox() {
         <span className="mr-auto">
           Coupon <strong>{coupon.code}</strong>
           {coupon.applied ? (
-            <span className="text-green-600"> applied</span>
+            <span className="text-success"> applied</span>
           ) : (
-            <span className="text-red-600">: {coupon.message}</span>
+            <span className="text-error">: {coupon.message}</span>
           )}
         </span>
         <Button
@@ -167,7 +163,7 @@ function CouponBox() {
   }
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-2" noValidate>
-      <div className="flex items-end gap-3">
+      <div className="flex items-end gap-3 [&>label]:flex-1">
         <Field label="Coupon code" name="code" autoComplete="off" errors={fieldErrors.code} />
         <Button variant="secondary" disabled={pending}>
           Apply

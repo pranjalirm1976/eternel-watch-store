@@ -11,7 +11,7 @@ import { NAV_LINKS, STORE_NAME } from '@/config/store';
 import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from './icons';
 
 const iconButton =
-  'relative flex h-11 w-11 cursor-pointer items-center justify-center text-warm-white/80 transition-colors hover:text-champagne';
+  'relative flex h-11 w-11 cursor-pointer items-center justify-center text-ivory/80 transition-colors hover:text-gold';
 
 /** Closes a popup on Escape or on a click outside it. */
 function useDismiss(open: boolean, close: () => void) {
@@ -40,11 +40,11 @@ export function Header() {
   return (
     <Suspense
       fallback={
-        <header className="sticky top-0 z-40 border-b border-transparent bg-ink-black/85">
+        <header className="sticky top-0 z-40 border-b border-transparent bg-ink/85">
           <div className="mx-auto flex h-16 max-w-[1440px] items-center px-5 md:px-14">
             <Link
               href="/"
-              className="font-display text-lg font-normal tracking-luxe text-champagne uppercase"
+              className="font-display text-lg font-normal tracking-luxe text-ivory uppercase"
             >
               {STORE_NAME}
             </Link>
@@ -117,7 +117,7 @@ function Navbar() {
     >
       <BagIcon />
       {count > 0 && (
-        <span className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-medium text-ink-black">
+        <span className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-medium text-ink">
           {count}
         </span>
       )}
@@ -127,7 +127,7 @@ function Navbar() {
   return (
     <header
       className={`sticky top-0 z-40 transition-colors ${
-        overHero ? 'bg-transparent' : 'bg-ink-black/85 backdrop-blur-md'
+        overHero ? 'bg-transparent' : 'bg-ink/85 backdrop-blur-md'
       } ${scrolled ? 'border-b border-line' : 'border-b border-transparent'}`}
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-5 md:px-14">
@@ -145,25 +145,19 @@ function Navbar() {
 
         <Link
           href="/"
-          className={`mr-auto font-display text-lg font-normal tracking-luxe uppercase md:mr-0 ${
-            home ? 'text-warm-white' : 'text-champagne'
-          }`}
+          className={`mr-auto font-display text-lg tracking-luxe text-ivory uppercase ${checkout ? '' : 'md:mr-0'}`}
         >
           {STORE_NAME}
         </Link>
 
         {!checkout && (
-          <nav aria-label="Main" className="mx-auto hidden gap-10 text-sm md:flex">
+          <nav aria-label="Main" className="mx-auto hidden gap-10 text-[13px] md:flex">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(pathname, l.href) ? 'page' : undefined}
-                className={
-                  home
-                    ? 'text-warm-white/80 transition-colors hover:text-warm-white aria-[current=page]:font-semibold aria-[current=page]:text-warm-white'
-                    : 'text-mute transition-colors hover:text-warm-white aria-[current=page]:text-champagne'
-                }
+                className="border-b border-transparent py-1 text-ivory/75 transition-colors hover:text-gold aria-[current=page]:border-gold aria-[current=page]:text-ivory"
               >
                 {l.label}
               </Link>
@@ -202,7 +196,7 @@ function Navbar() {
                 </button>
                 {menu === 'account' && (
                   <MenuPanel className="absolute top-12 right-0 w-48">
-                    {user && <p className="px-4 pt-3 pb-1 text-xs text-mute">{user.name}</p>}
+                    {user && <p className="px-4 pt-3 pb-1 text-xs text-mist">{user.name}</p>}
                     <MenuLinks links={accountLinks} />
                     {user && <LogoutButton onClick={() => void logout()} />}
                   </MenuPanel>
@@ -242,7 +236,7 @@ function MenuLinks({ links }: { links: [string, string][] }) {
     <Link
       key={href}
       href={href}
-      className="px-4 py-2.5 text-warm-white/85 transition-colors hover:bg-white/5 hover:text-champagne"
+      className="px-4 py-2.5 text-ivory/85 transition-colors hover:bg-white/5 hover:text-gold"
     >
       {label}
     </Link>
@@ -253,7 +247,7 @@ function LogoutButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="cursor-pointer px-4 py-2.5 text-left text-warm-white/85 transition-colors hover:bg-white/5 hover:text-champagne"
+      className="cursor-pointer px-4 py-2.5 text-left text-ivory/85 transition-colors hover:bg-white/5 hover:text-gold"
       onClick={onClick}
     >
       Log out
@@ -276,7 +270,7 @@ function SearchBar({ inline = false }: { inline?: boolean }) {
         autoFocus={!inline}
         placeholder="Search watches"
         aria-label="Search watches"
-        className="w-full border border-line-strong bg-ink-raised px-4 py-2.5 text-sm text-warm-white placeholder:text-mute"
+        className="w-full border border-line-strong bg-ink-raised px-4 py-2.5 text-sm text-ivory placeholder:text-mist"
       />
     </Form>
   );

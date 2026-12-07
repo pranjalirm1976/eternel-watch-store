@@ -39,19 +39,19 @@ export function GroupManager({ kind }: { kind: Kind }) {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">{isCategory ? 'Categories' : 'Collections'}</h1>
+      <h1>{isCategory ? 'Categories' : 'Collections'}</h1>
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
-      {data?.length === 0 && <p className="text-sm opacity-70">Nothing here yet.</p>}
+      {data?.length === 0 && <p className="text-sm text-mist">Nothing here yet.</p>}
 
       {data?.map((g) => (
         <article key={g.id} className={`${card} flex flex-wrap items-center gap-3`}>
           <div className="mr-auto">
             <p className="font-medium">
               {isCategory ? categoryPath(g as AdminCategory, categories) : g.name}
-              {!g.isActive && <span className="opacity-60"> (hidden)</span>}
+              {!g.isActive && <span className="text-mist"> (hidden)</span>}
             </p>
-            <p className="opacity-60">
+            <p className="text-mist">
               {g.slug} · {'productIds' in g ? `${g.productIds.length}` : `${g.productCount}`}{' '}
               products
             </p>
@@ -143,7 +143,7 @@ function GroupForm({
 
   return (
     <form onSubmit={onSubmit} className={`${card} flex flex-col gap-3`} noValidate>
-      <h2 className="text-lg font-semibold">{group ? `Edit ${group.name}` : 'New'}</h2>
+      <h2>{group ? `Edit ${group.name}` : 'New'}</h2>
       <Field label="Name" name="name" defaultValue={group?.name} errors={fieldErrors.name} />
       <Field
         label="Link name (leave empty to make one)"
@@ -226,8 +226,8 @@ function ProductPicker({
 
   return (
     <div className={`${card} flex flex-col gap-2`}>
-      <h2 className="text-lg font-semibold">Products in {collection.name}</h2>
-      <p className="opacity-60">Shown in the order you tick them.</p>
+      <h2>Products in {collection.name}</h2>
+      <p className="text-mist">Shown in the order you tick them.</p>
       {problem && <Alert>{problem}</Alert>}
       {data?.length === 0 && <p>Add products first.</p>}
       {data?.map((p) => (

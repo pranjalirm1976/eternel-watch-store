@@ -35,7 +35,7 @@ function ProfileForm({ user }: { user: PublicUser }) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-      <p className="text-sm opacity-70">{user.email}</p>
+      <p className="text-sm text-mist">{user.email}</p>
       <Field label="Name" name="name" defaultValue={user.name} errors={fieldErrors.name} />
       <Field
         label="Mobile number"
@@ -67,12 +67,8 @@ function PasswordForm() {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="flex flex-col gap-4 border-t border-black/10 pt-5 dark:border-white/15"
-      noValidate
-    >
-      <h2 className="text-lg font-semibold">Change password</h2>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4 border-t border-line pt-8" noValidate>
+      <h2>Change password</h2>
       <Field
         label="Current password"
         name="currentPassword"

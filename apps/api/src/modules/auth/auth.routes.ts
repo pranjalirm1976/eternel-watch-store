@@ -74,7 +74,7 @@ export function createAuthRouter() {
     },
   );
 
-  router.post('/refresh', async (req, res) => {
+  router.post('/refresh', limit.refresh, async (req, res) => {
     const token = refreshCookie(req);
     if (!token) throw new AppError(401, 'SESSION_EXPIRED', 'Please log in again');
     try {

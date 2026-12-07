@@ -24,17 +24,17 @@ export default function AdminCouponsPage() {
 
   return (
     <main className={AdminPage}>
-      <h1 className="text-2xl font-semibold">Coupons</h1>
+      <h1>Coupons</h1>
       {problem && <Alert>{problem}</Alert>}
       {data === null && !problem && <p>Loading…</p>}
-      {data?.length === 0 && <p className="text-sm opacity-70">No coupons yet.</p>}
+      {data?.length === 0 && <p className="text-sm text-mist">No coupons yet.</p>}
       {data?.map((c) => (
         <article key={c.id} className={`${card} flex flex-wrap items-center gap-3`}>
           <div className="mr-auto">
             <p className="font-medium">
-              {c.code} {!c.isActive && <span className="opacity-60">(off)</span>}
+              {c.code} {!c.isActive && <span className="text-mist">(off)</span>}
             </p>
-            <p className="opacity-70">
+            <p className="text-mist">
               {describe(c)}
               {c.minOrderPaise > 0 && ` · orders from ${formatPaise(c.minOrderPaise)}`}
               {c.endsAt && ` · ends ${new Date(c.endsAt).toLocaleString('en-IN')}`}
@@ -117,7 +117,7 @@ function CouponForm({
 
   return (
     <form onSubmit={onSubmit} className={`${card} flex flex-col gap-3`} noValidate>
-      <h2 className="text-lg font-semibold">{coupon ? `Edit ${coupon.code}` : 'New coupon'}</h2>
+      <h2>{coupon ? `Edit ${coupon.code}` : 'New coupon'}</h2>
       <Field label="Code" name="code" defaultValue={coupon?.code} errors={fieldErrors.code} />
       <Field
         label="Note for yourself (optional)"

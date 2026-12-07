@@ -11,7 +11,7 @@ import {
   type ReturnView,
 } from '@shop/shared';
 import { card, section } from '@/components/admin/use-load';
-import { Button, Select, TextArea } from '@/components/ui/form';
+import { Button, control, Select, TextArea } from '@/components/ui/form';
 import { when } from './OrderParts';
 
 const STATUS_TEXT: Record<ReturnStatus, string> = {
@@ -41,7 +41,7 @@ export function ReturnList({
   if (!returns.length) return null;
   return (
     <div className={section}>
-      <h2 className="font-semibold">Returns and exchanges</h2>
+      <h2>Returns and exchanges</h2>
       {returns.map((r) => (
         <article key={r.id} className={`${card} flex flex-col gap-2`}>
           <div className="flex flex-wrap justify-between gap-2">
@@ -61,11 +61,11 @@ export function ReturnList({
                     {i.exchangeLabel && <> → {i.exchangeLabel}</>})
                   </>
                 )}
-                {shopView && i.restocked && <span className="opacity-70"> · back in stock</span>}
+                {shopView && i.restocked && <span className="text-mist"> · back in stock</span>}
               </li>
             ))}
           </ul>
-          <span className="opacity-70">
+          <span className="text-mist">
             Reason: {RETURN_REASONS[r.reason] ?? r.reason}
             {r.customerNote && <> · “{r.customerNote}”</>}
           </span>
@@ -152,8 +152,8 @@ export function ReturnForm({
 
   return (
     <form onSubmit={submit} className={section}>
-      <h2 className="font-semibold">Return or exchange</h2>
-      <p className="text-sm opacity-70">
+      <h2>Return or exchange</h2>
+      <p className="text-sm text-mist">
         You can ask until {when(returnable.until)}. Refunds cover the items and their GST; shipping
         {order.codFeePaise > 0 ? ' and the Cash on Delivery fee are' : ' is'} not refunded.
       </p>
@@ -182,7 +182,7 @@ export function ReturnForm({
               <select
                 value={pick.quantity}
                 onChange={(e) => set(orderItemId, { quantity: Number(e.target.value) })}
-                className="rounded-md border border-black/20 bg-transparent px-2 py-1 dark:border-white/25"
+                className={`${control} w-auto`}
               >
                 {Array.from({ length: quantity }, (_, n) => (
                   <option key={n + 1}>{n + 1}</option>
@@ -198,7 +198,7 @@ export function ReturnForm({
                 <select
                   value={pick.size}
                   onChange={(e) => set(orderItemId, { size: e.target.value })}
-                  className="rounded-md border border-black/20 bg-transparent px-2 py-1 dark:border-white/25"
+                  className={`${control} w-auto`}
                 >
                   <option value="">Choose</option>
                   {sizes.map((s) => (
@@ -210,7 +210,7 @@ export function ReturnForm({
                 </select>
               </label>
             ) : (
-              <span className="opacity-70">No other case size to swap to</span>
+              <span className="text-mist">No other case size to swap to</span>
             ))}
         </div>
       ))}
@@ -222,7 +222,7 @@ export function ReturnForm({
         ))}
       </Select>
       <TextArea label="Anything we should know? (optional)" name="note" rows={3} maxLength={500} />
-      {problem && <p className="text-sm text-red-600">{problem}</p>}
+      {problem && <p className="text-sm text-error">{problem}</p>}
       <div>
         <Button disabled={busy}>Send request</Button>
       </div>

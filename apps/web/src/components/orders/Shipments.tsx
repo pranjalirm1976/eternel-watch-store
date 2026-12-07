@@ -19,7 +19,7 @@ export function Shipments({
   if (!shipments.length) return null;
   return (
     <div className={section}>
-      <h2 className="font-semibold">Delivery</h2>
+      <h2>Delivery</h2>
       {shipments.map((s) => (
         <article key={s.id} className={`${card} flex flex-col gap-2`}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -47,7 +47,7 @@ export function Shipments({
               )}
             </span>
           )}
-          {s.deliveredAt && <span className="opacity-70">Delivered {when(s.deliveredAt)}</span>}
+          {s.deliveredAt && <span className="text-mist">Delivered {when(s.deliveredAt)}</span>}
           {s.events.length > 0 && (
             <details>
               <summary className="cursor-pointer">Latest: {s.events[0]!.status}</summary>
@@ -55,7 +55,7 @@ export function Shipments({
                 {s.events.map((e) => (
                   <li key={`${e.status}-${e.at}`}>
                     {when(e.at)}: {e.status}
-                    {e.location && <span className="opacity-70"> · {e.location}</span>}
+                    {e.location && <span className="text-mist"> · {e.location}</span>}
                   </li>
                 ))}
               </ol>
