@@ -29,6 +29,24 @@ npm run db:deploy -w @shop/api   # creates the tables
 npm run db:seed                  # adds the admin and the 9 watches
 ```
 
+Add `?sslmode=require&uselibpqcompat=true` to the end of both strings, here and on Render. Without it the
+connection is not encrypted. Do not use the _Direct connection_ string: it normally needs IPv6.
+
+The store never uses Supabase's Data API, so turn it off, and run this in the **SQL Editor** after
+`db:deploy` (and again after any later migration that adds a table):
+
+```sql
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+do $$ declare t text; begin
+  for t in select tablename from pg_tables where schemaname = 'public' loop
+    execute format('alter table public.%I enable row level security', t);
+  end loop;
+end $$;
+```
+
 Then close that window, so nothing else runs against the live database by accident.
 
 ## 3. API (Render)
