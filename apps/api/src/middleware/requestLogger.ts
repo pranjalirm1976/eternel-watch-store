@@ -15,6 +15,13 @@ export const requestLogger = pinoHttp({
     res.setHeader('X-Request-Id', id);
     return id;
   },
+  // Google sends people back with a one-time code in the address; keep it out of the logs.
+  serializers: {
+    req: (req: { url?: string; query?: unknown }) =>
+      req.url?.startsWith('/api/v1/auth/')
+        ? { ...req, url: req.url.split('?')[0], query: {} }
+        : req,
+  },
   customLogLevel: (_req, res, err) => {
     if (err || res.statusCode >= 500) return 'error';
     if (res.statusCode >= 400) return 'warn';

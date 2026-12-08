@@ -23,6 +23,8 @@ export default defineConfig({
       DEMO_MODE: 'false',
       COD_MAX_ORDER_PAISE: '5000000',
       RESEND_API_KEY: '',
+      GOOGLE_CLIENT_ID: 'test-client.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'test-google-secret',
       CLOUDINARY_CLOUD_NAME: 'testcloud',
       CLOUDINARY_API_KEY: '123456',
       CLOUDINARY_API_SECRET: 'test-cloudinary-secret',

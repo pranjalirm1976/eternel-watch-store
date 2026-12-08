@@ -16,6 +16,10 @@ export default function PrivacyPage() {
           <Part title="What we collect">
             <ul className="list-disc pl-5">
               <li>Your name, email address and password (stored only as a secure hash).</li>
+              <li>
+                If you sign in with Google: your name, email address and Google account ID. We never
+                see your Google password.
+              </li>
               <li>Delivery addresses and phone numbers you save.</li>
               <li>Your orders, returns, reviews, wishlist and cart.</li>
               <li>

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { changePasswordSchema, updateProfileSchema, type PublicUser } from '@shop/shared';
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -69,6 +70,13 @@ function PasswordForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4 border-t border-line pt-8" noValidate>
       <h2>Change password</h2>
+      <p className="text-sm text-mist">
+        Joined with Google and never set a password?{' '}
+        <Link href="/forgot-password" className="underline underline-offset-4">
+          Get a link by email
+        </Link>{' '}
+        to choose one.
+      </p>
       <Field
         label="Current password"
         name="currentPassword"

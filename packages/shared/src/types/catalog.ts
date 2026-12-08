@@ -155,6 +155,8 @@ export interface UploadSignature {
 export interface StoreInfo {
   /** A demo store: orders are pretend, nothing is charged or sent. */
   demo: boolean;
+  /** Show the "Continue with Google" button. */
+  googleSignIn: boolean;
   shippingFeePaise: number;
   freeShippingAbovePaise: number;
   codFeePaise: number;

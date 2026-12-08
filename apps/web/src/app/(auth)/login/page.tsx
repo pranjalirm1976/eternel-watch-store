@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { loginSchema, type PublicUser } from '@shop/shared';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { GOOGLE_PROBLEMS, GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { Alert, Button, Field, Page } from '@/components/ui/form';
 import { ApiError, api } from '@/lib/api-client';
 import { safeNext } from '@/lib/safe-next';
@@ -17,6 +18,7 @@ export default function LoginPage() {
   const { submit, pending, error, fieldErrors } = useSubmit(loginSchema);
   const [email, setEmail] = useState('');
   const [resent, setResent] = useState('');
+  const googleProblem = GOOGLE_PROBLEMS.get(params.get('google') ?? '');
   /** Admins get a second step: the code we email them. */
   const [needsCode, setNeedsCode] = useState(false);
 
@@ -47,6 +49,7 @@ export default function LoginPage() {
 
   return (
     <Page title="Log in">
+      {googleProblem && !error && <Alert>{googleProblem}</Alert>}
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <Field
           label="Email"
@@ -93,6 +96,7 @@ export default function LoginPage() {
           </Button>
         )}
       </form>
+      <GoogleSignIn next={params.get('next')} />
       <p className="flex justify-between text-sm underline underline-offset-4">
         <Link href="/forgot-password">Forgot password?</Link>
         <Link href="/signup">Create an account</Link>

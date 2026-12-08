@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { signupSchema } from '@shop/shared';
+import { GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { Alert, Button, Field, Page } from '@/components/ui/form';
 import { api } from '@/lib/api-client';
 import { formValues, useSubmit } from '@/lib/use-submit';
@@ -78,6 +79,7 @@ export default function SignupPage() {
         {error && <Alert>{error.message}</Alert>}
         <Button disabled={pending}>{pending ? 'Creating…' : 'Sign up'}</Button>
       </form>
+      <GoogleSignIn />
       <Link href="/login" className="text-sm underline underline-offset-4">
         Already have an account? Log in
       </Link>

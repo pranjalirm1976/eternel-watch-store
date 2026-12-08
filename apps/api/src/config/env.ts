@@ -54,6 +54,10 @@ export const envSchema = z
       .string()
       .optional()
       .transform((v) => v || undefined),
+    // Sign in with Google (Google Cloud → Credentials → OAuth client). Optional: without both,
+    // the button is hidden.
+    GOOGLE_CLIENT_ID: optionalString,
+    GOOGLE_CLIENT_SECRET: optionalString,
     EMAIL_FROM: z.string().default('Store <onboarding@resend.dev>'),
 
     // Image uploads. Optional: without them admins can still paste image links.
@@ -144,6 +148,13 @@ export const envSchema = z
           message: 'must be empty while DEMO_MODE is true: it books real couriers',
         });
       }
+    }
+    if (Boolean(value.GOOGLE_CLIENT_ID) !== Boolean(value.GOOGLE_CLIENT_SECRET)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_CLIENT_ID'],
+        message: 'set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither',
+      });
     }
     const shiprocket = [
       value.SHIPROCKET_EMAIL,

@@ -134,7 +134,8 @@ enum WebhookProvider {
 model User {
   id              String    @id @default(uuid(7)) @db.Uuid
   email           String    @unique // always stored lowercase
-  passwordHash    String
+  passwordHash    String // a random one for people who signed up with Google
+  googleId        String?   @unique // Google's permanent id, once they signed in with Google
   name            String
   phone           String?
   role            Role      @default(CUSTOMER)

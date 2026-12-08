@@ -7,6 +7,7 @@ import {
   verificationEmail,
 } from '../../emails/auth.emails';
 import type { AuthTokenType, User } from '../../generated/prisma/client';
+import type { GoogleProfile } from '../../lib/google';
 import { logger } from '../../lib/logger';
 import { sendMail } from '../../lib/mailer';
 import { burnPasswordCheck, hashPassword, verifyPassword } from '../../lib/password';
@@ -165,6 +166,49 @@ export async function login(input: LoginInput, client: ClientInfo) {
     await checkLoginCode(user.id, input.code);
   }
   return issueSession(user, client);
+}
+
+/**
+ * Finds or creates the account for someone Google has just identified. By Google's id first;
+ * the email address only counts the first time, to connect an account that already exists.
+ */
+export async function loginWithGoogle(profile: GoogleProfile, client: ClientInfo) {
+  const { googleId, email, name, ownsMailbox } = profile;
+  const user =
+    (await prisma.user.findUnique({ where: { googleId } })) ??
+    (await prisma.user.findUnique({ where: { email } }));
+
+  if (!user) {
+    const passwordHash = await hashPassword(randomToken()); // nobody knows it
+    const created = await prisma.user.create({
+      data: { email, name, googleId, passwordHash, emailVerifiedAt: new Date() },
+    });
+    return issueSession(created, client);
+  }
+
+  if (user.isBlocked) throw new AppError(403, 'ACCOUNT_BLOCKED', 'This account has been blocked');
+  // Google must not become a way around the admin's password and emailed code.
+  if (user.role === 'ADMIN') {
+    throw new AppError(403, 'ADMIN_NEEDS_PASSWORD', 'Admins log in with their password');
+  }
+  if (user.googleId === googleId) return issueSession(user, client);
+
+  // First time with Google on an existing account. A Google account can keep an outside address
+  // (a former employer's, say) long after losing the mailbox, so that is not proof enough.
+  if (user.googleId || (user.emailVerifiedAt && !ownsMailbox)) {
+    throw new AppError(409, 'USE_PASSWORD', 'Log in with your password');
+  }
+  const connected = await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      googleId,
+      // A sign-up nobody confirmed: its name and password may be someone else's, so drop them.
+      ...(user.emailVerifiedAt
+        ? {}
+        : { name, passwordHash: await hashPassword(randomToken()), emailVerifiedAt: new Date() }),
+    },
+  });
+  return issueSession(connected, client);
 }
 
 /** Swaps a refresh token for a new pair ("rotation"), detecting stolen tokens. */

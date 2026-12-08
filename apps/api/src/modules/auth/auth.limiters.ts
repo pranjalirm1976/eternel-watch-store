@@ -32,6 +32,8 @@ export function createAuthLimiters() {
     emailPerIp: limiter(15 * minute, 20),
     /** Submitting emailed tokens or the current password. */
     token: limiter(15 * minute, 30),
+    /** Each Google sign-in uses two: leaving for Google and coming back. */
+    google: limiter(15 * minute, 60),
     /** Renewing a session. A browser needs one every 15 minutes; many can share an address. */
     refresh: limiter(15 * minute, 100),
   };

@@ -13,6 +13,7 @@ import { AppError } from '../../utils/AppError';
 import { toPublicUser } from '../users/user.mapper';
 import { createAuthLimiters } from './auth.limiters';
 import * as auth from './auth.service';
+import { addGoogleRoutes } from './google.routes';
 
 const clientInfo = (req: Request) => ({ ip: req.ip, userAgent: req.get('user-agent') });
 const refreshCookie = (req: Request): string | undefined => {
@@ -73,6 +74,8 @@ export function createAuthRouter() {
       res.json({ data: toPublicUser(session.user) });
     },
   );
+
+  addGoogleRoutes(router, limit.google);
 
   router.post('/refresh', limit.refresh, async (req, res) => {
     const token = refreshCookie(req);

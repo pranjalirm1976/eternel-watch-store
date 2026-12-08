@@ -10,6 +10,7 @@ import {
   type ProductListQuery,
 } from '@shop/shared';
 import { checkoutRules, env } from '../../config/env';
+import { googleEnabled } from '../../lib/google';
 import { validate } from '../../middleware/validate';
 import { listProductReviews } from '../reviews/review.service';
 import { toCategory } from './catalog.mapper';
@@ -29,6 +30,7 @@ export function createCatalogRouter() {
   router.get('/store-info', (_req, res) => {
     const info: StoreInfo = {
       demo: env.DEMO_MODE,
+      googleSignIn: googleEnabled,
       ...checkoutRules,
       returnWindowDays: LIMITS.returnWindowDays,
       business: {

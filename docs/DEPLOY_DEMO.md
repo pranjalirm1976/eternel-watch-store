@@ -89,14 +89,27 @@ Add New → Project → your repository, with **Root Directory** `apps/web`.
 If Vercel gives the site another address than you expected, correct it in these settings and in
 `CORS_ORIGINS` and `APP_URL` on Render, then deploy both again.
 
-## 5. Try it
+## 5. Sign in with Google (optional)
+
+It lets visitors create an account without a confirmation email. In
+[Google Cloud](https://console.cloud.google.com/auth/clients), create a project, fill in the consent
+screen (External), and create an OAuth client of type **Web application** with this redirect URI:
+
+```
+https://YOUR-SITE.vercel.app/api/v1/auth/google/callback
+```
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on Render (not on Vercel). Publish the app under
+**Audience**, or only the test users you list can sign in. Admins still use their password and code.
+
+## 6. Try it
 
 Open the site in a private window. Check the story, the filters, the Chronograph X page and the cart.
 Then log in as the admin: the code arrives by email.
 
 ## Good to know
 
-- **Sign-ups need email.** Without a verified domain, Resend only delivers to your own address. Other
+- **Sign-ups by email need a domain** (signing in with Google does not). Without a verified domain, Resend only delivers to your own address. Other
   visitors can browse, use the 3D watch and fill a cart, but cannot confirm an account to place a demo
   order until you verify a domain in Resend and set `EMAIL_FROM`.
 - **Free API servers sleep** when nobody visits, so the first visit afterwards can be slow or show an
