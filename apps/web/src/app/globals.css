@@ -129,3 +129,8 @@ html.lenis body {
 .lenis [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
+
+/* The delivery map: OpenStreetMap's light tiles turned dark, to match the shop. */
+.map-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}

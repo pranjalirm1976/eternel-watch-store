@@ -10,6 +10,7 @@ import {
   type OrderDetail,
   type PaymentMethod,
 } from '@shop/shared';
+import { AddressForm } from '@/components/address/AddressForm';
 import { card, useLoad } from '@/components/admin/use-load';
 import { useCart } from '@/components/cart/CartProvider';
 import { Amounts } from '@/components/orders/OrderParts';
@@ -22,6 +23,7 @@ export default function CheckoutPage() {
   const { refresh } = useCart();
   const addresses = useLoad<Address[]>('/me/addresses');
   const [chosen, setChosen] = useState('');
+  const [adding, setAdding] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>('COD');
   const [priced, setPriced] = useState<{ method: PaymentMethod; quote: CheckoutQuote } | null>(
     null,
@@ -113,32 +115,52 @@ export default function CheckoutPage() {
       {quote && quote.lines.length > 0 && (
         <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-20">
           <div className="flex flex-col gap-10">
-            <fieldset className="flex flex-col gap-3 text-sm">
-              <legend className="mb-4 font-display text-(length:--h2) text-ivory">
-                Deliver to
-              </legend>
-              {addresses.data?.map((a) => (
-                <label
-                  key={a.id}
-                  className={`${card} flex cursor-pointer gap-4 transition-colors has-checked:border-gold`}
-                >
-                  <input
-                    type="radio"
-                    name="address"
-                    checked={a.id === addressId}
-                    onChange={() => setChosen(a.id)}
-                  />
-                  <span>
-                    <strong>{a.fullName}</strong>, {a.phone}
-                    <br />
-                    {a.line1}, {a.city}, {a.state} {a.pincode}
-                  </span>
-                </label>
-              ))}
-              <Link href="/account/addresses" className="underline">
-                {addresses.data?.length === 0 ? 'Add a delivery address first' : 'Manage addresses'}
-              </Link>
-            </fieldset>
+            <div className="flex flex-col gap-6">
+              <fieldset className="flex flex-col gap-3 text-sm">
+                <legend className="mb-4 font-display text-(length:--h2) text-ivory">
+                  Deliver to
+                </legend>
+                {addresses.data?.map((a) => (
+                  <label
+                    key={a.id}
+                    className={`${card} flex cursor-pointer gap-4 transition-colors has-checked:border-gold`}
+                  >
+                    <input
+                      type="radio"
+                      name="address"
+                      checked={a.id === addressId}
+                      onChange={() => setChosen(a.id)}
+                    />
+                    <span>
+                      <strong>{a.fullName}</strong>, {a.phone}
+                      <br />
+                      {[a.line1, a.line2].filter(Boolean).join(', ')}, {a.city}, {a.state}{' '}
+                      {a.pincode}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              {addresses.data && (adding || addresses.data.length === 0) ? (
+                <AddressForm
+                  address={null}
+                  onClose={addresses.data.length > 0 ? () => setAdding(false) : undefined}
+                  onSaved={(saved) => {
+                    setChosen(saved.id);
+                    setAdding(false);
+                    void addresses.reload();
+                  }}
+                />
+              ) : (
+                <div className="flex flex-wrap items-center gap-6 text-sm">
+                  <Button type="button" variant="secondary" onClick={() => setAdding(true)}>
+                    Add a new address
+                  </Button>
+                  <Link href="/account/addresses" className="underline">
+                    Manage addresses
+                  </Link>
+                </div>
+              )}
+            </div>
 
             <fieldset className="flex flex-col gap-4 text-sm">
               <legend className="mb-4 font-display text-(length:--h2) text-ivory">Payment</legend>

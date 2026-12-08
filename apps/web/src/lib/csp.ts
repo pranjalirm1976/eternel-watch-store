@@ -1,3 +1,5 @@
+import { GEOCODER_ORIGIN } from './config';
+
 /**
  * The Content-Security-Policy: which addresses a page may load from or talk to.
  *
@@ -25,6 +27,7 @@ export function contentSecurityPolicy(apiUrl: string, isDev: boolean) {
       "'self'",
       new URL(apiUrl).origin,
       'https://api.cloudinary.com', // admin photo uploads
+      GEOCODER_ORIGIN, // the address at a pin on the map
       razorpay,
       ...(isDev ? ['ws:'] : []),
     ],

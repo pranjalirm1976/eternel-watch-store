@@ -7,6 +7,9 @@ export const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localho
 /** API base URL used from server code (Server Components, route handlers). */
 export const SERVER_API_URL = process.env.API_URL ?? PUBLIC_API_URL;
 
+/** OpenStreetMap's free address lookup. Its rules: at most one request a second. */
+export const GEOCODER_ORIGIN = 'https://nominatim.openstreetmap.org';
+
 /** The shop's public address, for links in the sitemap, share previews and Google. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(
   /\/$/,

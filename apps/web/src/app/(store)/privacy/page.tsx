@@ -44,6 +44,10 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-5">
               <li>Razorpay, to take online payments and send refunds.</li>
               <li>Shiprocket and its courier partners, to deliver and collect parcels.</li>
+              <li>
+                OpenStreetMap, if you open the map to fill in an address: it receives the point you
+                choose and your IP address. We save only the address, not your location.
+              </li>
               <li>Our email provider, to send order and account emails.</li>
               <li>Our hosting and database providers, which store the shop&apos;s data.</li>
             </ul>
