@@ -1,8 +1,46 @@
 # ÉTERNEL watch store
 
-A portfolio demo: sample watches, invented prices, no real payments.
+**A full-stack watch store with a 3D product story: storefront, admin panel and REST API.**
 
-Storefront + admin panel (Next.js) and a REST API (Express) that share **one** PostgreSQL database.
+A portfolio demo by [Pranjali More](https://github.com/pranjalirm1976): sample watches, invented prices, no real payments. The 3D watch on its own is live at [eternel-luxury-watch-eternel-web.vercel.app](https://eternel-luxury-watch-eternel-web.vercel.app); its model is built from Python scripts in Blender in the [eternel-luxury-watch](https://github.com/pranjalirm1976/eternel-luxury-watch) repo.
+
+## Features
+
+- **3D scroll story:** the homepage watch comes apart and goes back together as you scroll, and a 19-part inspector shows each piece. Falls back to a picture without WebGL 2.
+- **Shop:** search, filters built from watch specifications, reviews with approval, wishlist, cart that merges on login, coupons.
+- **Checkout:** server-side pricing with GST, Cash on Delivery, Razorpay test mode, stock held for 30 minutes on unpaid online orders, Google sign-in, delivery address from a map.
+- **After the sale:** Shiprocket courier booking or manual tracking, cancellations with refunds, returns and size exchanges within 7 days.
+- **Admin panel:** catalog with variants and stock history, orders, returns, coupons, customers, sales analytics, CSV exports for GST, and an activity log of every admin change.
+- **Security:** httpOnly access and refresh cookies, CSRF header on every change, email code as a second step for admins, rate limits, Content-Security-Policy.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser["Browser"] --> Web["apps/web<br/>Next.js storefront + /admin<br/>React Three Fiber, GSAP"]
+  Web --> API["apps/api<br/>Express REST API /api/v1"]
+  API --> DB[("PostgreSQL<br/>Prisma")]
+  API --> Razorpay["Razorpay"]
+  API --> Shiprocket["Shiprocket"]
+  API --> Mail["Resend email"]
+  API --> Cloudinary["Cloudinary photos"]
+  Shared["packages/shared<br/>Zod schemas"] -.-> Web
+  Shared -.-> API
+```
+
+Only the API talks to the database. Both apps share request and response shapes through `packages/shared`.
+
+## Tech stack
+
+| Area           | Tools                                                                              |
+| -------------- | ---------------------------------------------------------------------------------- |
+| Frontend       | Next.js, React, React Three Fiber, Three.js, GSAP, Framer Motion, Lenis, Leaflet   |
+| Backend        | Node.js, Express, Zod, JWT (jose), bcrypt, Helmet, rate limiting, Pino logging     |
+| Data           | PostgreSQL, Prisma migrations and CHECK constraints, money stored as integer paise |
+| Testing and CI | Vitest tests, browser checks for the 3D pages, GitHub Actions                      |
+| Deployment     | Render for the API, Vercel for the web app, Supabase for the database              |
+
+## Repository layout
 
 ```
 apps/web        Next.js: storefront at /, admin panel at /admin
