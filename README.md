@@ -2,7 +2,7 @@
 
 **A full-stack watch store with a 3D product story: storefront, admin panel and REST API.**
 
-A portfolio demo by [Pranjali More](https://github.com/pranjalirm1976): sample watches, invented prices, no real payments. The 3D watch on its own is live at [eternel-luxury-watch-eternel-web.vercel.app](https://eternel-luxury-watch-eternel-web.vercel.app); its model is built from Python scripts in Blender in the [eternel-luxury-watch](https://github.com/pranjalirm1976/eternel-luxury-watch) repo.
+A portfolio demo by [Pranjali More](https://github.com/pranjalirm1976): sample watches, invented prices, no real payments. The 3D watch on its own is live at [eternel-luxury-watch-eternel-web.vercel.app](https://eternel-luxury-watch-eternel-web.vercel.app); its model is built from Python scripts in Blender, kept in a separate private repo.
 
 ## Features
 
